@@ -1,9 +1,10 @@
-/* 404. Same background as the hero, nothing on it but the fuzzy headline,
- * one line under it and one way back. */
+/* 404. Same background as the policy pages (#14101d, the value the terms
+ * page computes), nothing on it but the fuzzy headline, one line under it
+ * and one way back. */
 
 html[data-theme="light"]:has(main.notfound),
 html[data-theme="light"]:has(main.notfound) body {
-    background-color: #0a0a2e;
+    background-color: #14101d;
     background-image: none;
     color: #ffffff;
 }
@@ -15,7 +16,7 @@ main.notfound {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    background-color: #0a0a2e;
+    background-color: #14101d;
     color: #ffffff;
 }
 
