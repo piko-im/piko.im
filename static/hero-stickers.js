@@ -28,13 +28,17 @@
     followPointer: true
   };
 
+  /* Three a side on an ellipse around the text block: the middle sticker sits
+     furthest out and the top and bottom ones curl back in toward the text, so
+     each side reads as a semi circle. Angles are degrees off the block's
+     vertical centre; jitter is a few degrees of hand-placed tilt. */
   var DESKTOP = [
-    { name: "charmander", side: "left",  t: 0.04, off: 16, size: 100, rot: -9 },
-    { name: "kirby",      side: "right", t: 0.10, off: 16, size: 100, rot: 11 },
-    { name: "penguin",    side: "left",  t: 0.52, off: 14, size: 100, rot: 7 },
-    { name: "bulbasaur",  side: "right", t: 0.56, off: 14, size: 100, rot: -6 },
-    { name: "husky",      side: "left",  t: 0.98, off: 16, size: 100, rot: -13 },
-    { name: "star",       side: "right", t: 0.96, off: 16, size: 100, rot: 8 }
+    { name: "charmander", side: "left",  a: -50, jitter: 5,  size: 100, gap: 16 },
+    { name: "kirby",      side: "right", a: -50, jitter: -4, size: 100, gap: 16 },
+    { name: "penguin",    side: "left",  a: 0,   jitter: -3, size: 100, gap: 14 },
+    { name: "bulbasaur",  side: "right", a: 0,   jitter: 3,  size: 100, gap: 14 },
+    { name: "husky",      side: "left",  a: 50,  jitter: 4,  size: 100, gap: 16 },
+    { name: "star",       side: "right", a: 50,  jitter: -5, size: 100, gap: 16 }
   ];
 
   var MOBILE = [
@@ -125,11 +129,21 @@
     var placed = [];
     var out = [];
     for (var i = 0; i < slots.length; i++) {
-      var s = slots[i], w = s.size, x, y, step = 0, box, ok;
+      var s = slots[i], w = s.size, x, y, step = 0, box, ok, rot = 0;
+      var cx = U.x + U.w / 2, cy = U.y + U.h / 2;
+      /* vertical radius reaches a little past the top and bottom of the block */
+      var ry = (U.h / 2 + 0.35 * w) / Math.sin(Math.PI / 3);
       do {
-        if (s.side === "left") { x = U.x - s.off - w - step * 26; y = U.y + s.t * U.h - w / 2; }
-        else if (s.side === "right") { x = U.x + U.w + s.off + step * 26; y = U.y + s.t * U.h - w / 2; }
-        else if (s.side === "above") { x = U.x + s.t * U.w - w / 2; y = U.y - s.off - w - step * 26; }
+        if (s.side === "left" || s.side === "right") {
+          var dir = s.side === "left" ? -1 : 1;
+          var rx = U.w / 2 + s.gap + w / 2 + step * 16;
+          var rad = (s.a * Math.PI) / 180;
+          x = cx + dir * rx * Math.cos(rad) - w / 2;
+          y = cy + (ry + step * 10) * Math.sin(rad) - w / 2;
+          /* tilt follows the arc, a fraction of it so the curve reads without
+             laying the sticker on its side */
+          rot = dir * s.a * 0.35 + s.jitter;
+        } else if (s.side === "above") { x = U.x + s.t * U.w - w / 2; y = U.y - s.off - w - step * 26; }
         else { x = U.x + s.t * U.w - w / 2; y = U.y + U.h + s.off + step * 26; }
         x = Math.max(H.x + 6, Math.min(H.x + H.w - w - 6, x));
         var floor = Math.max(H.y + H.h - w - 6, U.y + U.h + s.off + w);
@@ -138,10 +152,10 @@
         ok = !hits(box, keep);
         for (var j = 0; ok && j < placed.length; j++) if (hits(box, placed[j])) ok = false;
         step++;
-      } while (!ok && step < 5);
+      } while (!ok && step < 6);
       if (!ok) continue;
       placed.push(box);
-      out.push({ spec: s, box: box });
+      out.push({ spec: s, box: box, rot: rot });
     }
     return { H: H, items: out };
   }
@@ -174,7 +188,7 @@
         key: s.name,
         imageSrc: base + s.name + ".png",
         width: s.size,
-        rotate: s.rot,
+        rotate: item.rot === undefined ? (s.rot || 0) : item.rot,
         peelDirection: PROPS.peelDirection,
         peelBackHoverPct: PROPS.peelBackHoverPct,
         peelBackActivePct: PROPS.peelBackActivePct,
