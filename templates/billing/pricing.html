@@ -46,7 +46,13 @@
           {% if plan.highlight %}<p class="price-flag">Best value</p>{% endif %}
           <h2>{{ plan.name }}</h2>
           <p class="price-amount">
-            <b>{{ plan.price }}</b> <span>{{ plan.cadence }}</span>
+            {% if plan.key == "monthly" %}
+              {% if user_is_indian %}<b>₹500</b>{% else %}<b>${{ plan.price }}</b>{% endif %}<span>{{ plan.cadence }}</span>
+            {% elif plan.key == "yearly" %}
+              {% if user_is_indian %}<b>₹4,000</b>{% else %}<b>${{ plan.price }}</b>{% endif %}<span>{{ plan.cadence }}</span>
+            {% elif plan.key == "student" %}
+              {% if user_is_indian %}<b>₹2,000</b>{% else %}<b>${{ plan.price }}</b>{% endif %}<span>{{ plan.cadence }}</span>
+            {% else %}<b>{{ plan.price }}</b> <span>{{ plan.cadence }}</span>{% endif %}
           </p>
           <p class="price-blurb">{{ plan.blurb }}</p>
 
@@ -104,6 +110,28 @@
         </section>
       {% endfor %}
     </div>
+
+    <script>
+      // Adjust price display based on user location
+      const userCountry = (navigator.languages && navigator.languages[0] && navigator.languages[0].startsWith("en-IN"))
+                      || (navigator.country && navigator.country === "IN")
+                      || "US";
+      const isIndian = userCountry === "IN";
+      const priceElements = document.querySelectorAll('.price-amount b');
+      // Indian prices in order: monthly ₹500, yearly ₹4000, student ₹2000
+      const indianPrices = ['₹500', '₹4,000', '₹2,000'];
+      let indiaIndex = 0;
+      priceElements.forEach((el) => {
+        if (isIndian) {
+          // Only replace if it looks like a price (starts with $ or ₹)
+          if (el.textContent.startsWith('$') || el.textContent.startsWith('₹')) {
+            el.textContent = indianPrices[indiaIndex];
+            indiaIndex = (indiaIndex + 1) % indianPrices.length;
+          }
+        }
+        // else: keep the USD price rendered by the server
+      });
+    </script>
 
     <p data-aos="fade" data-aos-delay="200" class="price-fine">
       Payments are handled by Razorpay. Pro is a one-time payment for the
