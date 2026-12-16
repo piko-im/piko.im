@@ -48,15 +48,21 @@
 
   var reduce = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
 
-  function stage() {
-    var o = host.getBoundingClientRect();
+  function heroRect() {
     var hero = document.querySelector(".landing .hero") || host.parentElement;
-    var r = hero.getBoundingClientRect();
-    if (!o.width || !o.height) {
-      host.style.height = Math.round(r.height) + "px";
-      o = host.getBoundingClientRect();
-    }
-    return { x: r.left - o.left, y: r.top - o.top, w: Math.max(1, r.width), h: Math.max(1, r.height) };
+    return hero.getBoundingClientRect();
+  }
+
+  /* make the stage exactly the hero box, tall enough for the rows below it */
+  function stage(needed) {
+    var r = heroRect();
+    var box = host.offsetParent || document.body;
+    var pr = box.getBoundingClientRect();
+    host.style.left = Math.round(r.left - pr.left) + "px";
+    host.style.top = Math.round(r.top - pr.top) + "px";
+    host.style.width = Math.round(r.width) + "px";
+    host.style.height = Math.max(Math.round(r.height), Math.ceil(needed || 0)) + "px";
+    return { x: 0, y: 0, w: Math.round(r.width), h: Math.max(Math.round(r.height), Math.ceil(needed || 0)) };
   }
 
   function inkBox(H) {
@@ -81,10 +87,18 @@
   }
 
   function place() {
-    var H = stage();
+    var H = stage(0);
     var U = inkBox(H);
-    if (!U) return null;
     var slots = H.w < 760 ? MOBILE : DESKTOP;
+    var need = 0;
+    for (var k = 0; k < slots.length; k++) {
+      if (slots[k].side === "below") {
+        var bottom = U.y + U.h + slots[k].off + slots[k].size + 24;
+        if (bottom > need) need = bottom;
+      }
+    }
+    if (need > H.h) H = stage(need);
+    if (!U) return null;
     var keep = { x: U.x - 10, y: U.y - 10, w: U.w + 20, h: U.h + 20 };
     var placed = [];
     var out = [];
@@ -118,9 +132,6 @@
     var H = layout.H;
     if (root) { try { root.unmount(); } catch (e) {} root = null; }
     host.textContent = "";
-    var lowest = 0;
-    layout.items.forEach(function (item) { if (item.box.y + item.box.h > lowest) lowest = item.box.y + item.box.h; });
-    if (lowest + 8 > host.clientHeight) host.style.height = Math.ceil(lowest + 8) + "px";
     var base = host.getAttribute("data-src") || "/static/stickers/";
     var el = lib.createElement;
     var kids = layout.items.map(function (item) {
