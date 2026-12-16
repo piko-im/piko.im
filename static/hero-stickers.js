@@ -22,14 +22,19 @@
   var MAX_TEXTURE = 1024;
   var MASK_SIZE = 96;
   var LIGHT_HEIGHT = 260;
+  var FRICTION = 0.5;
+  var BOUNCE = 0.35;
+  var SWING = 1;
+  var FOLLOW_POINTER = true;
+  var stack = 1;
 
   var DESKTOP = [
-    { name: "charmander", side: "left",  t: -0.10, off: 26, size: 200, rot: -9 },
-    { name: "kirby",      side: "right", t: -0.04, off: 30, size: 200, rot: 11 },
-    { name: "penguin",    side: "left",  t: 0.55,  off: 14, size: 200, rot: 7 },
-    { name: "bulbasaur",  side: "right", t: 0.62,  off: 16, size: 200, rot: -6 },
-    { name: "husky",      side: "left",  t: 1.25,  off: 30, size: 200, rot: -13 },
-    { name: "star",       side: "right", t: 1.30,  off: 26, size: 200, rot: 8 }
+    { name: "charmander", side: "left",  t: 0.04, off: 64, size: 144, rot: -9 },
+    { name: "kirby",      side: "right", t: -0.04, off: 34, size: 96, rot: 11 },
+    { name: "penguin",    side: "left",  t: 0.56, off: 34, size: 96, rot: 7 },
+    { name: "bulbasaur",  side: "right", t: 0.44, off: 10, size: 144, rot: -6 },
+    { name: "husky",      side: "above", t: 0.58, off: 22, size: 96, rot: -13 },
+    { name: "star",       side: "below", t: 0.16, off: 22, size: 144, rot: 8 }
   ];
 
   /* a phone has no room beside the headline, so they sit in the space under it */
@@ -319,8 +324,6 @@ void main() {
 
     root.style.width = size + "px";
     root.style.height = size + "px";
-    root.style.left = (box.x + w / 2 - size / 2) + "px";
-    root.style.top = (box.y + h / 2 - size / 2) + "px";
     canvas.width = Math.round(size * ratio);
     canvas.height = Math.round(size * ratio);
     hit.style.width = w + "px";
@@ -391,11 +394,22 @@ void main() {
     var scratchContext = scratch.getContext("2d", { willReadFrequently: true });
     var sticker = { ready: false, aspect: 1, meshX: 1, meshY: 1, texel: 1, mask: null, maskW: 1, maskH: 1, hull: [] };
     var state = {
-      peel: 0, peelV: 0, dir: 0, hover: false, press: false,
+      x: artCenter.x, y: artCenter.y, vx: 0, vy: 0,
+      swing: 0, swingV: 0,
+      peel: 0, peelV: 0, lift: 0, liftV: 0,
+      dir: 0, hover: false, press: null, intro: 0,
       local: { x: 0, y: 0 },
+      pivotV: { x: 0, y: 0 },
       pointer: { x: 0, y: 0, inside: false },
       light: { x: artCenter.x - w * 0.45, y: artCenter.y - h * 0.9, z: LIGHT_HEIGHT * 1.6 }
     };
+    if (!reduce.matches) {
+      state.lift = 1.5;
+      state.peel = 0.3;
+      state.swing = 0.1;
+    } else {
+      state.intro = 1;
+    }
 
     function height() { return w * sticker.aspect; }
 
@@ -431,7 +445,43 @@ void main() {
       return sticker.mask[my * sticker.maskW + mx] > 100;
     }
 
+    function bounds() {
+      var o = host.getBoundingClientRect();
+      var hero = document.querySelector(".landing .hero") || host.parentElement;
+      var r = hero.getBoundingClientRect();
+      return { x: r.left - o.left, y: r.top - o.top, w: Math.max(1, r.width), h: Math.max(1, r.height) };
+    }
+
+    function reach() {
+      var grow = 1 + 0.07 * Math.max(0, state.lift);
+      var a = spec.rot * Math.PI / 180 + state.swing;
+      var halfW = (w / 2) * grow;
+      var halfH = (height() / 2) * grow;
+      var c = Math.abs(Math.cos(a));
+      var sn = Math.abs(Math.sin(a));
+      return { x: halfW * c + halfH * sn, y: halfW * sn + halfH * c };
+    }
+
+    function confine() {
+      var half = reach();
+      var b = bounds();
+      var minX = b.x + Math.min(half.x, b.w / 2);
+      var maxX = b.x + Math.max(b.w - half.x, b.w / 2);
+      var minY = b.y + Math.min(half.y, b.h / 2);
+      var maxY = b.y + Math.max(b.h - half.y, b.h / 2);
+      if (state.x < minX) { state.x = minX; if (state.vx < 0) state.vx = -state.vx * BOUNCE; }
+      else if (state.x > maxX) { state.x = maxX; if (state.vx > 0) state.vx = -state.vx * BOUNCE; }
+      if (state.y < minY) { state.y = minY; if (state.vy < 0) state.vy = -state.vy * BOUNCE; }
+      else if (state.y > maxY) { state.y = maxY; if (state.vy > 0) state.vy = -state.vy * BOUNCE; }
+    }
+
     function draw() {
+      root.style.transform = "translate3d(" + (state.x - center) + "px," + (state.y - center) + "px,0)";
+      artCenter.x = state.x;
+      artCenter.y = state.y;
+      var angle = spec.rot * Math.PI / 180 + state.swing;
+      var scale = 1 + 0.07 * Math.max(0, state.lift);
+      hit.style.transform = "translate(-50%, -50%) rotate(" + angle + "rad) scale(" + scale + ")";
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clearColor(0, 0, 0, 0);
@@ -458,13 +508,13 @@ void main() {
       gl.uniform1f(u.uFold, fold);
       gl.uniform1f(u.uRadius, CURL);
       gl.uniform1f(u.uAngle, angle);
-      gl.uniform1f(u.uScale, 1);
-      gl.uniform1f(u.uLift, 0);
+      gl.uniform1f(u.uScale, scale);
+      gl.uniform1f(u.uLift, Math.max(0, state.lift) * 26);
       gl.uniform2f(u.uShadowOffset, 1.2, 2.4);
       gl.uniform2f(u.uShadowSlope, 0.28, 0.55);
       gl.uniform1i(u.uFinish, 0);
       gl.uniform3fv(u.uBack, parseColor(BACK));
-      gl.uniform3f(u.uLight, state.light.x - artCenter.x, state.light.y - artCenter.y, state.light.z);
+      gl.uniform3f(u.uLight, state.light.x - (state.x - center), state.light.y - (state.y - center), state.light.z);
       gl.uniform1f(u.uShine, 0.5);
       gl.uniform1f(u.uShadow, 0.6 * 0.55);
       gl.uniform1f(u.uTexel, sticker.texel / (w * sticker.meshX));
@@ -532,24 +582,74 @@ void main() {
       var dt = last ? clamp((now - last) / 1000, 0.001, 1 / 30) : 1 / 60;
       last = now;
       var hh = height();
-      var peelTarget = state.press ? ACTIVE : state.hover ? HOVER : 0;
-      spring(state, "peel", peelTarget, state.press || state.hover ? 3 : 3.6, state.press || state.hover ? 0.7 : 0.62, dt);
+      if (state.intro < 1 && sticker.ready) state.intro = Math.min(1, state.intro + dt / 1.1);
+      var introHold = state.intro < 0.2;
+      var press = state.press;
+      var drag = press && press.moving ? press : null;
+      if (drag) {
+        var target = drag.pointer;
+        var prev = drag.pivot;
+        var smoothing = 1 - Math.exp(-dt / 0.045);
+        var vx = state.pivotV.x + ((target.x - prev.x) / dt - state.pivotV.x) * smoothing;
+        var vy = state.pivotV.y + ((target.y - prev.y) / dt - state.pivotV.y) * smoothing;
+        var ax = (vx - state.pivotV.x) / dt;
+        var ay = (vy - state.pivotV.y) / dt;
+        state.pivotV.x = vx;
+        state.pivotV.y = vy;
+        drag.pivot = { x: target.x, y: target.y };
+        var swung = spec.rot * Math.PI / 180 + state.swing;
+        var rx = -(Math.cos(swung) * drag.grab.x - Math.sin(swung) * drag.grab.y);
+        var ry = -(Math.sin(swung) * drag.grab.x + Math.cos(swung) * drag.grab.y);
+        var inertia = (w * w + hh * hh) / 12 + rx * rx + ry * ry;
+        var torque = (rx * -clamp(ay, -24000, 24000) - ry * -clamp(ax, -24000, 24000)) / inertia;
+        var omega = 2 * Math.PI * 1.5;
+        state.swingV += (torque * 1.1 * SWING - omega * omega * state.swing - 2 * 0.45 * omega * state.swingV) * dt;
+        state.swing = clamp(state.swing + state.swingV * dt, -1.2, 1.2);
+        var turned = spec.rot * Math.PI / 180 + state.swing;
+        var grip = 1 + 0.07 * Math.max(0, state.lift);
+        state.x = target.x - (Math.cos(turned) * drag.grab.x - Math.sin(turned) * drag.grab.y) * grip;
+        state.y = target.y - (Math.sin(turned) * drag.grab.x + Math.cos(turned) * drag.grab.y) * grip;
+        confine();
+      } else {
+        spring(state, "swing", 0, 1.4, 0.32, dt);
+        var decay = Math.exp(-dt * (1.5 + 9 * FRICTION));
+        state.vx *= decay;
+        state.vy *= decay;
+        if (Math.hypot(state.vx, state.vy) < 4) { state.vx = 0; state.vy = 0; }
+        state.x += state.vx * dt;
+        state.y += state.vy * dt;
+        confine();
+      }
+      var peelTarget = introHold ? 0.3 : press ? ACTIVE : state.hover ? HOVER : 0;
+      spring(state, "peel", peelTarget, press || state.hover ? 3 : 3.6, press || state.hover ? 0.7 : 0.62, dt);
+      spring(state, "lift", drag ? 1 : 0, 3.2, 0.55, dt);
       var dirTarget = 0;
-      if (state.hover && Math.hypot(state.local.x, state.local.y) > Math.min(w, hh) * 0.12) {
+      if (press && Math.hypot(press.grab.x, press.grab.y) > Math.min(w, hh) * 0.12) {
+        dirTarget = Math.atan2(press.grab.x, -press.grab.y);
+      } else if (FOLLOW_POINTER && state.hover && Math.hypot(state.local.x, state.local.y) > Math.min(w, hh) * 0.12) {
         dirTarget = Math.atan2(state.local.x, -state.local.y);
       }
-      state.dir += wrapAngle(dirTarget - state.dir) * (1 - Math.exp(-dt / 0.12));
+      if (!introHold) state.dir += wrapAngle(dirTarget - state.dir) * (1 - Math.exp(-dt / 0.12));
       var lightTarget = state.pointer.inside
         ? { x: state.pointer.x, y: state.pointer.y, z: LIGHT_HEIGHT }
-        : { x: artCenter.x - w * 0.45, y: artCenter.y - hh * 0.9, z: LIGHT_HEIGHT * 1.6 };
+        : { x: state.x - w * 0.45, y: state.y - hh * 0.9, z: LIGHT_HEIGHT * 1.6 };
       var follow = 1 - Math.exp(-dt / 0.08);
       state.light.x += (lightTarget.x - state.light.x) * follow;
       state.light.y += (lightTarget.y - state.light.y) * follow;
       state.light.z += (lightTarget.z - state.light.z) * follow;
+      canvas.style.opacity = String(clamp(state.intro / 0.12, 0, 1));
       draw();
       var moving =
+        (state.intro < 1 && sticker.ready) ||
+        !!press ||
         Math.abs(state.peel - peelTarget) > 0.0005 ||
         Math.abs(state.peelV) > 0.0005 ||
+        Math.abs(state.lift - (drag ? 1 : 0)) > 0.0005 ||
+        Math.abs(state.liftV) > 0.0005 ||
+        Math.abs(state.swing) > 0.0005 ||
+        Math.abs(state.swingV) > 0.0005 ||
+        state.vx !== 0 ||
+        state.vy !== 0 ||
         Math.abs(wrapAngle(dirTarget - state.dir)) > 0.002 ||
         Math.hypot(lightTarget.x - state.light.x, lightTarget.y - state.light.y, lightTarget.z - state.light.z) > 0.5;
       if (moving) raf = window.requestAnimationFrame(frame);
@@ -568,8 +668,8 @@ void main() {
     function updateHover(event) {
       state.local = toLocal(toParent(event));
       var over = solid(state.local);
-      if (over !== state.hover) { state.hover = over; wake(); }
-      hit.style.cursor = over ? "pointer" : "";
+      if (over !== state.hover) state.hover = over;
+      hit.style.cursor = over ? (state.press ? "grabbing" : "grab") : "";
     }
 
     var img = new Image();
@@ -646,45 +746,78 @@ void main() {
     };
     img.src = base + spec.name + ".png";
 
+    function onRelease(event) {
+      var press = state.press;
+      if (!press || press.id !== event.pointerId) return;
+      state.press = null;
+      try { if (hit.hasPointerCapture && hit.hasPointerCapture(event.pointerId)) hit.releasePointerCapture(event.pointerId); } catch (err) {}
+      var now = performance.now();
+      var recent = press.samples.filter(function (sample) { return now - sample.t < 90; });
+      if (press.moving && recent.length > 1) {
+        var a = recent[0];
+        var b = recent[recent.length - 1];
+        var span = Math.max(b.t - a.t, 16) / 1000;
+        var speed = 2600;
+        state.vx = clamp((b.x - a.x) / span, -speed, speed);
+        state.vy = clamp((b.y - a.y) / span, -speed, speed);
+      }
+      updateHover(event);
+      if (event.pointerType !== "mouse") state.hover = false;
+      wake();
+    }
+
     if (!reduce.matches) {
       hit.addEventListener("pointermove", function (event) {
-        state.pointer.x = toParent(event).x;
-        state.pointer.y = toParent(event).y;
-        state.pointer.inside = true;
-        if (!state.press) updateHover(event);
+        var press = state.press;
+        if (!press) {
+          updateHover(event);
+        } else if (press.id === event.pointerId) {
+          var point = toParent(event);
+          press.pointer = point;
+          if (!press.moving && Math.hypot(point.x - press.origin.x, point.y - press.origin.y) > 3) {
+            press.moving = true;
+          }
+          press.samples.push({ x: point.x, y: point.y, t: performance.now() });
+          if (press.samples.length > 8) press.samples.shift();
+        }
         wake();
       });
       hit.addEventListener("pointerleave", function () {
+        if (state.press) return;
         state.hover = false;
-        state.press = false;
         hit.style.cursor = "";
         wake();
       });
       hit.addEventListener("pointerdown", function (event) {
+        if (event.button !== 0 || !sticker.ready) return;
         updateHover(event);
         if (!state.hover) return;
-        state.press = true;
+        var point = toParent(event);
+        state.press = { id: event.pointerId, grab: toLocal(point), origin: point, pointer: point, pivot: point, moving: false, samples: [] };
+        state.pivotV = { x: 0, y: 0 };
+        state.vx = 0;
+        state.vy = 0;
+        try { if (hit.setPointerCapture) hit.setPointerCapture(event.pointerId); } catch (err) {}
+        hit.style.cursor = "grabbing";
+        stack += 1;
+        root.style.zIndex = String(stack);
         event.preventDefault();
         wake();
       });
-      hit.addEventListener("pointerup", function (event) {
-        state.press = false;
-        updateHover(event);
-        if (event.pointerType !== "mouse") state.hover = false;
-        wake();
-      });
-      hit.addEventListener("pointercancel", function () {
-        state.press = false;
-        state.hover = false;
-        wake();
-      });
+      hit.addEventListener("pointerup", onRelease);
+      hit.addEventListener("pointercancel", onRelease);
       window.addEventListener("pointermove", function (event) {
-        var p = toParent(event);
-        state.pointer.x = p.x;
-        state.pointer.y = p.y;
-        state.pointer.inside = p.x >= 0 && p.y >= 0 && p.x <= host.clientWidth && p.y <= host.clientHeight;
+        var pt = toParent(event);
+        var b = bounds();
+        state.pointer.x = pt.x;
+        state.pointer.y = pt.y;
+        state.pointer.inside = pt.x >= b.x && pt.y >= b.y && pt.x <= b.x + b.w && pt.y <= b.y + b.h;
         wake();
       }, { passive: true });
+      document.documentElement.addEventListener("pointerleave", function () {
+        state.pointer.inside = false;
+        wake();
+      });
       document.addEventListener("visibilitychange", function () { last = 0; wake(); });
     }
 
