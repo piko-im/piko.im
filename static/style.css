@@ -259,9 +259,16 @@ html[data-theme="light"]:has(main.landing) #section2 {
     font-weight: 1;
     font-size: 6vw;
     position: absolute;
-    left: 3vw;
-    right: 50%;
+    /* Centred, not pinned left: the three headline lines ("Finally, DSA",
+       "that", "feels Gamified") are horizontally centred. Auto side margins
+       centre the shrink-to-fit block, text-align centres the lines inside it,
+       and the vertical offsets plus the pencil underline are untouched. */
+    left: 0;
+    right: 0;
+    margin-left: auto;
+    margin-right: auto;
     width: fit-content;
+    text-align: center;
     top: 13vh;
 }
 
