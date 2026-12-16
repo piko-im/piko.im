@@ -47,11 +47,11 @@
           <h2>{{ plan.name }}</h2>
           <p class="price-amount">
             {% if plan.key == "monthly" %}
-              {% if user_is_indian %}<b>₹500</b>{% else %}<b>${{ plan.price }}</b>{% endif %}<span>{{ plan.cadence }}</span>
+              {% if user_is_indian %}<b>₹500</b>{% else %}<b>{{ plan.price }}</b>{% endif %}<span>{{ plan.cadence }}</span>
             {% elif plan.key == "yearly" %}
-              {% if user_is_indian %}<b>₹4,000</b>{% else %}<b>${{ plan.price }}</b>{% endif %}<span>{{ plan.cadence }}</span>
+              {% if user_is_indian %}<b>₹4,000</b>{% else %}<b>{{ plan.price }}</b>{% endif %}<span>{{ plan.cadence }}</span>
             {% elif plan.key == "student" %}
-              {% if user_is_indian %}<b>₹2,000</b>{% else %}<b>${{ plan.price }}</b>{% endif %}<span>{{ plan.cadence }}</span>
+              {% if user_is_indian %}<b>₹2,000</b>{% else %}<b>{{ plan.price }}</b>{% endif %}<span>{{ plan.cadence }}</span>
             {% else %}<b>{{ plan.price }}</b> <span>{{ plan.cadence }}</span>{% endif %}
           </p>
           <p class="price-blurb">{{ plan.blurb }}</p>
