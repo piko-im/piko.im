@@ -17,7 +17,7 @@
     peelDirection: 66,
     peelBackHoverPct: 7,
     peelBackActivePct: 14,
-    curlRadius: 12,
+    curlRadius: 24,
     finish: "gloss",
     backColor: "#d4d4d8",
     lightingIntensity: 0.5,
