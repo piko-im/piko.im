@@ -5,6 +5,7 @@ PLANS = {
         "cadence": "per month",
         "price": "$6",
         "price_minor": 600, "currency": "USD",
+        "inr": "₹500", "inr_minor": 50000,
         "blurb": "One payment for 30 days of Pro. No auto-renewal.",
     },
     "yearly": {
@@ -13,6 +14,7 @@ PLANS = {
         "cadence": "per year",
         "price": "$48",
         "price_minor": 4800, "currency": "USD",
+        "inr": "₹4,000", "inr_minor": 400000,
         "blurb": "One payment for a year of Pro. No auto-renewal.",
         "highlight": True,
     },
@@ -34,6 +36,7 @@ PLANS = {
         "cadence": "per year",
         "price": "$24",
         "price_minor": 2400, "currency": "USD",
+        "inr": "₹2,000", "inr_minor": 200000,
         "blurb": "Half price with a verified academic email. Re-verified "
                  "once a year.",
         "requires": "student",

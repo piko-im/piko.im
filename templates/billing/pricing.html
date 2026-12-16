@@ -5,6 +5,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='pricing.css') }}">
   <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='classroom.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='legal.css') }}">
 {% endblock head %}
 
 {% block content %}
@@ -46,7 +47,7 @@
           {% if plan.highlight %}<p class="price-flag">Best value</p>{% endif %}
           <h2>{{ plan.name }}</h2>
           <p class="price-amount">
-            <b data-usd="{{ plan.price }}" data-inr="{{ '₹500' if plan.key == 'monthly' else ('₹4,000' if plan.key == 'yearly' else '₹2,000') }}">{{ plan.price }}</b>
+            <b data-usd="{{ plan.price }}" data-inr="{{ plan.inr or '' }}">{{ plan.price }}</b>
             <span>{{ plan.cadence }}</span>
           </p>
           <p class="price-blurb">{{ plan.blurb }}</p>
@@ -126,7 +127,9 @@
           priceBolds.forEach(b => {
             const usd = b.dataset.usd;
             const inr = b.dataset.inr;
-            b.textContent = currentCurrency === 'INR' ? inr : usd;
+            // A plan with no rupee price stays in dollars rather than showing
+            // an invented number: Classroom and Teams are priced in USD only.
+            b.textContent = currentCurrency === 'INR' && inr ? inr : usd;
           });
           buttons.forEach(btn => {
             btn.classList.toggle('active', btn.dataset.currency === currentCurrency);
@@ -155,6 +158,10 @@
       period runs out.
     </p>
 
+    <p data-aos="fade" data-aos-delay="200" class="price-fine">
+      {{ company.gst }}
+    </p>
+
     <h2 data-aos="fade" data-aos-delay="400" >Compare the cost</h2>
     <p data-aos="fade" data-aos-delay="400" >A full year at a traditional <span class="highlight">university costs ~$27,146 per year</span>, while Boot.dev costs about the same as a couple of college textbooks!</p>
     <h2 data-aos="fade" data-aos-delay="600" >Money-Back</h2>
@@ -176,6 +183,7 @@
     </p>
 </section>
 
+{% include "_footer.html" %}
 </main>
 
 {% endblock content %}

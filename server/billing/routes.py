@@ -18,11 +18,11 @@ billing_bp = Blueprint("billing", __name__)
 
 RAZORPAY_ERRORS = (BadRequestError, GatewayError, ServerError)
 
-INR_MAP = {
-    "monthly": 50000,   # ₹500
-    "yearly": 400000,   # ₹4,000
-    "student": 200000,  # ₹2,000
-}
+# Rupee prices come from the plan table so the page, the order we create and
+# the amount we verify cannot drift apart. A plan with no rupee price
+# (Classroom, Teams) is sold in USD only.
+INR_MAP = {key: plan["inr_minor"] for key, plan in PLANS.items()
+           if plan.get("inr_minor")}
 
 
 def _expected_amount(plan_key, currency):
@@ -66,12 +66,6 @@ def pricing():
 def tell_boss():
     return render_template("billing/tell-boss.html")
 
-
-INR_MAP = {
-    "monthly": 50000,   # ₹500
-    "yearly": 400000,   # ₹4,000
-    "student": 200000,  # ₹2,000
-}
 
 @billing_bp.route("/api/create-order", methods=["POST"])
 def razorpay_create_order():
