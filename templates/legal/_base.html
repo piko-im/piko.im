@@ -7,7 +7,9 @@
 {% block content %}
 <main class="legal">
   <header class="legal-top">
-    <a class="legal-brand" href="{{ url_for('dashboard.index') }}">Piko</a>
+    <a class="legal-brand" href="{{ url_for('dashboard.index') }}" aria-label="Piko">
+      <img class="legal-logo" src="{{ url_for('static', filename='logo-mark.png') }}" alt="Piko">
+    </a>
     <a class="legal-back" href="{{ url_for('dashboard.index') }}">Back to piko.im</a>
   </header>
 

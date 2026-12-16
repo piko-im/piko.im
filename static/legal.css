@@ -32,12 +32,21 @@ html[data-theme="light"]:has(main.legal) body::before {
     padding: 1.6rem 0 2.4rem;
     font-size: .88rem;
 }
+/* The same mark the landing header uses, cropped out of the padding that
+   asset carries (the source is a 4096 square with the logo in a band), so
+   the header can size it by height instead of by magic offsets. */
 .legal-brand {
-    font-size: 1.1rem;
-    font-weight: 600;
-    letter-spacing: .01em;
-    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
     text-decoration: none;
+}
+.legal-logo {
+    display: block;
+    height: 40px;
+    width: auto;
+}
+@media (max-width: 600px) {
+    .legal-logo { height: 34px; }
 }
 .legal-back {
     color: #bfb2a5;
