@@ -420,6 +420,11 @@ function mount(root, userOptions = {}) {
   let teardown = () => {};
   let resetFn = () => {};
   let cancelFn = () => {};
+  // Scroll-driven crumple: the page sets a target and the component's own
+  // spring eases towards it inside its animation loop, exactly as a release
+  // does. null means nothing external is driving it.
+  let crumpleTarget = null;
+  let setAmount = null;
 
   function setup() {
     setStatus('loading');
@@ -914,6 +919,16 @@ function mount(root, userOptions = {}) {
     }
     resetFn = reset;
     cancelFn = () => finish(true);
+    setAmount = (value, instant) => {
+      const next = clamp(value, 0, 1);
+      amount.target = next;
+      if (instant) {
+        amount.value = next;
+        amount.velocity = 0;
+      }
+      wake();
+    };
+    if (crumpleTarget !== null) setAmount(crumpleTarget, true);
     function start() {
       held = true;
       peak = amount.value;
@@ -1177,6 +1192,13 @@ function mount(root, userOptions = {}) {
     // The React component's resetKey / disabled effects, as methods.
     reset: () => resetFn(),
     cancel: () => cancelFn(),
+    // 0 = flat sheet, 1 = fully crumpled. The component's spring does the
+    // easing; instant jumps straight there (first paint, reduced motion).
+    setCrumple(value, { instant = false } = {}) {
+      crumpleTarget = clamp(finite(value, 0), 0, 1);
+      root.dataset.crumple = crumpleTarget.toFixed(3);
+      setAmount?.(crumpleTarget, instant);
+    },
     getStatus: () => status,
     setOptions(next = {}) {
       const rebuild = STRUCTURAL.some(key => key in next && next[key] !== opts[key]);
@@ -1207,19 +1229,37 @@ window.PaperCrumple = { mount };
 // Boots every element marked data-paper-crumple. The React component is
 // instantiated by its consumer; on a server-rendered page the template is the
 // consumer, so this is the equivalent of rendering <PaperCrumple ... />.
+//
+// The section drives it from scroll instead of from a pointer: the sheet enters
+// crumpled, unwraps to flat as the section crosses the middle of the viewport,
+// and crumples again on the way out. The target comes from the section's scroll
+// progress; the component's own spring does the easing, so the folds are the
+// same solver and shading as a held drag, not a CSS transform.
+// Fully crumpled while the sheet is only just on screen, flat through the
+// middle of its travel, crumpled again before it leaves. The two smoothsteps
+// give a short flat plateau and a soft shoulder at each end, so nothing snaps
+// and the sheet is already crumpled the first moment it is properly visible.
+const smoothstep = (edge0, edge1, x) => {
+  const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+};
+const crumpleForProgress = progress =>
+  Math.min(1, Math.max(0, 1 - smoothstep(0.18, 0.42, progress) + smoothstep(0.58, 0.82, progress)));
+
 function boot() {
   const hosts = document.querySelectorAll('[data-paper-crumple]');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   hosts.forEach(host => {
     if (host.dataset.paperMounted === 'true') return;
     host.dataset.paperMounted = 'true';
+
     // The sheet fills the stage: 70vw wide, 88vh tall. That is a wider shape
     // than the artwork, so the component's imageFit crops it rather than
-    // squashing it. Both numbers come from the CSS box, and a resize re-mounts
-    // with the new ones, so 88vh stays 88vh after a window change.
+    // squashing it. Both numbers come from the CSS box.
     const measure = () => {
       // The component sets an inline height from sceneHeight, which would pin
       // the box to the value measured at mount. Clearing it lets the CSS box
-      // (70vw x 88vh) answer instead, so a window change is visible here.
+      // answer instead, so a window change is visible here.
       host.style.height = '';
       const box = host.getBoundingClientRect();
       return {
@@ -1227,14 +1267,85 @@ function boot() {
         height: Math.round(Math.max(120, box.height || 400))
       };
     };
+
     const first = measure();
     const controller = mount(host, {
       src: host.dataset.paperSrc,
       alt: host.dataset.paperAlt || DEFAULTS.alt,
       width: first.width,
       height: first.height,
-      sceneHeight: first.height
+      sceneHeight: first.height,
+      // Scroll drives the crumple, so the pointer and keyboard must not also
+      // drive it: the two would fight over the same spring.
+      disabled: true,
+      draggable: false
     });
+    if (!controller) return;
+
+    // Progress is measured on the sheet's own box, not the section's: the
+    // section is a little taller than the viewport, so section progress would
+    // spend most of its range with the sheet off screen and the "crumples
+    // again as it leaves" half would never be seen. On the sheet's box,
+    // 0 is its top edge at the viewport bottom, 1 is its bottom edge at the
+    // viewport top, and it is flat when it is centred.
+    const progress = () => {
+      const rect = host.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      const travel = rect.height + vh;
+      return Math.min(1, Math.max(0, (vh - rect.top) / Math.max(1, travel)));
+    };
+
+    const apply = instant => {
+      if (reduce) {
+        // Reduced motion: a still, flat sheet. No scroll-driven animation.
+        controller.setCrumple(0, { instant: true });
+        return;
+      }
+      controller.setCrumple(crumpleForProgress(progress()), { instant });
+    };
+
+    if (reduce) {
+      apply(true);
+    } else {
+      // Crumpled on the first paint, before anything scrolls.
+      controller.setCrumple(crumpleForProgress(progress()), { instant: true });
+      // Every scroll event re-reads the sheet's position, and a trailing check
+      // 180ms after the last one catches the end of a smooth scroll, whose last
+      // event can land before the page has finished moving.
+      let trailing = 0;
+      const sync = () => {
+        controller.setCrumple(crumpleForProgress(progress()));
+      };
+      const onScroll = () => {
+        sync();
+        clearTimeout(trailing);
+        trailing = setTimeout(sync, 180);
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+      // A frame loop as well as the scroll listener: whichever fires, the
+      // sheet follows the scroll position. The loop runs only while the sheet
+      // is near the viewport, so it costs nothing elsewhere on the page.
+      let frame = 0;
+      const tick = () => {
+        sync();
+        frame = requestAnimationFrame(tick);
+      };
+      const watcher = new IntersectionObserver(
+        entries => {
+          const near = entries.some(entry => entry.isIntersecting);
+          if (near && !frame) frame = requestAnimationFrame(tick);
+          else if (!near && frame) {
+            cancelAnimationFrame(frame);
+            frame = 0;
+          }
+        },
+        { rootMargin: '25% 0px' }
+      );
+      watcher.observe(host);
+      sync();
+    }
+
     let current = first;
     let pending = 0;
     new ResizeObserver(() => {
@@ -1244,6 +1355,9 @@ function boot() {
         if (Math.abs(next.width - current.width) < 8 && Math.abs(next.height - current.height) < 8) return;
         current = next;
         controller.setOptions({ width: next.width, height: next.height, sceneHeight: next.height });
+        // The rebuild starts a fresh spring; put the sheet back where the
+        // scroll says it should be instead of letting it snap flat.
+        apply(true);
       }, 220);
     }).observe(host);
   });
