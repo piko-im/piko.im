@@ -1,8 +1,11 @@
 /* Shuffle reveal for the hero line: a vanilla port of the React Bits
    "Shuffle" text animation (reactbits.dev/c/text-animations/shuffle).
    Every letter cycles through interim glyphs and settles, odd letters
-   first, each letter eased over its own duration. It plays once when the
-   line scrolls into view and leaves plain text behind. */
+   first, each over its own duration.
+
+   It runs once as soon as the line is in view, then replays every few
+   seconds while the hero stays on screen, and the loop stops as soon as
+   the hero scrolls away so nothing burns frames offscreen. */
 (function () {
   "use strict";
 
@@ -16,19 +19,22 @@
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   var CHARSET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-  var LETTER_MS = 350;   // how long one letter shuffles for
-  var STAGGER_MS = 30;   // delay between letters starting
-  var SETTLE_MS = 3000;  // safety net: always end on the real text
+  var LETTER_MS = 350;    // how long one letter shuffles for
+  var STAGGER_MS = 30;    // delay between letters starting
+  var SETTLE_MS = 3000;   // safety net: always end on the real text
+  var REPEAT_MS = 7000;   // replay interval while the hero is on screen
 
-  var started = false;
+  var running = false;
+  var visible = false;
+  var timer = null;
 
   function glyph() {
     return CHARSET.charAt(Math.floor(Math.random() * CHARSET.length));
   }
 
   function run() {
-    if (started) return;
-    started = true;
+    if (running || !visible) return;
+    running = true;
 
     // Lock the text box itself, not the line: the line is shrink-to-fit
     // around this span plus the trailing ".", so pinning the span's width
@@ -68,6 +74,7 @@
       el.style.width = prev.width;
       el.style.textAlign = prev.textAlign;
       el.style.whiteSpace = prev.whiteSpace;
+      running = false;
     }
 
     function frame(now) {
@@ -94,14 +101,33 @@
     requestAnimationFrame(frame);
   }
 
+  function startLoop() {
+    if (timer) return;
+    run();  // first run the moment the hero is in view
+    timer = window.setInterval(function () {
+      if (document.hidden) return;  // no work while the tab is in the background
+      run();
+    }, REPEAT_MS);
+  }
+
+  function stopLoop() {
+    if (timer) {
+      window.clearInterval(timer);
+      timer = null;
+    }
+  }
+
   if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
-        if (entry.isIntersecting) { io.disconnect(); run(); }
+        visible = entry.isIntersecting;
+        if (visible) startLoop();
+        else stopLoop();
       });
     }, { threshold: 0.1, rootMargin: "-100px" });
     io.observe(el);
   } else {
-    run();
+    visible = true;
+    startLoop();
   }
 })();
