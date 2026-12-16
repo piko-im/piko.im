@@ -96,7 +96,8 @@
         else if (s.side === "above") { x = U.x + s.t * U.w - w / 2; y = U.y - s.off - w - step * 26; }
         else { x = U.x + s.t * U.w - w / 2; y = U.y + U.h + s.off + step * 26; }
         x = Math.max(H.x + 6, Math.min(H.x + H.w - w - 6, x));
-        y = Math.max(H.y + 6, Math.min(H.y + H.h - w - 6, y));
+        var floor = Math.max(H.y + H.h - w - 6, U.y + U.h + s.off + w);
+        y = Math.max(H.y + 6, Math.min(floor, y));
         box = { x: x, y: y, w: w, h: w };
         ok = !hits(box, keep);
         for (var j = 0; ok && j < placed.length; j++) if (hits(box, placed[j])) ok = false;
@@ -117,6 +118,9 @@
     var H = layout.H;
     if (root) { try { root.unmount(); } catch (e) {} root = null; }
     host.textContent = "";
+    var lowest = 0;
+    layout.items.forEach(function (item) { if (item.box.y + item.box.h > lowest) lowest = item.box.y + item.box.h; });
+    if (lowest + 8 > host.clientHeight) host.style.height = Math.ceil(lowest + 8) + "px";
     var base = host.getAttribute("data-src") || "/static/stickers/";
     var el = lib.createElement;
     var kids = layout.items.map(function (item) {
