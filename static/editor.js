@@ -69,11 +69,11 @@
         "Math Scanner List ArrayList Map HashMap Set HashSet Arrays " +
         "Collections StringBuilder length charAt")
     },
-        c: {
+    c: {
       line: "//",
       block: ["/*", "*/"],
       triple: false,
-      prefix: "#",
+      prefix: "#",                       // preprocessor
       indentAfter: /[{(]\s*$/,
       keywords: words("auto break case char const continue default do double " +
         "else enum extern float for goto if inline int long register " +
@@ -97,6 +97,25 @@
       builtins: words("console log Math JSON Number String Array Object Map " +
         "Set Promise parseInt parseFloat require process stdin stdout " +
         "readFileSync split join push pop shift slice length toString")
+    },
+    typescript: {
+      line: "//",
+      block: ["/*", "*/"],
+      triple: false,
+      prefix: null,
+      indentAfter: /[{([]\s*$/,
+      keywords: words("abstract any as asserts async await break case catch " +
+        "class const constructor continue declare default delete do else " +
+        "enum export extends finally for from function get if implements " +
+        "import in infer instanceof interface is keyof let namespace never " +
+        "new of private protected public readonly require return satisfies " +
+        "set static super switch this throw try type typeof undefined " +
+        "unique unknown var void while with yield true false null number " +
+        "string boolean symbol bigint object"),
+      builtins: words("console log Math JSON Number String Array Object Map " +
+        "Set Promise parseInt parseFloat process stdin stdout readFileSync " +
+        "split join push pop shift slice length toString Record Partial " +
+        "Readonly Pick Omit Exclude Extract Awaited")
     },
     go: {
       line: "//",
@@ -135,6 +154,7 @@
     c: "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nint main(void) {\n    \n    return 0;\n}\n",
     javascript: "const data = require('fs').readFileSync(0, 'utf8').split(/\\s+/);\n\nfunction main() {\n    \n}\n\nmain();\n",
     go: "package main\n\nimport (\n\t\"bufio\"\n\t\"fmt\"\n\t\"os\"\n)\n\nfunc main() {\n\treader := bufio.NewReader(os.Stdin)\n\twriter := bufio.NewWriter(os.Stdout)\n\tdefer writer.Flush()\n\t_ = reader\n\t\n\tfmt.Fprintln(writer)\n}\n",
+    typescript: "const data: string[] = require('fs').readFileSync(0, 'utf8').split(/\\s+/);\n\nfunction main(): void {\n    \n}\n\nmain();\n",
     rust: "use std::io::{self, Read, Write};\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n    let stdout = io::stdout();\n    let mut out = stdout.lock();\n    \n    let _ = writeln!(out);\n}\n"
   };
 
