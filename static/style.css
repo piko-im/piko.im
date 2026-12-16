@@ -258,6 +258,10 @@ html[data-theme="light"]:has(main.landing) #section2 {
     font-family: face;
     font-weight: 1;
     font-size: 6vw;
+    /* The headline is artwork, not copy: dragging across it must not paint a
+       text selection. Scoped to the headline lines only. */
+    -webkit-user-select: none;
+    user-select: none;
     position: absolute;
     /* Centred, not pinned left: the three headline lines ("Finally, DSA",
        "that", "feels Gamified") are horizontally centred. Auto side margins
