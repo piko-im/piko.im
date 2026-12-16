@@ -54,15 +54,25 @@
   }
 
   /* make the stage exactly the hero box, tall enough for the rows below it */
+  function navBottom() {
+    var nav = document.querySelector(".nav") || document.querySelector("header") || document.querySelector(".landing nav");
+    if (!nav) return 0;
+    var r = nav.getBoundingClientRect();
+    return r.height ? r.bottom : 0;
+  }
+
   function stage(needed) {
     var r = heroRect();
     var box = host.offsetParent || document.body;
     var pr = box.getBoundingClientRect();
+    /* keep the stage clear of the header nav so a tossed sticker cannot land on it */
+    var top = Math.max(r.top, navBottom() + 6);
+    var height = Math.max(Math.round(r.bottom - top), Math.ceil(needed || 0));
     host.style.left = Math.round(r.left - pr.left) + "px";
-    host.style.top = Math.round(r.top - pr.top) + "px";
+    host.style.top = Math.round(top - pr.top) + "px";
     host.style.width = Math.round(r.width) + "px";
-    host.style.height = Math.max(Math.round(r.height), Math.ceil(needed || 0)) + "px";
-    return { x: 0, y: 0, w: Math.round(r.width), h: Math.max(Math.round(r.height), Math.ceil(needed || 0)) };
+    host.style.height = height + "px";
+    return { x: 0, y: 0, w: Math.round(r.width), h: height };
   }
 
   function inkBox(H) {
