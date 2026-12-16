@@ -1,0 +1,122 @@
+{% extends "legal/_base.html" %}
+{% from "legal/_macros.html" import h %}
+{% block title %}Privacy policy{% endblock %}
+{% block body %}
+<p class="legal-lede">
+  This page says what Piko collects, why, who else sees it, how long we keep
+  it, and how to get a copy or have it deleted. It describes the app as it is
+  built, not a template.
+</p>
+
+{{ h("collect", "1. What we collect") }}
+<p><b>Account data.</b> Your name, email address and avatar as your sign-in
+  provider gives them to us, and which provider you used (Google, GitHub,
+  Discord or Hack Club). If you sign in with an email and password instead,
+  we store the password as a hash, never as text.</p>
+<p><b>Security data.</b> When you sign in we record the time, the IP address
+  and the browser, which is what the "new sign-in" email is built from. If
+  you turn on two-factor authentication we store the shared secret,
+  encrypted, and the one-time backup codes, hashed. If you add a security
+  key we store its public credential, never a private one.</p>
+<p><b>Learning data.</b> The code you submit, the language, the result and
+  the test cases that ran, your progress, streaks, coins, mastery and
+  contest entries, the notes and test cases you save, and your conversations
+  with the AI tutor.</p>
+<p><b>Payment data.</b> Razorpay processes the payment. We receive the
+  payment ID, the order ID, the amount, the currency and the status. We
+  never receive your card number, your UPI PIN or your bank login.</p>
+<p><b>Product data.</b> What you open and when, so we can find bugs and
+  understand which parts of Piko are used.</p>
+
+{{ h("why", "2. Why we collect it") }}
+<ul>
+  <li>Account data, to give you an account and sign you in.</li>
+  <li>Security data, to protect the account and to warn you about a sign-in
+      you did not make.</li>
+  <li>Learning data, because that is the product: the judge needs your code,
+      the tutor needs your conversation, and progress needs your history.</li>
+  <li>Payment data, to activate a plan, to answer a refund request and to
+      keep the accounting records we are required to keep.</li>
+  <li>Product data, to run the service, fix what is broken and improve it.</li>
+</ul>
+<p>
+  We do not sell your data, we do not rent it, and we do not use your
+  submissions or tutor conversations to train a model of our own.
+</p>
+
+{{ h("who", "3. Who else processes it") }}
+<ul>
+  <li><b>Razorpay</b> processes payments and refunds.</li>
+  <li><b>Resend</b> sends our email: sign-in alerts, receipts and account
+      notices.</li>
+  <li><b>Hack Club AI</b> serves the AI tutor. What you send the tutor, and
+      the code you attach to it, is sent to that service to produce a
+      reply.</li>
+  <li><b>Google, GitHub, Discord and Hack Club</b> handle sign-in when you
+      choose one of them; each shares the name, email and avatar you agreed
+      to there.</li>
+  <li><b>Amazon Web Services</b> hosts the application, and <b>Neon</b>
+      hosts the database. Both store the data described above on our
+      behalf.</li>
+</ul>
+<p>
+  We give data to anyone else only when the law requires it, or when it is
+  needed to protect Piko or another person from harm, and we tell you unless
+  we are barred from doing so.
+</p>
+
+{{ h("keep", "4. How long we keep it") }}
+<p>
+  Account data, learning data and tutor conversations are kept while your
+  account exists. If you ask us to delete your account, we delete the
+  account and the data attached to it within 30 days, and the copies in our
+  backups are overwritten within 90 days.
+</p>
+<p>
+  Two things outlive a deletion: the payment records we are required to keep
+  for tax and accounting, and the minimum we need to show a refund was
+  handled. Those stay for as long as the law requires and are not used for
+  anything else.
+</p>
+
+{{ h("protect", "5. How we protect it") }}
+<p>
+  Traffic to piko.im is encrypted with TLS. Passwords are stored as hashes,
+  two-factor secrets are encrypted at rest, and backup codes and security
+  keys are stored so they cannot be reused from a database dump alone.
+  Access to the production database is limited to the people who run Piko,
+  and every admin action is logged. If a breach affects your data, we tell
+  you and the authorities as the law requires.
+</p>
+
+{{ h("rights", "6. Your choices and your rights") }}
+<p>
+  You can see and change your profile and security settings from your
+  account at any time. You can ask us for a copy of your data, ask us to
+  correct it, withdraw consent for a use you agreed to, or ask us to delete
+  your account and its data. Write to
+  <a href="mailto:{{ company.email }}">{{ company.email }}</a> and we reply
+  within one business day and act within 30 days.
+</p>
+<p>
+  If you are not satisfied with our answer you can complain to the Data
+  Protection Board of India once the Digital Personal Data Protection Act's
+  notice provisions apply, or to the grievance officer named on the
+  <a href="{{ url_for('legal.contact') }}">contact page</a>.
+</p>
+
+{{ h("children", "7. Children") }}
+<p>
+  Piko is not for children under 13. If we learn that an account belongs to
+  someone under 13 we close it and delete the data.
+</p>
+
+{{ h("contact", "8. Contact") }}
+<p>
+  Privacy questions and requests:
+  <a href="mailto:{{ company.email }}">{{ company.email }}</a>. The postal
+  address, the phone number and the grievance officer are on the
+  <a href="{{ url_for('legal.contact') }}">contact page</a>. The operator is
+  {{ company.legal_name }}, {{ company.address }}.
+</p>
+{% endblock %}

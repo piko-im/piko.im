@@ -1,0 +1,165 @@
+/* The policy pages Razorpay's website review reads, and the footer that
+ * links them from the landing, login and pricing pages.
+ *
+ * Plain on purpose: the same dark background as the landing page, no hero
+ * art, no stickers, one readable column. A reviewer has to find a section
+ * quickly and a customer has to be able to read it on a phone.
+ */
+
+html[data-theme="light"]:has(main.legal) {
+    background-color: #14101d;
+}
+html[data-theme="light"]:has(main.legal) body {
+    background-color: #14101d;
+    background-image: none;
+    color: #ece4da;
+}
+html[data-theme="light"]:has(main.legal) body::before {
+    display: none;
+}
+
+.legal {
+    max-width: 46rem;
+    margin: 0 auto;
+    padding: 0 1.5rem 1rem;
+}
+
+.legal-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.6rem 0 2.4rem;
+    font-size: .88rem;
+}
+.legal-brand {
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: .01em;
+    color: #ffffff;
+    text-decoration: none;
+}
+.legal-back {
+    color: #bfb2a5;
+    text-decoration: none;
+}
+.legal-back:hover,
+.legal-back:focus { color: #ffffff; }
+
+.legal-body h1 {
+    font-size: 2rem;
+    line-height: 1.2;
+    margin: 0 0 .5rem;
+    color: #ffffff;
+}
+.legal-meta {
+    margin: 0 0 2rem;
+    font-size: .8rem;
+    color: #a1937f;
+}
+.legal-lede {
+    font-size: 1.05rem;
+    color: #f6f0e8;
+}
+.legal-body p,
+.legal-body li {
+    font-size: 1rem;
+    line-height: 1.72;
+    color: #d9cec2;
+}
+.legal-body p { margin: 0 0 1rem; }
+.legal-body ul { margin: 0 0 1rem; padding-left: 1.15rem; }
+.legal-body li { margin: 0 0 .45rem; }
+.legal-body b { color: #ffffff; font-weight: 600; }
+.legal-body a {
+    color: #f2c79a;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.legal-body a:hover { color: #ffe0bd; }
+
+.legal-body h2 {
+    font-size: 1.1rem;
+    line-height: 1.35;
+    margin: 2.1rem 0 .7rem;
+    color: #ffffff;
+    scroll-margin-top: 1.5rem;
+}
+.legal-h {
+    margin-left: .45rem;
+    font-weight: 400;
+    font-size: .95rem;
+    color: #6f6459;
+    text-decoration: none;
+}
+.legal-body h2:hover .legal-h,
+.legal-h:focus { color: #f2c79a; }
+
+.legal-facts {
+    margin: 0 0 1.2rem;
+}
+.legal-facts dt {
+    font-size: .74rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: #a1937f;
+    margin-top: 1rem;
+}
+.legal-facts dd {
+    margin: .15rem 0 0;
+    color: #d9cec2;
+    line-height: 1.6;
+}
+
+/* Footer. Sits on the dark landing page and on the light pricing page, so it
+ * takes its colour from whatever it is placed in. */
+/* On the landing page the footer follows the cream section-2 photo, where
+ * inherited white text would be invisible, so it gets its own strip of the
+ * landing page's background colour. */
+html[data-theme="light"]:has(main.landing) .site-footer {
+    max-width: none;
+    margin: 3rem 0 0;
+    padding: 1.6rem max(1.5rem, calc(50% - 23rem)) 2.6rem;
+    background-color: #14101d;
+    border-top-color: rgba(255, 255, 255, .14);
+}
+
+.site-footer {
+    max-width: 46rem;
+    margin: 3.5rem auto 0;
+    padding: 1.4rem 1.5rem 2.6rem;
+    border-top: 1px solid rgba(0, 0, 0, .14);
+    border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+    font-size: .8rem;
+    line-height: 1.65;
+    color: inherit;
+}
+.site-footer p { margin: 0 0 .55rem; }
+.site-footer__who { opacity: .8; }
+.site-footer__addr { display: block; }
+.site-footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .3rem 1.1rem;
+    margin: 0 0 .65rem;
+}
+.site-footer__links a,
+.site-footer__mail a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    text-decoration-color: rgba(128, 128, 128, .55);
+}
+.site-footer__links a:hover,
+.site-footer__mail a:hover { text-decoration-color: currentColor; }
+.site-footer__mail { opacity: .8; }
+
+@media (max-width: 600px) {
+    .legal { padding: 0 1.1rem 1rem; }
+    .legal-body h1 { font-size: 1.55rem; }
+    .legal-body p,
+    .legal-body li { font-size: .96rem; line-height: 1.68; }
+    .legal-top { padding: 1.2rem 0 1.8rem; }
+    .site-footer { padding: 1.2rem 1.1rem 2.2rem; }
+}

@@ -1,0 +1,61 @@
+{% extends "legal/_base.html" %}
+{% from "legal/_macros.html" import h %}
+{% block title %}Contact us{% endblock %}
+{% block body %}
+<p class="legal-lede">
+  Piko is operated by {{ company.legal_name }}, {{ company.address }}. Write
+  to us about anything: an account, a payment, a refund, a bug, or a problem
+  with the judge.
+</p>
+
+{{ h("details", "How to reach us") }}
+<dl class="legal-facts">
+  <dt>Registered name</dt>
+  <dd>{{ company.legal_name }}</dd>
+  <dt>Address</dt>
+  <dd>{{ company.address }}</dd>
+  <dt>Email</dt>
+  <dd><a href="mailto:{{ company.email }}">{{ company.email }}</a></dd>
+  <dt>Phone</dt>
+  <dd>{{ company.phone }} ({{ company.hours }})</dd>
+  <dt>Reply time</dt>
+  <dd>We reply within one business day. If you are writing about a payment,
+     include the Razorpay payment ID from your confirmation email and the
+     email address on your Piko account.</dd>
+</dl>
+
+{{ h("grievance", "Grievance officer") }}
+<p>
+  Complaints that are not resolved by support go to our grievance officer.
+  Under the Consumer Protection (E-Commerce) Rules, 2020 we acknowledge a
+  complaint within 48 hours and resolve it within one month of receiving it.
+</p>
+<dl class="legal-facts">
+  <dt>Name</dt>
+  <dd>{{ company.grievance_name }}</dd>
+  <dt>Designation</dt>
+  <dd>{{ company.grievance_role }}</dd>
+  <dt>Email</dt>
+  <dd><a href="mailto:{{ company.grievance_email }}">{{ company.grievance_email }}</a></dd>
+  <dt>Phone</dt>
+  <dd>{{ company.grievance_phone }}</dd>
+</dl>
+
+{{ h("payments", "Payments and refunds") }}
+<p>
+  Payments are processed by Razorpay. If a payment succeeded but Pro did not
+  activate, or you want a refund, write to
+  <a href="mailto:{{ company.email }}">{{ company.email }}</a> with the
+  payment ID. Refunds are covered by our
+  <a href="{{ url_for('legal.refund') }}">refund and cancellation policy</a>.
+</p>
+
+{{ h("privacy-contact", "Data and privacy") }}
+<p>
+  To ask for a copy of your data, to correct it, or to have your account and
+  its data deleted, write to
+  <a href="mailto:{{ company.email }}">{{ company.email }}</a>. What we hold
+  and why is set out in the
+  <a href="{{ url_for('legal.privacy') }}">privacy policy</a>.
+</p>
+{% endblock %}

@@ -1,0 +1,18 @@
+{#- Legal footer. Razorpay's website review reads the site as well as the
+    URLs on the form, so the policy links sit on the landing page, the login
+    page and the pricing page, not only on the pages themselves. -#}
+<footer class="site-footer" id="site-footer">
+  <p class="site-footer__who">
+    Piko is operated by {{ company.legal_name }}.
+    <span class="site-footer__addr">{{ company.address }}</span>
+  </p>
+  <nav class="site-footer__links" aria-label="Policies and contact">
+    {% for endpoint, label in legal_nav %}
+      <a href="{{ url_for(endpoint) }}">{{ label }}</a>
+    {% endfor %}
+  </nav>
+  <p class="site-footer__mail">
+    Questions about an order, a refund or your data:
+    <a href="mailto:{{ company.email }}">{{ company.email }}</a>
+  </p>
+</footer>

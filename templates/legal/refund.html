@@ -1,0 +1,92 @@
+{% extends "legal/_base.html" %}
+{% from "legal/_macros.html" import h %}
+{% block title %}Refund and cancellation policy{% endblock %}
+{% block body %}
+<p class="legal-lede">
+  30 days, no questions asked, back to the card, UPI or bank account you paid
+  with.
+</p>
+
+{{ h("window", "1. The 30-day window") }}
+<p>
+  You can ask for a full refund within 30 days of the date you paid. The date
+  is on the confirmation email Razorpay sends you, and the same date is on
+  your invoice. You do not have to give a reason.
+</p>
+<p>
+  This is the same promise the pricing page makes: if you do not like your
+  membership, email us within 30 days and we refund you.
+</p>
+
+{{ h("how", "2. How to ask") }}
+<p>
+  Email <a href="mailto:{{ company.email }}">{{ company.email }}</a> and
+  include:
+</p>
+<ul>
+  <li>the Razorpay payment ID from your confirmation email, and</li>
+  <li>the email address on your Piko account.</li>
+</ul>
+<p>
+  If you paid for a Classroom or Teams plan, tell us the join code or the
+  team name so we find the right purchase. You do not need to fill in a form
+  and you do not need to speak to anyone on the phone.
+</p>
+
+{{ h("next", "3. What happens next") }}
+<p>
+  We approve or reply to every request within 2 business days. Once the
+  refund is approved, Razorpay and your bank take another 5 to 7 working days
+  to put the money back. The full amount is returned, including any tax that
+  was charged.
+</p>
+
+{{ h("method", "4. Where the money goes") }}
+<p>
+  Refunds go back to the method you paid with, through Razorpay. We cannot
+  send a refund to a different card, a different UPI ID or a bank account
+  that did not pay for the order, and we cannot refund in cash or by
+  transfer.
+</p>
+
+{{ h("not", "5. What we do not refund") }}
+<p>
+  After the 30 days are up, a payment is final. We also do not refund an
+  account we have closed for breaking the
+  <a href="{{ url_for('legal.terms') }}">terms</a>: scraping problems or
+  solutions, attacking the judge, sharing an account, or reselling access.
+  If we close an account for any other reason, we refund the unused part of
+  the period.
+</p>
+
+{{ h("cancel", "6. Cancellation and renewal") }}
+<p>
+  There is nothing to cancel. Piko Pro is a one-time payment for the period
+  shown, it does not renew on its own, and we never charge you again without
+  you starting a new payment. Your access simply runs to the end of the
+  period you paid for.
+</p>
+<p>
+  If we ever change a plan or its price, access you have already paid for
+  runs to the end of the paid period. We do not refund the remainder on a
+  pro-rata basis outside the 30 days above, and we do not shorten a paid
+  period because a plan changed.
+</p>
+
+{{ h("seats", "7. Classroom and Teams seats") }}
+<p>
+  Classroom and Teams are bought by one person for several seats. Only the
+  person who paid can ask for the refund, and a refund covers the whole
+  purchase rather than single seats. If you are a teacher or a team lead and
+  you want to remove one person from the group, do that from the group page
+  instead; the seats stay paid for until the period ends.
+</p>
+
+{{ h("contact", "8. Contact") }}
+<p>
+  Anything about a refund:
+  <a href="mailto:{{ company.email }}">{{ company.email }}</a>. Everything
+  else, including the grievance officer, is on the
+  <a href="{{ url_for('legal.contact') }}">contact page</a>.
+</p>
+{% endblock %}

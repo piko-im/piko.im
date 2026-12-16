@@ -1,0 +1,164 @@
+{% extends "legal/_base.html" %}
+{% from "legal/_macros.html" import h %}
+{% block title %}Terms and conditions{% endblock %}
+{% block body %}
+<p class="legal-lede">
+  These terms are the agreement between you and {{ company.legal_name }} for
+  the use of piko.im. By creating an account or paying for a plan you accept
+  them. They are written to be read, so they are short.
+</p>
+
+{{ h("who", "1. Who you are contracting with") }}
+<p>
+  Piko is operated by {{ company.legal_name }}, {{ company.address }}. In
+  these terms "we" and "us" mean that business, and "you" means the person
+  holding the account. If you buy seats for a classroom or a team, you are
+  the person contracting with us for those seats.
+</p>
+
+{{ h("what", "2. What Piko is") }}
+<p>
+  Piko is a practice product for data structures and algorithms: a code
+  judge, a catalogue of problems, an AI tutor, a playground, contests and
+  progress tracking. It is a tool for practising. It is not a course, it
+  does not award a certificate or a qualification, and it does not promise
+  you a job, an interview or a particular result.
+</p>
+
+{{ h("accounts", "3. Accounts") }}
+<p>
+  You need an account to use Piko. You can create one with Google, GitHub,
+  Discord or Hack Club, or with an email address and a password. You must be
+  at least 13 years old. One account per person: accounts are not shared,
+  sold or transferred, and the details you give us must be accurate.
+</p>
+<p>
+  You are responsible for keeping your sign-in method, your password and your
+  second factor to yourself, and for what happens on your account. Tell us
+  straight away at <a href="mailto:{{ company.email }}">{{ company.email }}</a>
+  if you think someone else has used it.
+</p>
+
+{{ h("use", "4. Acceptable use") }}
+<p>Do not:</p>
+<ul>
+  <li>share, sell or transfer your account or your access to anyone else;</li>
+  <li>scrape, copy or republish the problems, test cases, solutions or
+      editorials, by hand or with a script;</li>
+  <li>attack, overload, probe or try to break the code judge, the site or
+      another person's account;</li>
+  <li>use the tutor or the judge to generate or store unlawful content;</li>
+  <li>resell access to Piko, or use it to run a competing product.</li>
+</ul>
+<p>
+  We rate-limit and monitor the judge to keep it fair for everyone. Breaking
+  these rules can end in suspension, as set out in section 10.
+</p>
+
+{{ h("pro", "5. Piko Pro, limits and prices") }}
+<p>
+  Piko is free to use with hourly limits on the judge and the tutor. Piko Pro
+  is an optional paid plan that lifts those limits, opens full solutions and
+  editorials, and adds a few conveniences. The current prices, in rupees and
+  in dollars, are on the <a href="{{ url_for('billing.pricing') }}">pricing
+  page</a>, and that page is part of these terms.
+</p>
+<p>
+  A Pro plan is a licence for one person for the period shown. Classroom and
+  Teams seats are per person: one seat, one account. Do not use a group plan
+  to give access to more people than you bought seats for.
+</p>
+<p>
+  {{ company.gst }}.
+</p>
+
+{{ h("billing", "6. Billing and payment") }}
+<p>
+  Payments are processed by Razorpay. We never see or store your card number,
+  UPI PIN or bank credentials. We receive a payment ID, an order ID, the
+  amount, the currency and the status, and that is what we use to activate
+  your plan and to answer a question about a payment later.
+</p>
+<p>
+  A Pro payment is a one-time payment for the period shown. It does not
+  renew automatically and we will not charge you again unless you start a
+  new payment yourself. Prices are shown in Indian rupees and in US dollars;
+  the amount you pay is the amount shown at checkout in the currency you
+  chose.
+</p>
+
+{{ h("refunds", "7. Refunds and cancellation") }}
+<p>
+  There is a 30-day refund window and nothing to cancel, because no plan
+  renews on its own. The
+  <a href="{{ url_for('legal.refund') }}">refund and cancellation policy</a>
+  is part of these terms and sets out the window, how to ask, and how long
+  the money takes.
+</p>
+
+{{ h("ip", "8. Your code and our content") }}
+<p>
+  The code you write and submit stays yours. You give us permission to store
+  it, run it in the judge, and show it back to you, which is what the product
+  does. We do not publish your submissions.
+</p>
+<p>
+  The problems, test cases, editorials, solutions, the tutor's output and the
+  design of the site belong to us or to the people who wrote them. You may
+  read and use them while you are learning. You may not copy, republish,
+  resell or feed them to another product.
+</p>
+
+{{ h("availability", "9. Availability and changes") }}
+<p>
+  We work to keep Piko running, but we do not promise uninterrupted service
+  and we do not offer an uptime guarantee. Features can be added, changed or
+  removed. If we remove a feature you paid for, we will not shorten the
+  period you paid for, and section 7 still applies.
+</p>
+
+{{ h("termination", "10. Suspension and termination") }}
+<p>
+  You can stop using Piko at any time and ask us to delete your account. We
+  can suspend or close an account that breaks these terms, that attacks the
+  judge, or that we are required to close by law. If we close your account
+  for something other than a breach of these terms, we refund the unused part
+  of any period you have paid for. If we close it for a breach, the refund
+  policy in section 5 of the
+  <a href="{{ url_for('legal.refund') }}">refund policy</a> applies.
+</p>
+
+{{ h("liability", "11. Liability") }}
+<p>
+  Piko is a practice tool. We are responsible for providing it with
+  reasonable care, and we are not responsible for decisions you make about
+  your career, your studies or your money on the strength of it. To the
+  extent the law allows, our total liability to you is limited to the amount
+  you paid us in the twelve months before the claim. Nothing in these terms
+  limits liability that cannot be limited by law.
+</p>
+
+{{ h("law", "12. Governing law and jurisdiction") }}
+<p>
+  These terms are governed by the laws of India. The courts at
+  {{ company.city }} have exclusive jurisdiction over any dispute, and we
+  will try to settle it with you directly first through the
+  <a href="{{ url_for('legal.contact') }}">contact page</a>.
+</p>
+
+{{ h("changes", "13. Changes to these terms") }}
+<p>
+  If we change these terms we update the date at the top of this page, and
+  for a change that affects a paid plan we also tell account holders by
+  email before it takes effect. Continuing to use Piko after a change means
+  you accept the new terms.
+</p>
+
+{{ h("contact", "14. Contact") }}
+<p>
+  Questions about these terms:
+  <a href="mailto:{{ company.email }}">{{ company.email }}</a>, or the
+  <a href="{{ url_for('legal.contact') }}">contact page</a> for the address,
+  the phone number and the grievance officer.
+</p>
+{% endblock %}

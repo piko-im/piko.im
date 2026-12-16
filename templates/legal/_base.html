@@ -1,0 +1,22 @@
+{% extends "base-login.html" %}
+
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='legal.css') }}">
+{% endblock head %}
+
+{% block content %}
+<main class="legal">
+  <header class="legal-top">
+    <a class="legal-brand" href="{{ url_for('dashboard.index') }}">Piko</a>
+    <a class="legal-back" href="{{ url_for('dashboard.index') }}">Back to piko.im</a>
+  </header>
+
+  <article class="legal-body">
+    <h1>{% block title %}{% endblock %}</h1>
+    <p class="legal-meta">Last updated {{ last_updated }}</p>
+    {% block body %}{% endblock %}
+  </article>
+
+  {% include "_footer.html" %}
+</main>
+{% endblock content %}

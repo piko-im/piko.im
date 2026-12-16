@@ -1,0 +1,47 @@
+{% extends "legal/_base.html" %}
+{% block title %}About Piko{% endblock %}
+{% block body %}
+<p class="legal-lede">
+  Piko is a practice product for data structures and algorithms. You write
+  code, a judge runs it against real test cases, and an AI tutor reads what
+  you wrote and tells you why it failed.
+</p>
+
+<p>
+  The work is arranged as a path through the topics coding interviews
+  actually ask about, with streaks, coins, timed runs in the Arena and a
+  weekly leaderboard around it. There is a playground for trying things out
+  and a contest every so often. Teachers and teams can buy seats and follow
+  a group.
+</p>
+
+<p>
+  Piko is not a video course. There are no certificates and no promise of a
+  job. What you get out of it is the code you write and the problems you
+  finish.
+</p>
+
+<h2 id="who">Who runs Piko</h2>
+<p>
+  Piko is operated by {{ company.legal_name }}, based in {{ company.city }},
+  India. The product has been built since September 2026 by a small team in
+  India. The name on this page is the name on our payment account and on
+  every invoice we issue.
+</p>
+
+<h2 id="paid">What Piko costs</h2>
+<p>
+  Piko is free to use. Piko Pro is an optional paid plan that lifts the
+  hourly limits on the judge and the tutor, opens full solutions and
+  editorials, and adds a few conveniences. It is a one-time payment for the
+  period shown, it does not renew on its own, and there is a 30-day refund
+  policy. Current prices are on the <a href="{{ url_for('billing.pricing') }}">pricing
+  page</a>. Payments are processed by Razorpay.
+</p>
+
+<h2 id="contact">Getting in touch</h2>
+<p>
+  Address, phone, email and the person responsible for complaints are all on
+  the <a href="{{ url_for('legal.contact') }}">contact page</a>.
+</p>
+{% endblock %}

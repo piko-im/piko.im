@@ -38,6 +38,7 @@ from server.notification_routes import notifications_bp
 from server.search import search_bp
 from server.contests import contests_bp
 from server.health import health_bp
+from server.legal import legal_bp
 from server.oauthserver import oauth_bp
 from server.oauthserver import register_cli as register_oauth_cli
 from server import notify as _notify
@@ -91,6 +92,7 @@ app.register_blueprint(api_bp)
 app.register_blueprint(docs_bp)
 app.register_blueprint(authors_bp)
 app.register_blueprint(billing_bp)
+app.register_blueprint(legal_bp)
 app.register_blueprint(classroom_bp)
 app.register_blueprint(students_bp)
 app.register_blueprint(notifications_bp)

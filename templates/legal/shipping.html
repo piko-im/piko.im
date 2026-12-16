@@ -1,0 +1,52 @@
+{% extends "legal/_base.html" %}
+{% from "legal/_macros.html" import h %}
+{% block title %}Shipping and delivery{% endblock %}
+{% block body %}
+<p class="legal-lede">
+  Piko is a digital product. Nothing is shipped, and there is nothing to
+  wait for in the post.
+</p>
+
+{{ h("digital", "1. Nothing is shipped") }}
+<p>
+  Piko is software you use in a browser. No physical goods, no packaging and
+  no courier are involved in any plan, including Classroom and Teams. This
+  page exists because card networks and payment providers ask every merchant
+  to say when a customer receives what they paid for, and for a digital
+  product the answer is immediate.
+</p>
+
+{{ h("when", "2. When access is granted") }}
+<p>
+  Access is granted immediately after a successful payment, to the Piko
+  account that started the payment. The confirmation email from Razorpay
+  arrives at the same time and carries the payment ID. Pro features unlock
+  as soon as the payment is confirmed; there is no approval step and no
+  waiting period.
+</p>
+
+{{ h("missing", "3. If a payment succeeded but Pro did not activate") }}
+<p>
+  This is rare, and it is usually a payment that came back to us a moment
+  after the page moved on. Email
+  <a href="mailto:{{ company.email }}">{{ company.email }}</a> with the
+  Razorpay payment ID and the email address on your account. We fix it within
+  one business day, or refund the payment in full if we cannot.
+</p>
+
+{{ h("charges", "4. No delivery charges, no duties") }}
+<p>
+  There are no delivery charges, no handling fees, no customs duty and no
+  import tax on any Piko plan. The price you see at checkout is the whole
+  amount charged.
+</p>
+
+{{ h("where", "5. Where it works") }}
+<p>
+  Piko works from any country with an internet connection and a current
+  browser. It is online only: there is no offline or installed version. If
+  you are outside India, your payment may be converted by your bank and they
+  may add their own currency or transaction fee, which we do not control and
+  do not receive.
+</p>
+{% endblock %}

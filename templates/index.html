@@ -4,6 +4,7 @@
 
 {% block head %}
    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+   <link rel="stylesheet" href="{{ url_for('static', filename='legal.css') }}">
    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
 {% endblock head %}
 
@@ -156,9 +157,7 @@
     </div>
 </section>
 
-
-
-
+{% include "_footer.html" %}
 {% endblock content %}
 
 {% block js %}
