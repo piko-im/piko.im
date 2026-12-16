@@ -283,7 +283,9 @@ html[data-theme="light"]:has(main.landing) #section2 {
 
 
 .highlight1 {
-    background-color: #8534F3;
+    /* Purple highlight box removed at his request: the word stays, no
+       block behind it. */
+    background-color: transparent;
 }
 
 .highlight2{

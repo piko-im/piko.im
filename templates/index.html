@@ -44,7 +44,7 @@
 
     <h1>
     <span data-aos="fade-up" data-aos-delay="600" class="highlight line3">
-        feels Gamified
+        <span id="hero-shuffle">feels Gamified</span>
 
         <svg class="pencil-line" viewBox="0 0 1000 30" preserveAspectRatio="none">
             <defs>
@@ -162,6 +162,7 @@
 {% block js %}
 <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
 <script src="{{ url_for('static', filename='gradient-ascii.js') }}"></script>
+<script src="{{ url_for('static', filename='hero-shuffle.js') }}"></script>
 <script>
   const galleryTrack = document.querySelector("#companies .track");
   if (galleryTrack && galleryTrack.children.length === 2) {
