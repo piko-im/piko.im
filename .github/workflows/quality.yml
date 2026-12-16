@@ -19,7 +19,8 @@ jobs:
 
   lighthouse:
     name: Lighthouse
-    if: github.event_name != 'pull_request'
+    # Run only on manual dispatch since the live URLs aren't reachable in CI
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
