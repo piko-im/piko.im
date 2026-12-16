@@ -134,10 +134,9 @@ html[data-theme="light"]:has(main.landing) .landing-header::before {
     position: absolute;
     inset: -12px -18px;
     border-radius: 999px;
-    /* Light tint only. The old rgba(20,16,29,.55) painted a dark band across
-       the top of the hero; the blur does the separating work, the tint just
-       lifts it slightly. */
-    background: rgba(255, 255, 255, .06);
+    /* Dark glass, the look he picked: enough tint to separate the nav from a
+       busy hero, and the blur behind it still does visible work. */
+    background: rgba(20, 16, 29, .55);
     -webkit-backdrop-filter: blur(10px) saturate(1.2);
     backdrop-filter: blur(10px) saturate(1.2);
     border: 1px solid rgba(255, 255, 255, .14);
