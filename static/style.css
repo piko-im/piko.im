@@ -615,6 +615,15 @@ img {
     display: inline-block;
 }
 
+/* Per-letter boxes for the hero hover shuffle. Each box gets its width from
+   the plain text's own character advances (set inline), so the line keeps its
+   exact spacing and never reflows while letters cycle. */
+.hero-char {
+    display: inline-block;
+    text-align: center;
+    white-space: nowrap;
+}
+
 .line2 {
     margin-top: 21vh;
 }

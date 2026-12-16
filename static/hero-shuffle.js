@@ -1,133 +1,141 @@
-/* Shuffle reveal for the hero line: a vanilla port of the React Bits
-   "Shuffle" text animation (reactbits.dev/c/text-animations/shuffle).
-   Every letter cycles through interim glyphs and settles, odd letters
-   first, each over its own duration.
+/* Hover shuffle for the hero line.
 
-   It runs once as soon as the line is in view, then replays every few
-   seconds while the hero stays on screen, and the loop stops as soon as
-   the hero scrolls away so nothing burns frames offscreen. */
+   The line is split into per-letter boxes whose widths are measured from the
+   plain text first, so the line keeps exactly the spacing it had and nothing
+   reflows while letters cycle. Hovering a letter scrambles that letter and
+   its immediate neighbours (two either side, five letters at most); letters
+   that leave the radius settle straight back to their real character.
+
+   Reduced motion and touch devices skip it entirely and keep plain text. */
 (function () {
   "use strict";
 
   var el = document.getElementById("hero-shuffle");
   if (!el) return;
 
-  var finalText = el.textContent.replace(/\s+/g, " ").trim();
-  if (!finalText) return;
+  var plain = el.textContent.replace(/\s+/g, " ").trim();
+  if (!plain) return;
 
-  // Respect reduced motion: leave the text exactly as it is.
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
 
   var CHARSET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-  var LETTER_MS = 350;    // how long one letter shuffles for
-  var STAGGER_MS = 30;    // delay between letters starting
-  var SETTLE_MS = 3000;   // safety net: always end on the real text
-  var REPEAT_MS = 7000;   // replay interval while the hero is on screen
+  var RADIUS = 2;    // letters either side of the one under the pointer
+  var TICK_MS = 70;  // how often the active letters swap glyph
 
-  var running = false;
-  var visible = false;
-  var timer = null;
+  var chars = [];    // { node, real, space, active }
+  var spans = [];
+  var rafId = null;
+  var lastTick = 0;
 
   function glyph() {
     return CHARSET.charAt(Math.floor(Math.random() * CHARSET.length));
   }
 
-  function run() {
-    if (running || !visible) return;
-    running = true;
+  function anyActive() {
+    for (var i = 0; i < chars.length; i++) {
+      if (chars[i].active) return true;
+    }
+    return false;
+  }
 
-    // Lock the text box itself, not the line: the line is shrink-to-fit
-    // around this span plus the trailing ".", so pinning the span's width
-    // keeps the line, the centring and the pencil underline perfectly still
-    // while glyphs swap. Locking the line instead makes the "." wrap.
-    var box = el.getBoundingClientRect();
-    var prev = {
-      display: el.style.display,
-      width: el.style.width,
-      textAlign: el.style.textAlign,
-      whiteSpace: el.style.whiteSpace
-    };
-    el.style.display = "inline-block";
-    el.style.width = box.width + "px";
-    el.style.textAlign = "center";
+  function tick(now) {
+    rafId = null;
+    if (!anyActive()) return;
+    if (now - lastTick >= TICK_MS) {
+      lastTick = now;
+      for (var i = 0; i < chars.length; i++) {
+        if (chars[i].active) chars[i].node.textContent = glyph();
+      }
+    }
+    rafId = window.requestAnimationFrame(tick);
+  }
+
+  function start() {
+    if (rafId === null) rafId = window.requestAnimationFrame(tick);
+  }
+
+  function nearest(clientX) {
+    var best = -1;
+    var bestDistance = Infinity;
+    for (var i = 0; i < spans.length; i++) {
+      var rect = spans[i].getBoundingClientRect();
+      var distance = Math.abs(clientX - (rect.left + rect.width / 2));
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        best = i;
+      }
+    }
+    return best;
+  }
+
+  function update(clientX) {
+    var focus = nearest(clientX);
+    for (var i = 0; i < chars.length; i++) {
+      var c = chars[i];
+      var inRange = !c.space && focus >= 0 && Math.abs(i - focus) <= RADIUS;
+      if (inRange && !c.active) {
+        c.active = true;
+        start();
+      } else if (!inRange && c.active) {
+        c.active = false;
+        c.node.textContent = c.real;  // settle back on leaving the radius
+      }
+    }
+  }
+
+  function settleAll() {
+    for (var i = 0; i < chars.length; i++) {
+      if (chars[i].active) {
+        chars[i].active = false;
+        chars[i].node.textContent = chars[i].real;
+      }
+    }
+  }
+
+  function split() {
+    var textNode = null;
+    for (var i = 0; i < el.childNodes.length; i++) {
+      var node = el.childNodes[i];
+      if (node.nodeType === 3 && node.textContent.trim()) { textNode = node; break; }
+    }
+    if (!textNode) return;
+
+    // Measure every character's advance in the plain text first: those widths
+    // become fixed letter boxes, so swapping glyphs cannot move the line.
+    var widths = [];
+    var range = document.createRange();
+    for (var i = 0; i < plain.length; i++) {
+      range.setStart(textNode, i);
+      range.setEnd(textNode, i + 1);
+      widths.push(range.getBoundingClientRect().width);
+    }
+
+    var frag = document.createDocumentFragment();
+    chars = [];
+    spans = [];
+    for (var j = 0; j < plain.length; j++) {
+      var ch = plain.charAt(j);
+      var span = document.createElement("span");
+      span.className = "hero-char";
+      span.style.width = widths[j].toFixed(2) + "px";
+      if (ch !== " ") span.textContent = ch;
+      frag.appendChild(span);
+      spans.push(span);
+      chars.push({ node: span, real: ch, space: ch === " ", active: false });
+    }
+    el.replaceChild(frag, textNode);
     el.style.whiteSpace = "nowrap";
 
-    var chars = finalText.split("");
-    var slots = [];
-    for (var i = 0; i < chars.length; i++) {
-      if (chars[i] !== " ") slots.push(i);
-    }
-    // "evenodd" order: odd letters first, then even ones.
-    var order = slots.filter(function (i) { return i % 2 === 1; })
-      .concat(slots.filter(function (i) { return i % 2 === 0; }));
-    var startAt = {};
-    order.forEach(function (idx, n) { startAt[idx] = n * STAGGER_MS; });
-
-    var t0 = null;
-    var finished = false;
-
-    function settle() {
-      if (finished) return;
-      finished = true;
-      el.textContent = finalText;  // plain text again, same text node
-      el.style.display = prev.display;
-      el.style.width = prev.width;
-      el.style.textAlign = prev.textAlign;
-      el.style.whiteSpace = prev.whiteSpace;
-      running = false;
-    }
-
-    function frame(now) {
-      if (finished) return;
-      if (t0 === null) t0 = now;
-      var t = now - t0;
-      var done = true;
-      var out = "";
-      for (var i = 0; i < chars.length; i++) {
-        var ch = chars[i];
-        if (ch === " ") { out += " "; continue; }
-        var start = startAt[i] || 0;
-        if (t < start) { out += ch; done = false; continue; }
-        if ((t - start) / LETTER_MS >= 1) { out += ch; continue; }
-        out += glyph();
-        done = false;
-      }
-      el.textContent = out;
-      if (done) { settle(); return; }
-      requestAnimationFrame(frame);
-    }
-
-    window.setTimeout(settle, SETTLE_MS);
-    requestAnimationFrame(frame);
+    el.addEventListener("pointermove", function (event) { update(event.clientX); });
+    el.addEventListener("pointerleave", settleAll);
   }
 
-  function startLoop() {
-    if (timer) return;
-    run();  // first run the moment the hero is in view
-    timer = window.setInterval(function () {
-      if (document.hidden) return;  // no work while the tab is in the background
-      run();
-    }, REPEAT_MS);
-  }
-
-  function stopLoop() {
-    if (timer) {
-      window.clearInterval(timer);
-      timer = null;
-    }
-  }
-
-  if ("IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        visible = entry.isIntersecting;
-        if (visible) startLoop();
-        else stopLoop();
-      });
-    }, { threshold: 0.1, rootMargin: "-100px" });
-    io.observe(el);
+  // Wait for the web font before measuring, otherwise the widths come from the
+  // fallback face and the letters would sit at the wrong spacing.
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(split);
   } else {
-    visible = true;
-    startLoop();
+    split();
   }
 })();
