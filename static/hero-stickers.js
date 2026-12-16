@@ -195,12 +195,15 @@
     var sideOf = {};
     for (var i = 0; i < items.length; i++) sideOf[i] = items[i].spec.side;
     host.style.overflow = "hidden";
-    var mid = host.getBoundingClientRect().left + host.getBoundingClientRect().width / 2;
+    var hostLeft = host.getBoundingClientRect().left;
+    var midX = host.getBoundingClientRect().width / 2;
     for (var k = 0; k < nodes.length; k++) {
       var el = nodes[k];
-      var r = el.getBoundingClientRect();
-      var fromRight = r.left + r.width / 2 > mid;
-      var start = fromRight ? vw - r.left + 24 : -(r.right + 24);
+      /* start from the slot geometry, not the live rect: the component may
+         not have applied its own transform yet on this frame */
+      var b = items[k] ? items[k].box : { x: 0, y: 0, w: 100 };
+      var fromRight = b.x + b.w / 2 > midX;
+      var start = fromRight ? vw - (hostLeft + b.x) + 24 : -(hostLeft + b.x + b.w + 24);
       var turn = order[fromRight ? "right" : "left"]++;
       var anim = el.animate(
         [{ translate: start + "px 0px" }, { translate: "0px 0px" }],
