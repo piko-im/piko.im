@@ -3,6 +3,8 @@
 {% block head %}
   <link rel="stylesheet" href="{{ url_for('static', filename='legal.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='notfound.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/curved-loop.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='curved-404.css') }}">
 {% endblock head %}
 
 {% block content %}
@@ -17,6 +19,8 @@
     <a class="nf-home" href="{{ url_for('dashboard.index') }}">Take me home</a>
   </div>
 
+  <div class="nf-loop" aria-hidden="true"></div>
+
   {% include "_footer.html" %}
 </main>
 {% endblock content %}
@@ -24,4 +28,6 @@
 {% block js %}
 <script src="{{ url_for('static', filename='vendor/fuzzy-text.js') }}"></script>
 <script src="{{ url_for('static', filename='fuzzy-404.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/curved-loop.js') }}"></script>
+<script src="{{ url_for('static', filename='curved-404.js') }}"></script>
 {% endblock js %}

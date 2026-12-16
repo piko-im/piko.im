@@ -1,0 +1,27 @@
+/* The looping "Error 404" band between the button and the footer. The
+ * vendored component styles its own jacket as a full-height flex box (it is
+ * built for a whole-page demo), so the band overrides that to a plain block
+ * and gives the svg the height its arc needs. */
+.nf-loop {
+    width: 100%;
+    padding: 0 0 .5rem;
+    color: #ece4da;
+    font-family: face, sans-serif;
+}
+.nf-loop .curved-loop-jacket {
+    min-height: 0;
+    display: block;
+    overflow: visible;
+}
+.nf-loop .curved-loop-svg {
+    width: 100%;
+    aspect-ratio: 100 / 16;
+    overflow: visible;
+    display: block;
+    fill: currentColor;
+    text-transform: uppercase;
+}
+
+@media (max-width: 759px) {
+    .nf-loop .curved-loop-svg { aspect-ratio: 100 / 22; }
+}
