@@ -46,13 +46,8 @@
           {% if plan.highlight %}<p class="price-flag">Best value</p>{% endif %}
           <h2>{{ plan.name }}</h2>
           <p class="price-amount">
-            {% if plan.key == "monthly" %}
-              {% if user_is_indian %}<b>₹500</b>{% else %}<b>{{ plan.price }}</b>{% endif %}<span>{{ plan.cadence }}</span>
-            {% elif plan.key == "yearly" %}
-              {% if user_is_indian %}<b>₹4,000</b>{% else %}<b>{{ plan.price }}</b>{% endif %}<span>{{ plan.cadence }}</span>
-            {% elif plan.key == "student" %}
-              {% if user_is_indian %}<b>₹2,000</b>{% else %}<b>{{ plan.price }}</b>{% endif %}<span>{{ plan.cadence }}</span>
-            {% else %}<b>{{ plan.price }}</b> <span>{{ plan.cadence }}</span>{% endif %}
+            <b data-usd="{{ plan.price }}" data-inr="{{ '₹500' if plan.key == 'monthly' else ('₹4,000' if plan.key == 'yearly' else '₹2,000') }}">{{ plan.price }}</b>
+            <span>{{ plan.cadence }}</span>
           </p>
           <p class="price-blurb">{{ plan.blurb }}</p>
 
@@ -111,26 +106,47 @@
       {% endfor %}
     </div>
 
+    <div class="currency-toggle">
+      <button type="button" class="currency-btn active" data-currency="INR">₹ INR</button>
+      <button type="button" class="currency-btn" data-currency="USD">$ USD</button>
+    </div>
+
     <script>
-      // Adjust price display based on user location
-      const userCountry = (navigator.languages && navigator.languages[0] && navigator.languages[0].startsWith("en-IN"))
-                      || (navigator.country && navigator.country === "IN")
-                      || "US";
-      const isIndian = userCountry === "IN";
-      const priceElements = document.querySelectorAll('.price-amount b');
-      // Indian prices in order: monthly ₹500, yearly ₹4000, student ₹2000
-      const indianPrices = ['₹500', '₹4,000', '₹2,000'];
-      let indiaIndex = 0;
-      priceElements.forEach((el) => {
-        if (isIndian) {
-          // Only replace if it looks like a price (starts with $ or ₹)
-          if (el.textContent.startsWith('$') || el.textContent.startsWith('₹')) {
-            el.textContent = indianPrices[indiaIndex];
-            indiaIndex = (indiaIndex + 1) % indianPrices.length;
-          }
+      (function() {
+        const toggle = document.querySelector('.currency-toggle');
+        if (!toggle) return;
+        
+        const buttons = toggle.querySelectorAll('.currency-btn');
+        const priceBolds = document.querySelectorAll('.price-amount b');
+        
+        // Default to INR (rupees)
+        let currentCurrency = 'INR';
+        
+        function updatePrices() {
+          priceBolds.forEach(b => {
+            const usd = b.dataset.usd;
+            const inr = b.dataset.inr;
+            b.textContent = currentCurrency === 'INR' ? inr : usd;
+          });
+          buttons.forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.currency === currentCurrency);
+          });
         }
-        // else: keep the USD price rendered by the server
-      });
+        
+        buttons.forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentCurrency = btn.dataset.currency;
+            window.__pikoCurrency = currentCurrency;
+            updatePrices();
+          });
+        });
+        
+        // Initialize
+        updatePrices();
+        
+        // Store currency choice globally for the Pay button
+        window.__pikoCurrency = currentCurrency;
+      })();
     </script>
 
     <p data-aos="fade" data-aos-delay="200" class="price-fine">
@@ -227,12 +243,10 @@
       button.disabled = true;
       show("Opening Razorpay checkout...");
       try {
-        // Detect if the user appears to be Indian via browser locale/country
-        const userCountry = (navigator.languages && navigator.languages[0] && navigator.languages[0].startsWith("en-IN"))
-                        || (navigator.country && navigator.country === "IN")
-                        || "US";
-        const country = userCountry;  // "IN" or "US"
+        // Use the selected currency to determine the country for the order
+        const country = window.__pikoCurrency === 'INR' ? 'IN' : 'US';
 
+        window.__pikoCurrency = currentCurrency;
         const orderResponse = await fetch("{{ url_for('billing.razorpay_create_order') }}", {
           method: "POST",
           headers: { "Content-Type": "application/json",
