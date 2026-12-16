@@ -1313,13 +1313,13 @@ html[data-theme="light"]:has(main.landing) .hero-gradient .gradient-ascii-canvas
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    /* Taller than Login on desktop (80px vs its 71px), fixed to the plaque's
-       own proportions so the drawing is never stretched. */
-    height: 80px;
-    width: 192px;
+    /* Just under the Login button's 71px on desktop, fixed to the plaque's own
+       proportions so the drawing is never stretched. */
+    height: 68px;
+    width: 170px;
     padding: 0;
     min-height: 44px;
-    border-radius: 40px;
+    border-radius: 34px;
     text-decoration: none;
     color: var(--on-brand);
     transition: transform .12s ease;
@@ -1335,7 +1335,7 @@ html[data-theme="light"]:has(main.landing) .hero-gradient .gradient-ascii-canvas
     position: absolute;
     inset: 0;
     z-index: 0;
-    border-radius: 40px;
+    border-radius: 34px;
     background-image: url("hero-cta-plaque.webp");
     background-size: 100% 100%;
     background-repeat: no-repeat;
@@ -1351,9 +1351,8 @@ html[data-theme="light"]:has(main.landing) .hero-gradient .gradient-ascii-canvas
        the label's own height. Same rule here, so the two buttons place the
        label on the plaque the same way. */
     transform: translateY(calc(8.4px - 50%));
-    /* 1.5vw is 21.6px at 1440; the cap keeps it inside the fixed plaque on
-       very wide screens. */
-    font-size: min(1.5vw, 22px);
+    /* The plaque is a fixed size now, so the label is too. */
+    font-size: 20px;
     line-height: 1;
     white-space: nowrap;
 }
