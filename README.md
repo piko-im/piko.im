@@ -4,7 +4,6 @@
 
 <p align="center"> We’re building a game-like way to learn DSA. You solve problems, earn XP, level up, particiapte in contests, join teams, meet with Piko community and unlock new topics as you go.
 
-</p>
 
 ---
 
@@ -18,35 +17,11 @@
   <img src="https://img.shields.io/badge/Made%20with-❤-red?style=for-the-badge&labelColor=222222" alt="Made with Love">
 </p>
 
-> [!IMPORTANT]
-> **AI Usage:** 
 
-> Aryan: I use ChatGPT for taking some CSS reference. For example, working with the infinite scroll thing in the hero section, I use ChatGPT to debug some of the stuck issues. The line you see below the text is also made by ChatGPT. That's not a very big deal, though. I occasionally did use ChatGPT for coding, for example, when I was not able to figure out what I am supposed to do. I use ChatGPT for those purposes. I also used Copilot for a while to fix the bugs of the infinite scroll and some backend bugs because I was not aware of the backend, as I am the frontend engineer in this project. I used AI to remove some old code safely and do some backend work for me as i am only a frontend engineer in this project so the AI helped me with the backend when my friend was not there. He reviewed and cleaned the vibe code later. i used AI to revert a old code of mine from the commit history
-
-> Adhdhyan: I used Claude Code for making email templates and helped me with some BASIC frontend for the sake of backend testing, it also suggested me options to how to implement compiler in website for DSA problems, also took suggestions for admin tools. Apart from that I ask Claude to fix bugs whichever existed in my code.
-
-> We did use AI but this product is our own imagination and effort. AI is only used to help us in development where er were not able to do that. Later those parts were cleaned by either ME or Adhdhyan based on our speciality.
-
-
-
-> [!NOTE]
->
-> Aryan : My github copilot usage is 2 hours 24 min in hackatime but it shows around 5 hours of AI coding I suspect that either it is thinking that my terminal is AI or its thinking that me copy pasting is AI which is most of caase me copy passting old css to rewrite pages but i also agree that i used chatgpt at come places like the progress bar etc. (note from last week but i still feel this a bit)
-> The Landing page is still under development
-> While the infrastructure is done we dont have good content right now. We have a author dashboard for that puspose
-> The dashboard is still under development so dont expect very good screen size responsiveness.
-> there are still some frontend bugs that i intend to fix in the upcoming weeks.
->
-> This is a very big project. We aim to make this project a very big SAAS.
-> 1) We have implemented features like google/hackclub/discord auth with 2 factor authentication which connects to 1Password/Google Authenticator/Microsoft Authenticator and many more
-> 2) We have also implemented developers API for the users as this is a app for future developers. so that they can use our API to get real time data of their profile from their coding agent or community projects
-> 3) We have a vey very big admin page which works pritty good. Its very huge and can do almost anything. From managing the User to approving Education Plans/ Universites etc
-> 4) We have implemented things like Pro Plan. The content is still free but the Plan includes features which costs us money like AI tutor
-> 5) We have a very good security with 2fa in admin panel and we email every user on suspecius logins. (suspecius logins only not all) As we aim to make this a real product
-> 6) Tho we have a Pro Plan we also provide Student Plan which is free and give acess to all pro benifits. It works just like github education. Aproval goes manually from our admin dashbord
-> 7) Emails are well equiped for OTPs, Messages, Newsletters etc
-> 8) University/School teachers can also make a classroom. We have some dedicated pages for classrooms
-> 9) The engineering is almost done except frontend for new pages. We are still polishing and out team is small with a very huge codebase so we still need time to polish our frontend. The infrastructure is done. We have dedicated Author dashboard. Right now we have some small cources which we will delete after we find some volunteers who will be willing to become the author. We have a dedicateed Author dashboard where they will write the some cool content.
+</p>
+<p align="center">
+  <img src="https://user-cdn.hackclub-assets.com/01a27e98-ac99-796a-8c41-ea7d1c324f03/pixel-all-six.png" width="100%" />
+</p>
 
 ## Screenshot
 ![piko-ss-collage](https://user-cdn.hackclub-assets.com/01a12e21-ae54-7ec2-a671-c44b5fc3a63b/1-piko-all-five-readme-collage.png)
@@ -107,4 +82,4 @@ python app.py or Flask run #depends on your OS
 
 Made with love, bad decisions, and way too much free time.
 
-© 2026 [Business Source License 1.1](LICENSE) - Aryan Brite, Adhdhyan Jain & Pranjal
+© 2026 [Business Source License 1.1](LICENSE) - Aryan Brite & Pranjal
