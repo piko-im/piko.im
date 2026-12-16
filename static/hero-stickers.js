@@ -24,12 +24,12 @@
   var LIGHT_HEIGHT = 260;
 
   var DESKTOP = [
-    { name: "charmander", side: "left",  t: 0.04, off: 64, size: 144, rot: -9 },
-    { name: "kirby",      side: "right", t: -0.04, off: 34, size: 96, rot: 11 },
-    { name: "penguin",    side: "left",  t: 0.56, off: 34, size: 96, rot: 7 },
-    { name: "bulbasaur",  side: "right", t: 0.44, off: 10, size: 144, rot: -6 },
-    { name: "husky",      side: "above", t: 0.58, off: 22, size: 96, rot: -13 },
-    { name: "star",       side: "below", t: 0.16, off: 22, size: 144, rot: 8 }
+    { name: "charmander", side: "left",  t: -0.10, off: 26, size: 200, rot: -9 },
+    { name: "kirby",      side: "right", t: -0.04, off: 30, size: 200, rot: 11 },
+    { name: "penguin",    side: "left",  t: 0.55,  off: 14, size: 200, rot: 7 },
+    { name: "bulbasaur",  side: "right", t: 0.62,  off: 16, size: 200, rot: -6 },
+    { name: "husky",      side: "left",  t: 1.25,  off: 30, size: 200, rot: -13 },
+    { name: "star",       side: "right", t: 1.30,  off: 26, size: 200, rot: 8 }
   ];
 
   /* a phone has no room beside the headline, so they sit in the space under it */
