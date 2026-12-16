@@ -34,23 +34,20 @@
      vertical centre; jitter is a few degrees of hand-placed tilt. */
   var DESKTOP = [
     { name: "charmander", side: "left",  a: -50, jitter: 5,  size: 100, gap: 16 },
+    { name: "kirby",      side: "right", a: -50, jitter: -4, size: 100, gap: 16 },
     { name: "penguin",    side: "left",  a: 0,   jitter: -3, size: 100, gap: 14 },
     { name: "bulbasaur",  side: "right", a: 0,   jitter: 3,  size: 100, gap: 14 },
     { name: "husky",      side: "left",  a: 50,  jitter: 4,  size: 100, gap: 16 },
-    { name: "star",       side: "right", a: 50,  jitter: -5, size: 100, gap: 16 },
-    /* Kirby is the one sticker that sits over the words on purpose: its
-       centre is a fraction of the headline block, so it leans on the end of
-       the first line at any width instead of floating clear of the text. */
-    { name: "kirby",      side: "overlap", u: 0.92, v: 0.14, size: 110, rot: 21 }
+    { name: "star",       side: "right", a: 50,  jitter: -5, size: 100, gap: 16 }
   ];
 
   var MOBILE = [
-    { name: "star",       side: "below", t: 0.5,  off: 12,  size: 100, rot: 9 },
+    { name: "kirby",      side: "below", t: 0.04, off: 12,  size: 100, rot: -10 },
+    { name: "star",       side: "below", t: 0.68, off: 12,  size: 100, rot: 9 },
     { name: "charmander", side: "below", t: 0.22, off: 130, size: 100, rot: 8 },
     { name: "husky",      side: "below", t: 0.92, off: 130, size: 100, rot: -7 },
     { name: "penguin",    side: "below", t: 0.10, off: 248, size: 100, rot: 5 },
-    { name: "bulbasaur",  side: "below", t: 0.74, off: 248, size: 100, rot: -5 },
-    { name: "kirby",      side: "overlap", u: 0.96, v: 0.48, size: 90, rot: 21 }
+    { name: "bulbasaur",  side: "below", t: 0.74, off: 248, size: 100, rot: -5 }
   ];
 
   var reduce = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
@@ -142,18 +139,6 @@
     for (var i = 0; i < slots.length; i++) {
       var s = slots[i], w = s.size, x, y, step = 0, box, ok, rot = 0;
       var cx = U.x + U.w / 2, cy = U.y + U.h / 2;
-      /* Deliberate overlap: anchored to the headline block, exempt from the
-         keep-out test, so it lands on the words rather than beside them. */
-      if (s.side === "overlap") {
-        var ox = U.x + s.u * U.w - w / 2;
-        var oy = U.y + s.v * U.h - w / 2;
-        ox = Math.max(H.x + 6, Math.min(H.x + H.w - w - 6, ox));
-        oy = Math.max(H.y + 6, Math.min(H.y + H.h - w - 6, oy));
-        box = { x: ox, y: oy, w: w, h: w };
-        placed.push(box);
-        out.push({ spec: s, box: box, rot: s.rot || 0 });
-        continue;
-      }
       var off = s.off || 0;
       /* the ends of the arc sit just past the top and bottom of the block, so
          the vertical radius is set from the 50 degree slot */
