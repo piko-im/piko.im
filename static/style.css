@@ -1314,7 +1314,8 @@ html[data-theme="light"]:has(main.landing) .hero-gradient .gradient-ascii-canvas
     align-items: center;
     justify-content: center;
     padding: 0 3.4vw;
-    height: 7.9vh;
+    /* Taller than Login on desktop (80px vs its 71px), same width behaviour. */
+    height: 80px;
     min-height: 44px;
     border-radius: 60px;
     text-decoration: none;
@@ -1329,6 +1330,8 @@ html[data-theme="light"]:has(main.landing) .hero-gradient .gradient-ascii-canvas
     position: absolute;
     inset: 0;
     z-index: 0;
+    top: 0;
+    height: 100%;
     border-style: solid;
     border-width: 0 44px;
     border-image-source: url("https://cdn.hackclub.com/01a0a001-634a-7f66-b2e9-3716df2d76b5/Untitled%20design%20(56).avif");
@@ -1338,14 +1341,16 @@ html[data-theme="light"]:has(main.landing) .hero-gradient .gradient-ascii-canvas
 .hero-demo span {
     position: relative;
     z-index: 1;
+    /* Login places its label at 11% of the button height, pulled up by half
+       its own height. Using the same rule here means both buttons put the
+       label on the plaque the same way instead of by hand-tuned offsets. */
+    /* Login puts its label at 11% of the button height, pulled up by half
+       the label's own height. Same rule here, so the two buttons place the
+       label on the plaque the same way. */
+    transform: translateY(calc(8.4px - 50%));
     font-size: 1.5vw;
     line-height: 1;
     white-space: nowrap;
-    /* The plaque art is not centred in its box: the rim is uneven and there
-       is a shadow lip along the bottom, so a flex-centred label sits low and
-       a touch right of the visible face. Measured off a 6x crop of the
-       rendered button and nudged back onto the face. */
-    transform: translate(-3px, -5px);
 }
 .hero-demo:hover { transform: scale(1.04); }
 .hero-demo:active { transform: scale(0.96); }
@@ -1371,6 +1376,11 @@ html[data-theme="light"]:has(main.landing) .hero-gradient .gradient-ascii-canvas
         border-radius: 999px;
     }
     .hero-demo::before { display: none; }
-    .hero-demo span { font-size: 16px; font-family: face, sans-serif; transform: translate(0, -5px); }
+    .hero-demo span {
+        position: static;
+        transform: none;
+        font-size: 16px;
+        font-family: face, sans-serif;
+    }
     .hero-note { font-size: 3.4vw; }
 }
