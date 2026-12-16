@@ -618,6 +618,25 @@ img {
 /* Per-letter boxes for the hero hover shuffle. Each box gets its width from
    the plain text's own character advances (set inline), so the line keeps its
    exact spacing and never reflows while letters cycle. */
+/* Decorative pixel stickers scattered around the headline. The container is
+   inert and absolutely positioned, so nothing here can reflow the page; each
+   sticker is a canvas that draws its own peel. */
+.hero-stickers {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.hero-sticker {
+    position: absolute;
+    display: block;
+    pointer-events: auto;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 4px 6px rgba(6, 6, 24, .45));
+    touch-action: manipulation;
+}
+
 .hero-char {
     display: inline-block;
     text-align: center;
