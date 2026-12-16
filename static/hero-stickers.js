@@ -96,16 +96,18 @@
     if (!lines.length) lines = document.querySelectorAll(".hero-inner h1");
     var o = host.getBoundingClientRect();
     var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    var rects = [];
     for (var i = 0; i < lines.length; i++) {
       var r = lines[i].getBoundingClientRect();
       if (!r.width) continue;
+      rects.push({ x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height });
       if (r.left < x0) x0 = r.left;
       if (r.top < y0) y0 = r.top;
       if (r.right > x1) x1 = r.right;
       if (r.bottom > y1) y1 = r.bottom;
     }
     if (x1 < x0) return null;
-    return { x: x0 - o.left, y: y0 - o.top, w: x1 - x0, h: y1 - y0 };
+    return { x: x0 - o.left, y: y0 - o.top, w: x1 - x0, h: y1 - y0, lines: rects };
   }
 
   function hits(a, b) {
@@ -125,7 +127,13 @@
     }
     if (need > H.h) H = stage(need);
     if (!U) return null;
-    var keep = { x: U.x - 10, y: U.y - 10, w: U.w + 20, h: U.h + 20 };
+    /* the words themselves are the keep-out: one rect per line, so a sticker
+       can sit in the empty corner beside a short line */
+    var keep = [];
+    for (var q = 0; q < U.lines.length; q++) {
+      var ln = U.lines[q];
+      keep.push({ x: ln.x - 10, y: ln.y - 10, w: ln.w + 20, h: ln.h + 20 });
+    }
     var placed = [];
     var out = [];
     for (var i = 0; i < slots.length; i++) {
@@ -150,7 +158,8 @@
         var floor = Math.max(H.y + H.h - w - 6, U.y + U.h + off + w);
         y = Math.max(H.y + 6, Math.min(floor, y));
         box = { x: x, y: y, w: w, h: w };
-        ok = !hits(box, keep);
+        ok = true;
+        for (var k2 = 0; ok && k2 < keep.length; k2++) if (hits(box, keep[k2])) ok = false;
         for (var j = 0; ok && j < placed.length; j++) if (hits(box, placed[j])) ok = false;
         step++;
       } while (!ok && step < 6);
