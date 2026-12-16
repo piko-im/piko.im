@@ -269,7 +269,7 @@ html[data-theme="light"]:has(main.landing) #section2 {
     margin-right: auto;
     width: fit-content;
     text-align: center;
-    top: 13vh;
+    top: 8vh;
 }
 
 
@@ -1283,4 +1283,68 @@ html[data-theme="light"]:has(main.landing) .hero-gradient .gradient-ascii-canvas
     display: block;
     width: 100%;
     height: 100%;
+}
+
+/* Demo call to action under the headline: the same drawn pill as the fixed
+   Login button, with a quiet line under it saying no account is needed. */
+.hero-cta {
+    position: absolute;
+    left: 0;
+    right: 0;
+    margin-left: auto;
+    margin-right: auto;
+    width: fit-content;
+    top: 60vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    z-index: 2;
+}
+.hero-demo {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 3.4vw;
+    height: 5.8vh;
+    min-height: 46px;
+    border-radius: 60px;
+    text-decoration: none;
+    color: var(--on-brand);
+    transition: transform .12s ease;
+}
+/* The Login plaque is a drawn pill, so stretching the whole image thins the
+   border. Nine-slicing keeps both ends exactly as drawn and stretches only
+   the middle band, so a longer label still sits on the same plaque. */
+.hero-demo::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-style: solid;
+    border-width: 0 44px;
+    border-image-source: url("https://cdn.hackclub.com/01a0a001-634a-7f66-b2e9-3716df2d76b5/Untitled%20design%20(56).avif");
+    border-image-slice: 0 34% 0 34% fill;
+    border-image-repeat: stretch;
+}
+.hero-demo span {
+    position: relative;
+    z-index: 1;
+    font-size: 1.35vw;
+    white-space: nowrap;
+}
+.hero-demo:hover { transform: scale(1.04); }
+.hero-demo:active { transform: scale(0.96); }
+.hero-note {
+    margin: 0;
+    font-size: .95vw;
+    color: rgba(255, 255, 255, .34);
+}
+@media (max-width: 760px) {
+    .hero-cta { top: 18vh; gap: 8px; }
+    .hero-demo { padding: 0 9vw; height: 6vh; }
+    .hero-demo::before { border-width: 0 30px; }
+    .hero-demo span { font-size: 4vw; }
+    .hero-note { font-size: 3.4vw; }
 }
