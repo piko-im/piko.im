@@ -212,8 +212,15 @@
       runs.push(anim);
     }
     var last = runs[runs.length - 1];
+    var announced = false;
     function done() {
       host.style.overflow = "";
+      /* The hero CTA waits for this: it is the last thing on the page to
+         finish moving, so the button's entrance can start after it. */
+      if (!announced) {
+        announced = true;
+        document.dispatchEvent(new CustomEvent("hero:stickers-settled"));
+      }
     }
     if (last) last.onfinish = done;
     window.setTimeout(done, 820 + 3 * 90 + 200);

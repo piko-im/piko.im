@@ -172,7 +172,7 @@
 <script src="{{ url_for('static', filename='hero-shuffle.js') }}?v=4"></script>
 <link rel="stylesheet" href="{{ url_for('static', filename='vendor/sticker-peel.css') }}">
 <script defer src="{{ url_for('static', filename='vendor/sticker-peel.js') }}"></script>
-<script defer src="{{ url_for('static', filename='hero-stickers.js') }}?v=15"></script>
+<script defer src="{{ url_for('static', filename='hero-stickers.js') }}?v=16"></script>
 <script>
   const galleryTrack = document.querySelector("#companies .track");
   if (galleryTrack && galleryTrack.children.length === 2) {
@@ -273,5 +273,44 @@
       return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     }
   });
+
+  /* The hero button and its caption come in last: once the headline's own
+     animations and the sticker entrance have finished, wait a beat, then
+     stamp the button in and fade the caption under it. Timed off the real
+     animations, not a fixed guess, with a hard fallback so it can never stay
+     hidden if one of them never reports back. */
+  (function () {
+    var cta = document.querySelector(".hero-cta");
+    if (!cta) return;
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reduce.matches) { cta.classList.add("is-in"); return; }
+    var html = document.documentElement;
+    html.classList.add("cta-wait");
+    var revealed = false, textDone = false, stickersDone = false;
+    function reveal() {
+      if (revealed) return;
+      revealed = true;
+      cta.classList.add("is-in");
+      html.classList.remove("cta-wait");
+    }
+    function maybe() { if (textDone && stickersDone) setTimeout(reveal, 420); }
+    document.addEventListener("hero:stickers-settled", function () {
+      stickersDone = true; maybe();
+    });
+    function watchText() {
+      var anims = [];
+      document.querySelectorAll(".hero h1").forEach(function (n) {
+        if (n.getAnimations) anims = anims.concat(n.getAnimations());
+      });
+      if (!anims.length) { textDone = true; maybe(); return; }
+      var left = anims.length;
+      anims.forEach(function (a) {
+        a.finished.then(step, step);
+        function step() { if (--left === 0) { textDone = true; maybe(); } }
+      });
+    }
+    requestAnimationFrame(function () { setTimeout(watchText, 60); });
+    setTimeout(reveal, 6000);
+  })();
 </script>
 {% endblock js %}

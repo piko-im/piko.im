@@ -1309,14 +1309,40 @@ html[data-theme="light"]:has(main.landing) .hero-gradient .gradient-ascii-canvas
    gaps already match. */
 @media (min-width: 760px) {
     .hero h1 { top: 8.125vw; }
-    .line2 { margin-top: 13.125vw; }
-    .line3 { margin-top: 15.375vw; }
+    /* The gap under "Finally, DSA" read wider than the one under "that"
+       (measured ink-to-ink on the live page: 61px against 45px at 1440), so
+       the second and third lines both come up by 16px at 1440: the first gap
+       tightens, the second stays as it was. */
+    .line2 { margin-top: 12.015vw; }
+    .line3 { margin-top: 14.265vw; }
     .hero-cta {
         /* 34.03vw is the headline down to the pencil rule, the last term is
            the gap under it: 65px at 1440 wide, never under 20px. */
-        top: calc(34.03vw + max(20px, 4.51vw));
+        top: calc(32.92vw + max(20px, 4.51vw));
     }
 }
+/* The button comes in last: the page marks itself while the headline and the
+   stickers are still moving, then stamps the button in and fades the caption
+   under it. Nothing here changes layout: the CTA is absolutely positioned and
+   only opacity and transform move. Reduced motion and no-JS never get the
+   waiting class, so the button is simply there. */
+html.cta-wait .hero-cta,
+html.cta-wait .hero-note { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+    .hero-cta.is-in { animation: cta-stamp .62s cubic-bezier(.18, 1.5, .42, 1) both; }
+    .hero-cta.is-in .hero-note { animation: cta-note .5s ease-out .26s both; }
+}
+@keyframes cta-stamp {
+    0%   { opacity: 0; transform: translateY(14px) scale(.82); }
+    55%  { opacity: 1; transform: translateY(-2px) scale(1.045); }
+    78%  { transform: translateY(0) scale(.985); }
+    100% { opacity: 1; transform: none; }
+}
+@keyframes cta-note {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: none; }
+}
+
 .hero-demo {
     position: relative;
     display: inline-flex;
@@ -1353,13 +1379,10 @@ html[data-theme="light"]:has(main.landing) .hero-gradient .gradient-ascii-canvas
 .hero-demo span {
     position: relative;
     z-index: 1;
-    /* Login places its label at 11% of the button height, pulled up by half
-       its own height. Using the same rule here means both buttons put the
-       label on the plaque the same way instead of by hand-tuned offsets. */
-    /* Login puts its label at 11% of the button height, pulled up by half
-       the label's own height. Same rule here, so the two buttons place the
-       label on the plaque the same way. */
-    transform: translateY(calc(8.4px - 50%));
+    /* Centred on the face the eye reads, not the box: the plaque carries a
+       light rim and a dark shadow lip under the body, so box-centring sits the
+       ink about 2px high. Pulled down by that much. */
+    transform: translateY(calc(10.4px - 50%));
     /* The plaque is a fixed size now, so the label is too. */
     font-size: 20px;
     line-height: 1;
