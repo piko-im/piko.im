@@ -1379,10 +1379,10 @@ html.cta-wait .hero-note { opacity: 0; }
 .hero-demo span {
     position: relative;
     z-index: 1;
-    /* Centred on the face the eye reads, not the box: the plaque carries a
-       light rim and a dark shadow lip under the body, so box-centring sits the
-       ink about 2px high. Pulled down by that much. */
-    transform: translateY(calc(10.4px - 50%));
+    /* His placement, not the box centre: the bottom shadow lip carries visual
+       weight, so the ink sits 24px from the top edge and 30px from the bottom
+       on the 68px plaque rather than dead centre. */
+    transform: translateY(calc(8.4px - 50%));
     /* The plaque is a fixed size now, so the label is too. */
     font-size: 20px;
     line-height: 1;
