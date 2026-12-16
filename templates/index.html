@@ -172,7 +172,7 @@
 <script src="{{ url_for('static', filename='hero-shuffle.js') }}?v=4"></script>
 <link rel="stylesheet" href="{{ url_for('static', filename='vendor/sticker-peel.css') }}">
 <script defer src="{{ url_for('static', filename='vendor/sticker-peel.js') }}"></script>
-<script defer src="{{ url_for('static', filename='hero-stickers.js') }}?v=16"></script>
+<script defer src="{{ url_for('static', filename='hero-stickers.js') }}?v=17"></script>
 <script>
   const galleryTrack = document.querySelector("#companies .track");
   if (galleryTrack && galleryTrack.children.length === 2) {
@@ -274,11 +274,11 @@
     }
   });
 
-  /* The hero button and its caption come in last: once the headline's own
-     animations and the sticker entrance have finished, wait a beat, then
-     stamp the button in and fade the caption under it. Timed off the real
-     animations, not a fixed guess, with a hard fallback so it can never stay
-     hidden if one of them never reports back. */
+  /* The hero button and its caption come in last: once nothing in the headline
+     or the sticker stage is still moving, wait a beat, then stamp the button in
+     and fade the caption under it. It watches the real animations rather than a
+     fixed guess, needs to have actually seen the stickers arrive, and falls back
+     after a few seconds so the button can never stay hidden. */
   (function () {
     var cta = document.querySelector(".hero-cta");
     if (!cta) return;
@@ -286,30 +286,41 @@
     if (reduce.matches) { cta.classList.add("is-in"); return; }
     var html = document.documentElement;
     html.classList.add("cta-wait");
-    var revealed = false, textDone = false, stickersDone = false;
+    var revealed = false, sawStickers = false;
+    var t0 = performance.now();
     function reveal() {
       if (revealed) return;
       revealed = true;
       cta.classList.add("is-in");
       html.classList.remove("cta-wait");
+      /* markers so the timing can be checked without guessing */
+      html.dataset.ctaReveal = Math.round(performance.now());
+      html.dataset.ctaRevealPath = sawStickers ? "animations" : "fallback";
     }
-    function maybe() { if (textDone && stickersDone) setTimeout(reveal, 420); }
     document.addEventListener("hero:stickers-settled", function () {
-      stickersDone = true; maybe();
+      sawStickers = true;
     });
-    function watchText() {
-      var anims = [];
-      document.querySelectorAll(".hero h1").forEach(function (n) {
-        if (n.getAnimations) anims = anims.concat(n.getAnimations());
-      });
-      if (!anims.length) { textDone = true; maybe(); return; }
-      var left = anims.length;
-      anims.forEach(function (a) {
-        a.finished.then(step, step);
-        function step() { if (--left === 0) { textDone = true; maybe(); } }
-      });
+    function moving(nodes) {
+      var n = 0;
+      for (var i = 0; i < nodes.length; i++) {
+        var anims = nodes[i].getAnimations ? nodes[i].getAnimations() : [];
+        for (var j = 0; j < anims.length; j++) if (anims[j].playState === "running") n++;
+      }
+      return n;
     }
-    requestAnimationFrame(function () { setTimeout(watchText, 60); });
+    function tick() {
+      var elapsed = performance.now() - t0;
+      var stage = document.querySelectorAll(".hero-stickers, .hero-stickers *");
+      var stickerRunning = moving(stage) > 0;
+      if (stickerRunning) sawStickers = true;
+      var busy = moving(document.querySelectorAll(".hero h1")) + (stickerRunning ? 1 : 0);
+      if (elapsed > 600 && busy === 0 && (sawStickers || elapsed > 2600)) {
+        setTimeout(reveal, 420);
+        return;
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
     setTimeout(reveal, 6000);
   })();
 </script>
