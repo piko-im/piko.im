@@ -269,7 +269,7 @@ html[data-theme="light"]:has(main.landing) #section2 {
     margin-right: auto;
     width: fit-content;
     text-align: center;
-    top: 8vh;
+    top: 13vh;
 }
 
 
@@ -1294,7 +1294,7 @@ html[data-theme="light"]:has(main.landing) .hero-gradient .gradient-ascii-canvas
     margin-left: auto;
     margin-right: auto;
     width: fit-content;
-    top: 60vh;
+    top: 63.5vh;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1307,8 +1307,8 @@ html[data-theme="light"]:has(main.landing) .hero-gradient .gradient-ascii-canvas
     align-items: center;
     justify-content: center;
     padding: 0 3.4vw;
-    height: 5.8vh;
-    min-height: 46px;
+    height: 7.9vh;
+    min-height: 44px;
     border-radius: 60px;
     text-decoration: none;
     color: var(--on-brand);
@@ -1331,7 +1331,8 @@ html[data-theme="light"]:has(main.landing) .hero-gradient .gradient-ascii-canvas
 .hero-demo span {
     position: relative;
     z-index: 1;
-    font-size: 1.35vw;
+    font-size: 1.5vw;
+    line-height: 1;
     white-space: nowrap;
 }
 .hero-demo:hover { transform: scale(1.04); }
@@ -1342,9 +1343,9 @@ html[data-theme="light"]:has(main.landing) .hero-gradient .gradient-ascii-canvas
     color: rgba(255, 255, 255, .34);
 }
 @media (max-width: 760px) {
-    .hero-cta { top: 18vh; gap: 8px; }
-    .hero-demo { padding: 0 9vw; height: 6vh; }
+    .hero-cta { top: 20vh; gap: 8px; }
+    .hero-demo { padding: 0 9vw; height: 44px; min-height: 44px; }
     .hero-demo::before { border-width: 0 30px; }
-    .hero-demo span { font-size: 4vw; }
+    .hero-demo span { font-size: 16px; }
     .hero-note { font-size: 3.4vw; }
 }
