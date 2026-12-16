@@ -1181,6 +1181,7 @@ function mount(root, userOptions = {}) {
     setOptions(next = {}) {
       const rebuild = STRUCTURAL.some(key => key in next && next[key] !== opts[key]);
       Object.assign(opts, next);
+      if ('sceneHeight' in next) root.style.height = `${next.sceneHeight}px`;
       for (const key of LIVE) live[key] = opts[key];
       if (rebuild) {
         teardown();
@@ -1211,18 +1212,40 @@ function boot() {
   hosts.forEach(host => {
     if (host.dataset.paperMounted === 'true') return;
     host.dataset.paperMounted = 'true';
-    // The sheet is the stage's width and keeps the artwork's 800x1000 shape,
-    // so it is 1.25x as tall as it is wide at every viewport size.
-    const box = host.getBoundingClientRect();
-    const paperWidth = Math.round(Math.max(120, box.width || 320));
-    const paperHeight = Math.round(paperWidth * (host.dataset.paperAspect ? Number(host.dataset.paperAspect) : 1.25));
-    mount(host, {
+    // The sheet fills the stage: 70vw wide, 88vh tall. That is a wider shape
+    // than the artwork, so the component's imageFit crops it rather than
+    // squashing it. Both numbers come from the CSS box, and a resize re-mounts
+    // with the new ones, so 88vh stays 88vh after a window change.
+    const measure = () => {
+      // The component sets an inline height from sceneHeight, which would pin
+      // the box to the value measured at mount. Clearing it lets the CSS box
+      // (70vw x 88vh) answer instead, so a window change is visible here.
+      host.style.height = '';
+      const box = host.getBoundingClientRect();
+      return {
+        width: Math.round(Math.max(120, box.width || 320)),
+        height: Math.round(Math.max(120, box.height || 400))
+      };
+    };
+    const first = measure();
+    const controller = mount(host, {
       src: host.dataset.paperSrc,
       alt: host.dataset.paperAlt || DEFAULTS.alt,
-      width: paperWidth,
-      height: paperHeight,
-      sceneHeight: paperHeight
+      width: first.width,
+      height: first.height,
+      sceneHeight: first.height
     });
+    let current = first;
+    let pending = 0;
+    new ResizeObserver(() => {
+      clearTimeout(pending);
+      pending = setTimeout(() => {
+        const next = measure();
+        if (Math.abs(next.width - current.width) < 8 && Math.abs(next.height - current.height) < 8) return;
+        current = next;
+        controller.setOptions({ width: next.width, height: next.height, sceneHeight: next.height });
+      }, 220);
+    }).observe(host);
   });
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

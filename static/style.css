@@ -1457,14 +1457,15 @@ html.cta-wait .hero-note { opacity: 0; }
     z-index: -1;
     background: #0a0a2e;
 }
-/* His number: the letter is 70% of the screen wide. The sheet keeps the
-   artwork's 800x1000 proportions, so its height follows the width (87.5vw),
-   and the stage is that tall so the crumple has room to fold and settle. */
-/* Two classes, because the component's own .paper-crumple rule sets
-   width: 100% and is loaded after this file. */
+/* His numbers: the letter is 70% of the screen wide, and its height sits just
+   under the screen height instead of following the artwork's portrait shape.
+   The sheet keeps the artwork by cropping it (the component's own imageFit
+   cover), not by squashing it, and the stage is that same box so the fold has
+   room to settle. Two classes, because the component's own .paper-crumple rule
+   sets width: 100% and is loaded after this file. */
 .paper-section .paper-section-stage {
     width: 70vw;
-    height: 87.5vw;
+    height: 88vh;
 }
 /* The component's hit target is a real <button> with a transparent background,
    but this page paints every button (button { background: var(--brand) } and a
