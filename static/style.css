@@ -27,12 +27,14 @@ body {
     left: 40px;
 }
 
-.hero {
-    height: 88vh;
+.landing .hero {
+    background: #0a0a2e;
+    height: auto;
     position: relative;
-    top: 12vh;
+    top: 0;
+    padding: 3rem 2rem 4rem;
     color: white;
-    /* border-bottom: 1px solid black; */
+    text-align: center;
 }
 
 /* EXPERIMENT (light mode only): dark photo background on the landing page.
@@ -241,27 +243,7 @@ html[data-theme="light"]:has(main.landing) #section2 {
    covers it wherever that background extends; the hero photo only
    shows above section-2's top edge and below where the section-2
    background image ends (taller viewports). */
-html[data-theme="light"]:has(main.landing) .hero::after {
-    content: "";
-    position: absolute;
-    top: 100%;
-    left: 0;
-    width: 100%;
-    height: 100.5vh;
-    z-index: -1;
-    background-image: url("https://i.pinimg.com/736x/b3/db/0d/b3db0de6a9885191376bdaa27c732539.jpg");
-    background-size: 480px auto;
-    /* Same size/position as the body hero background above: with fixed
-       attachment both tiles are positioned against the viewport, so
-       identical position values keep their phases aligned and the
-       repeat continues across the join with no break. */
-    background-position: center;
-    background-attachment: fixed;
-    background-repeat: repeat;
-    pointer-events: none;
-    -webkit-mask-image: linear-gradient(to bottom, black 88%, transparent 100%);
-    mask-image: linear-gradient(to bottom, black 88%, transparent 100%);
-}
+
 
 
 
@@ -1207,4 +1189,27 @@ button--quiet { border-color: var(--line-strong); color: var(--ink-soft); paddin
 .wid4 {
     margin-left: 10%;
     width: 30%;
+}
+/* GradientASCII hero background: a WebGL ASCII-gradient layer sitting
+   behind the hero content. Scoped to the landing page only. */
+html[data-theme="light"]:has(main.landing) .hero-gradient {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    opacity: .9;
+}
+/* keep the landing content above the gradient layer */
+html[data-theme="light"]:has(main.landing) .hero-inner,
+html[data-theme="light"]:has(main.landing) .section-2 {
+    z-index: 1;
+    position: relative;
+}
+html[data-theme="light"]:has(main.landing) .hero-gradient .gradient-ascii-canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
 }

@@ -26,6 +26,9 @@
 </header>
 
 <div class="hero">
+  <div class="hero-gradient" id="hero-gradient" aria-hidden="true">
+    <canvas class="gradient-ascii-canvas"></canvas>
+  </div>
 <div class="hero-inner">
 <section id="section2" aria-label="DSA learning gallery">
   <div id="companies">
@@ -274,6 +277,7 @@
 
 {% block js %}
 <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script src="{{ url_for('static', filename='gradient-ascii.js') }}"></script>
 <script>
   const galleryTrack = document.querySelector("#companies .track");
   if (galleryTrack && galleryTrack.children.length === 2) {
@@ -353,6 +357,19 @@
     syncHeaderBackground();
     window.addEventListener("scroll", syncHeaderBackground, { passive: true });
     window.addEventListener("scrollend", syncHeaderBackground);
+  }
+
+  // ASCII gradient hero background (ported from React Bits GradientASCII).
+  const heroGradient = document.querySelector("#hero-gradient");
+  if (heroGradient && window.GradientASCII && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    window.GradientASCII.mount(heroGradient, {
+      colors: ["#1e3fd8", "#f6f8ff", "#a5d8ff", "#38bdf8"],
+      shape: "horizon",
+      characters: " =+xX0S8#@",
+      cellSize: 18,
+      density: 0.8,
+      speed: 0.6
+    });
   }
 
   AOS.init({
