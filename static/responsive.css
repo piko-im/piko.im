@@ -346,7 +346,10 @@ code, kbd, samp { overflow-wrap: break-word; }
 
 @media (max-width: 60rem) {
     .landing-header {
-        position: static;
+        /* relative, not static: the glass pill is an absolutely positioned
+           ::before, and on a static header it anchored to a different
+           containing block and landed off screen, so mobile had no glass. */
+        position: relative;
         top: auto;
         right: auto;
         width: auto;
@@ -354,6 +357,13 @@ code, kbd, samp { overflow-wrap: break-word; }
         align-items: center;
         gap: .45rem;
         padding: .3rem var(--gutter) .7rem;
+    }
+
+    /* Mobile: the header stacks the logo above the nav, so the pill becomes
+       a full-width bar with rounded bottom corners instead of a capsule. */
+    html[data-theme="light"]:has(main.landing) .landing-header::before {
+        inset: -6px -12px;
+        border-radius: 0 0 18px 18px;
     }
 
     #logo {

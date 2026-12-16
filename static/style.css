@@ -1,8 +1,11 @@
 .landing-header {
-    top: 4.2vh;
+    /* px, not vh: with vh the header slid left and down as the window got
+       taller, so two machines showed it in different places. 34px/196px is
+       where it sat on a normal laptop window. */
+    top: 34px;
     width:37%;
     position: fixed;
-    right: 24vh;
+    right: 196px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -131,7 +134,10 @@ html[data-theme="light"]:has(main.landing) .landing-header::before {
     position: absolute;
     inset: -12px -18px;
     border-radius: 999px;
-    background: rgba(20, 16, 29, .55);
+    /* Light tint only. The old rgba(20,16,29,.55) painted a dark band across
+       the top of the hero; the blur does the separating work, the tint just
+       lifts it slightly. */
+    background: rgba(255, 255, 255, .06);
     -webkit-backdrop-filter: blur(10px) saturate(1.2);
     backdrop-filter: blur(10px) saturate(1.2);
     border: 1px solid rgba(255, 255, 255, .14);
