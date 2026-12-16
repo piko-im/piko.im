@@ -1313,31 +1313,34 @@ html[data-theme="light"]:has(main.landing) .hero-gradient .gradient-ascii-canvas
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0 3.4vw;
-    /* Taller than Login on desktop (80px vs its 71px), same width behaviour. */
+    /* Taller than Login on desktop (80px vs its 71px), fixed to the plaque's
+       own proportions so the drawing is never stretched. */
     height: 80px;
+    width: 192px;
+    padding: 0;
     min-height: 44px;
-    border-radius: 60px;
+    border-radius: 40px;
     text-decoration: none;
     color: var(--on-brand);
     transition: transform .12s ease;
 }
-/* The Login plaque is a drawn pill, so stretching the whole image thins the
-   border. Nine-slicing keeps both ends exactly as drawn and stretches only
-   the middle band, so a longer label still sits on the same plaque. */
+/* The plaque is its own asset (static/hero-cta-plaque.webp): the Login
+   plaque's own drawing, levelled, cropped to the pill and extended through its
+   flat middle so the label has room. It is authored at 8x the drawn size and
+   drawn 1:1, so the ends keep exactly Login's curve and the rim keeps its
+   thickness; nothing is stretched. The radius clips the drawing's black
+   corners, the same way the Login button's own image sits on its background. */
 .hero-demo::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: 0;
-    top: 0;
-    height: 100%;
-    border-style: solid;
-    border-width: 0 44px;
-    border-image-source: url("https://cdn.hackclub.com/01a0a001-634a-7f66-b2e9-3716df2d76b5/Untitled%20design%20(56).avif");
-    border-image-slice: 0 34% 0 34% fill;
-    border-image-repeat: stretch;
+    border-radius: 40px;
+    background-image: url("hero-cta-plaque.webp");
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
 }
+
 .hero-demo span {
     position: relative;
     z-index: 1;
@@ -1348,7 +1351,9 @@ html[data-theme="light"]:has(main.landing) .hero-gradient .gradient-ascii-canvas
        the label's own height. Same rule here, so the two buttons place the
        label on the plaque the same way. */
     transform: translateY(calc(8.4px - 50%));
-    font-size: 1.5vw;
+    /* 1.5vw is 21.6px at 1440; the cap keeps it inside the fixed plaque on
+       very wide screens. */
+    font-size: min(1.5vw, 22px);
     line-height: 1;
     white-space: nowrap;
 }
@@ -1370,6 +1375,7 @@ html[data-theme="light"]:has(main.landing) .hero-gradient .gradient-ascii-canvas
        desktop plaque. */
     .hero-demo {
         padding: 0 24px;
+        width: auto;
         height: 44px;
         min-height: 44px;
         background: rgb(119, 67, 29);
