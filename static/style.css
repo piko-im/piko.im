@@ -29,7 +29,7 @@ body {
 
 .landing .hero {
     background: #0a0a2e;
-    height: auto;
+    min-height: 80vh;
     position: relative;
     top: 0;
     padding: 3rem 2rem 4rem;
@@ -234,6 +234,7 @@ html[data-theme="light"]:has(main.landing) #section2::after {
 html[data-theme="light"]:has(main.landing) #section2 {
     height: calc(100% + 10vh);
     z-index: 0;
+    display: none;
 }
 /* Section-1 (hero) photo continues down through all of section-2
    (100vh + the 0.5vh gap to section-2's top) behind the section-2
