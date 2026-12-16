@@ -3,6 +3,8 @@
 {% block theme_attributes %} data-theme="light" data-theme-fixed{% endblock %}
 
 {% block head %}
+   <link rel="preload" as="font" type="font/ttf" crossorigin
+         href="{{ url_for('static', filename='fonts/arcade-classic.ttf') }}">
    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
 {% endblock head %}
@@ -164,7 +166,7 @@
 {% block js %}
 <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
 <script src="{{ url_for('static', filename='gradient-ascii.js') }}"></script>
-<script src="{{ url_for('static', filename='hero-shuffle.js') }}?v=4"></script>
+<script src="{{ url_for('static', filename='hero-shuffle.js') }}?v=5"></script>
 <link rel="stylesheet" href="{{ url_for('static', filename='vendor/sticker-peel.css') }}">
 <script defer src="{{ url_for('static', filename='vendor/sticker-peel.js') }}"></script>
 <script defer src="{{ url_for('static', filename='hero-stickers.js') }}?v=15"></script>
