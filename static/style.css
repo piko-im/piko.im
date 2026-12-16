@@ -296,6 +296,14 @@ html[data-theme="light"]:has(main.landing) #section2 {
     color: black;
 }
 
+/* "feels Gamified" is set in the same face as DSA: family, scale and
+   tracking match, and the per-letter shuffle boxes inherit it. */
+#hero-shuffle {
+    font-family: "Arcade Classic", "face", sans-serif;
+    font-size: 1.35em;
+    letter-spacing: .04em;
+}
+
 /* "DSA" in the hero headline, set in the Arcade Classic font. */
 .dsa-arcade {
     font-family: "Arcade Classic", "face", sans-serif;
