@@ -49,7 +49,7 @@
     var b = frame();
     if (!b.w || !b.h) return;
     var narrow = b.w < 760;
-    var size = narrow ? 96 : 132;
+    var size = narrow ? 118 : 168;
     var key = b.w + "x" + b.h + ":" + size;
     if (root && mounted === key) return;
     mounted = key;

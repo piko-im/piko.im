@@ -9,17 +9,20 @@
 
 {% block content %}
 <main class="notfound">
+  <header class="nf-header">
+    <a class="nf-logo-link" href="{{ url_for('dashboard.index') }}">
+      <img class="nf-logo" src="{{ url_for('static', filename='logo-mark.png') }}" alt="Piko">
+    </a>
+  </header>
+
   <div class="notfound-inner">
-    <div id="fuzzy-headline" class="nf-fuzzy"
-         data-text="You're off the map."
-         data-mobile-text="You're off|the map."></div>
+    <div class="nf-loop" aria-hidden="true"></div>
+
     <p class="nf-line">
       This page doesn't exist, or it packed up and left. Nothing to debug here.
     </p>
     <a class="nf-home" href="{{ url_for('dashboard.index') }}">Take me home</a>
   </div>
-
-  <div class="nf-loop" aria-hidden="true"></div>
 
   {% include "_footer.html" %}
 </main>
@@ -27,7 +30,6 @@
 
 {% block js %}
 <script src="{{ url_for('static', filename='vendor/404-bits.js') }}"></script>
-<script src="{{ url_for('static', filename='fuzzy-404.js') }}"></script>
 <script src="{{ url_for('static', filename='curved-404.js') }}"></script>
 <script src="{{ url_for('static', filename='kirby-404.js') }}"></script>
 {% endblock js %}

@@ -20,6 +20,18 @@ main.notfound {
     color: #ffffff;
 }
 
+.nf-header {
+    display: flex;
+    align-items: center;
+    padding: 1.6rem 2.2rem 0;
+}
+.nf-logo-link { display: block; line-height: 0; }
+.nf-logo {
+    display: block;
+    height: 40px;
+    width: auto;
+}
+
 .notfound-inner {
     flex: 1 1 auto;
     display: flex;
@@ -70,7 +82,9 @@ main.notfound {
 .nf-home:focus { background: #f3e9dc; }
 
 @media (max-width: 600px) {
-    .notfound-inner { padding: 3rem 1.15rem 1.5rem; }
+    .nf-header { padding: 1.1rem 1.25rem 0; }
+    .nf-logo { height: 34px; }
+    .notfound-inner { padding: 1.5rem 1.15rem 1.5rem; }
     .nf-line { font-size: .97rem; margin-top: 1.3rem; }
     .nf-home { margin-top: 1.5rem; padding: .78rem 1.5rem; }
 }

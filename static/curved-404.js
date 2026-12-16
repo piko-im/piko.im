@@ -34,7 +34,7 @@
         curveAmount: 110,
         direction: "left",
         color: "rgba(236, 228, 218, 0.45)",
-        fontSize: n ? 96 : 54,
+        fontSize: n ? 210 : 96,
         fontWeight: 600,
         edgeFade: 0.1,
         interactive: true,

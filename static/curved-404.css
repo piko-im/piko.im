@@ -16,7 +16,7 @@
 }
 .nf-loop .curved-loop-svg {
     width: 100%;
-    aspect-ratio: 100 / 16;
+    aspect-ratio: 100 / 26;
     overflow: visible;
     display: block;
     fill: currentColor;
@@ -24,7 +24,7 @@
 }
 
 @media (max-width: 759px) {
-    .nf-loop .curved-loop-svg { aspect-ratio: 100 / 22; }
+    .nf-loop .curved-loop-svg { aspect-ratio: 100 / 48; }
 }
 
 /* Kirby's stage: the band's own box, above the svg, inert apart from the
