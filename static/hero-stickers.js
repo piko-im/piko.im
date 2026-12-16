@@ -142,11 +142,11 @@
       var off = s.off || 0;
       /* the ends of the arc sit just past the top and bottom of the block, so
          the vertical radius is set from the 50 degree slot */
-      var ry = (U.h / 2 + w / 2 + s.gap) / Math.sin((Math.PI * 50) / 180);
+      var ry = (U.h / 2 + w / 2 + s.gap + 12) / Math.sin((Math.PI * 50) / 180);
       do {
         if (s.side === "left" || s.side === "right") {
           var dir = s.side === "left" ? -1 : 1;
-          var rx = U.w / 2 + s.gap + w / 2 + step * 16;
+          var rx = U.w / 2 + s.gap + w / 2 + (Math.abs(s.a) > 1 ? 10 : 0) + step * 16;
           var rad = (s.a * Math.PI) / 180;
           x = cx + dir * rx * Math.cos(rad) - w / 2;
           y = cy + (ry + step * 10) * Math.sin(rad) - w / 2;
@@ -174,6 +174,50 @@
 
   var root = null;
   var lastKey = "";
+
+  /* One entrance, on the first render only: each sticker starts translated
+     off its own side of the viewport and settles into its slot. The stage is
+     clipped while it runs so nothing can widen the document, and re-places,
+     resizes and drags never replay it. */
+  function entrance(layout) {
+    if (reduce.matches) return;
+    if (host.getAttribute("data-entered") === "1") return;
+    host.setAttribute("data-entered", "1");
+    var tries = 0;
+    function go() {
+    var nodes = host.children;
+    /* React commits the children a frame or two after render */
+    if (nodes.length < layout.items.length && tries++ < 120) { requestAnimationFrame(go); return; }
+    var vw = window.innerWidth;
+    var items = layout.items;
+    var runs = [];
+    var order = { left: 0, right: 0 };
+    var sideOf = {};
+    for (var i = 0; i < items.length; i++) sideOf[i] = items[i].spec.side;
+    host.style.overflow = "hidden";
+    var mid = host.getBoundingClientRect().left + host.getBoundingClientRect().width / 2;
+    for (var k = 0; k < nodes.length; k++) {
+      var el = nodes[k];
+      var r = el.getBoundingClientRect();
+      var fromRight = r.left + r.width / 2 > mid;
+      var start = fromRight ? vw - r.left + 24 : -(r.right + 24);
+      var turn = order[fromRight ? "right" : "left"]++;
+      var anim = el.animate(
+        [{ translate: start + "px 0px" }, { translate: "0px 0px" }],
+        { duration: 820, delay: turn * 90, easing: "cubic-bezier(.2, 1.06, .32, 1)", fill: "backwards" }
+      );
+      runs.push(anim);
+    }
+    var last = runs[runs.length - 1];
+    function done() {
+      host.style.overflow = "";
+    }
+    if (last) last.onfinish = done;
+    window.setTimeout(done, 820 + 3 * 90 + 200);
+    }
+    requestAnimationFrame(go);
+  }
+
 
   function key(layout) {
     if (!layout || !layout.items.length) return "";
@@ -223,6 +267,7 @@
     });
     root = lib.createRoot(host);
     root.render(el(lib.Fragment, null, kids));
+    entrance(layout);
     return true;
   }
 
