@@ -1301,7 +1301,7 @@ html[data-theme="light"]:has(main.landing) .hero-gradient .gradient-ascii-canvas
     margin-left: auto;
     margin-right: auto;
     width: fit-content;
-    top: 59.5vh;
+    top: 61.7vh;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1354,7 +1354,7 @@ html[data-theme="light"]:has(main.landing) .hero-gradient .gradient-ascii-canvas
        be tall enough to hold all three rows instead of spilling them over
        the next section. */
     .landing .hero { min-height: 132vh; }
-    .hero-cta { top: 20vh; gap: 8px; }
+    .hero-cta { top: 22vh; gap: 8px; }
     /* On phones the Login button drops the plaque art and is a flat pill
        painted on its label, so Try it out matches that rather than the
        desktop plaque. */
