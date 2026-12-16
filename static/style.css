@@ -677,6 +677,13 @@ img {
 .line3 {
     margin-top: 29vh;
 }
+/* On desktop the third line sat further from "that" than "that" sits from
+   the first line, because the gap is measured in vh while the lines scale
+   with the 6vw type. Tighten it to the same optical gap the first pair has;
+   on phones the two gaps already match, so this is desktop only. */
+@media (min-width: 760px) {
+    .line3 { margin-top: 24.6vh; }
+}
 
 #section2 {
   width: 50%;
@@ -1294,7 +1301,7 @@ html[data-theme="light"]:has(main.landing) .hero-gradient .gradient-ascii-canvas
     margin-left: auto;
     margin-right: auto;
     width: fit-content;
-    top: 63.5vh;
+    top: 59.5vh;
     display: flex;
     flex-direction: column;
     align-items: center;
