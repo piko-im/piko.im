@@ -5,6 +5,7 @@
 {% block head %}
    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
    <link rel="stylesheet" href="{{ url_for('static', filename='legal.css') }}">
+   <link rel="stylesheet" href="{{ url_for('static', filename='paper-crumple.css') }}">
    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
 {% endblock head %}
 
@@ -84,6 +85,14 @@
     </div>
 </div>
 </main>
+{# The section under the hero: the PaperCrumple sheet, ported to vanilla JS
+   (static/paper-crumple.js). No copy in it yet - the sheet is the section. #}
+<section class="paper-section" aria-label="Interactive paper">
+  <div class="paper-section-stage" id="paper-crumple"
+       data-paper-crumple
+       data-paper-src="{{ url_for('static', filename='paper-note.jpg') }}"
+       data-paper-alt="piko"></div>
+</section>
 <section class="section-2">
   <h1 class="h11" data-aos="fade" data-aos-delay="200" >Land Jobs in</h1>
   <h1 class="h12" data-aos="fade-up" data-aos-delay="300" >Your favorite firms</h1>
@@ -169,6 +178,7 @@
 {% block js %}
 <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
 <script src="{{ url_for('static', filename='gradient-ascii.js') }}"></script>
+<script type="module" src="{{ url_for('static', filename='paper-crumple.js') }}?v=1"></script>
 <script src="{{ url_for('static', filename='hero-shuffle.js') }}?v=4"></script>
 <link rel="stylesheet" href="{{ url_for('static', filename='vendor/sticker-peel.css') }}">
 <script defer src="{{ url_for('static', filename='vendor/sticker-peel.js') }}"></script>
@@ -226,12 +236,16 @@
   // up the viewport at ~60% speed (feels slow), while section 2
   // scrolls at normal speed and slides over the hero (it overlaps
   // the hero's bottom edge and stacks above it in CSS).
+  // The ceiling is 0.25 of the viewport height, not 0.45: the sections below
+  // the hero do not stack over it, so whatever this drift adds past the hero's
+  // own content has to be paid for in the hero's padding (see .landing .hero
+  // in style.css). 0.25 keeps the drift and halves the empty band it needs.
   const heroInner = document.querySelector(".hero-inner");
   if (heroInner && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     let heroTicking = false;
     const updateHeroParallax = () => {
       heroTicking = false;
-      const shift = Math.min(window.scrollY * 0.4, window.innerHeight * 0.45);
+      const shift = Math.min(window.scrollY * 0.4, window.innerHeight * 0.25);
       heroInner.style.transform = `translate3d(0, ${shift}px, 0)`;
     };
     window.addEventListener("scroll", () => {

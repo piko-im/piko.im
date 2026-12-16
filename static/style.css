@@ -1425,3 +1425,63 @@ html.cta-wait .hero-note { opacity: 0; }
     }
     .hero-note { font-size: 3.4vw; }
 }
+
+/* Section under the hero: the PaperCrumple sheet (static/paper-crumple.js,
+   a vanilla port of the React Bits component). The hero paints #0a0a2e and
+   the ASCII gradient is a fixed, full-viewport layer inside it, so this
+   section carries the same colour on a ::before at z-index -1: the gradient
+   keeps painting over both and the seam between the two sections has no
+   colour break at all. */
+/* The hero's content parallaxes down by up to 25vh as you scroll (see the
+   updateHeroParallax block in index.html), and it used to land on top of this
+   section: the Try it out button and its caption were drawn across the top of
+   the sheet. The hero now keeps 25vh of its own background below its content,
+   so wherever the parallax tops out the content is still inside the hero and
+   this section starts under it. Nothing inside the hero moves: every hero
+   element is positioned from the hero's top. */
+.landing .hero {
+    padding-bottom: calc(4rem + 25vh);
+}
+.paper-section {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 6vh 24px;
+}
+.paper-section::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: #0a0a2e;
+}
+/* His number: the letter is 70% of the screen wide. The sheet keeps the
+   artwork's 800x1000 proportions, so its height follows the width (87.5vw),
+   and the stage is that tall so the crumple has room to fold and settle. */
+/* Two classes, because the component's own .paper-crumple rule sets
+   width: 100% and is loaded after this file. */
+.paper-section .paper-section-stage {
+    width: 70vw;
+    height: 87.5vw;
+}
+/* The component's hit target is a real <button> with a transparent background,
+   but this page paints every button (button { background: var(--brand) } and a
+   darker button:hover), and button:hover outranks the component's single class.
+   Mid-drag the pointer is over it, so the plaque colour covered the crumpling
+   paper. These keep the component's own styling in every state. */
+.paper-section .paper-crumple-hit,
+.paper-section .paper-crumple-hit:hover,
+.paper-section .paper-crumple-hit:active,
+.paper-section .paper-crumple-hit:focus,
+.paper-section .paper-crumple-hit:focus-visible {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    box-shadow: none;
+    min-height: 0;
+    border-radius: 2px;
+    color: transparent;
+}
