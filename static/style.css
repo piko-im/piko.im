@@ -300,7 +300,8 @@ html[data-theme="light"]:has(main.landing) #section2 {
    tracking match, and the per-letter shuffle boxes inherit it. */
 #hero-shuffle {
     font-family: "Arcade Classic", "face", sans-serif;
-    font-size: 1.35em;
+    /* sits clearly under DSA rather than level with it */
+    font-size: .95em;
     letter-spacing: .04em;
 }
 
