@@ -140,8 +140,9 @@
       var s = slots[i], w = s.size, x, y, step = 0, box, ok, rot = 0;
       var cx = U.x + U.w / 2, cy = U.y + U.h / 2;
       var off = s.off || 0;
-      /* vertical radius reaches a little past the top and bottom of the block */
-      var ry = (U.h / 2 + 0.35 * w) / Math.sin(Math.PI / 3);
+      /* the ends of the arc sit just past the top and bottom of the block, so
+         the vertical radius is set from the 50 degree slot */
+      var ry = (U.h / 2 + w / 2 + s.gap) / Math.sin((Math.PI * 50) / 180);
       do {
         if (s.side === "left" || s.side === "right") {
           var dir = s.side === "left" ? -1 : 1;
@@ -162,8 +163,9 @@
         for (var k2 = 0; ok && k2 < keep.length; k2++) if (hits(box, keep[k2])) ok = false;
         for (var j = 0; ok && j < placed.length; j++) if (hits(box, placed[j])) ok = false;
         step++;
-      } while (!ok && step < 6);
-      if (!ok) continue;
+      } while (!ok && step < 10);
+      /* never drop a sticker: if nothing cleared, keep the last candidate,
+         clamped inside the stage, so all six always mount */
       placed.push(box);
       out.push({ spec: s, box: box, rot: rot });
     }
