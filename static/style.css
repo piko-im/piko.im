@@ -121,10 +121,11 @@ html[data-theme="light"]:has(main.landing) .landing-header a:hover::after {
     opacity: 1;
     background-position: -20% 0;
 }
-/* Header background pill, faded in by .is-scrolled once the page is
-   scrolled a bit (see templates/index.html): keeps the white nav links
-   readable over the light section-2 background. Transparent at the
-   top of the page, where the links sit on the dark hero photo. */
+/* Header background pill: on from the first frame, so the nav sits on the
+   same dark glass at the top of the page as it does once you scroll.
+   It used to fade in only after scrolling via .is-scrolled; that class is
+   still toggled in templates/index.html and still maps to opacity 1 below,
+   so the scrolled state now changes nothing. */
 html[data-theme="light"]:has(main.landing) .landing-header::before {
     content: "";
     position: absolute;
@@ -135,7 +136,7 @@ html[data-theme="light"]:has(main.landing) .landing-header::before {
     backdrop-filter: blur(10px) saturate(1.2);
     border: 1px solid rgba(255, 255, 255, .14);
     box-shadow: 0 8px 30px rgba(0, 0, 0, .35);
-    opacity: 0;
+    opacity: 1;
     z-index: -1;
     pointer-events: none;
     transition: opacity .35s ease;
