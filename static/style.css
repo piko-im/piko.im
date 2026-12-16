@@ -1350,6 +1350,10 @@ html[data-theme="light"]:has(main.landing) .hero-gradient .gradient-ascii-canvas
     color: rgba(255, 255, 255, .34);
 }
 @media (max-width: 760px) {
+    /* The phone sticker grid sits below the button now, so the hero has to
+       be tall enough to hold all three rows instead of spilling them over
+       the next section. */
+    .landing .hero { min-height: 132vh; }
     .hero-cta { top: 20vh; gap: 8px; }
     /* On phones the Login button drops the plaque art and is a flat pill
        painted on its label, so Try it out matches that rather than the

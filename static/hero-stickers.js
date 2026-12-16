@@ -42,12 +42,12 @@
   ];
 
   var MOBILE = [
-    { name: "kirby",      side: "below", t: 0.04, off: 12,  size: 100, rot: -10 },
-    { name: "star",       side: "below", t: 0.68, off: 12,  size: 100, rot: 9 },
-    { name: "charmander", side: "below", t: 0.22, off: 130, size: 100, rot: 8 },
-    { name: "husky",      side: "below", t: 0.92, off: 130, size: 100, rot: -7 },
-    { name: "penguin",    side: "below", t: 0.10, off: 248, size: 100, rot: 5 },
-    { name: "bulbasaur",  side: "below", t: 0.74, off: 248, size: 100, rot: -5 }
+    { name: "kirby",      side: "below", t: 0.04, off: 208, size: 100, rot: -10 },
+    { name: "star",       side: "below", t: 0.68, off: 208, size: 100, rot: 9 },
+    { name: "charmander", side: "below", t: 0.22, off: 326, size: 100, rot: 8 },
+    { name: "husky",      side: "below", t: 0.92, off: 326, size: 100, rot: -7 },
+    { name: "penguin",    side: "below", t: 0.10, off: 444, size: 100, rot: 5 },
+    { name: "bulbasaur",  side: "below", t: 0.74, off: 444, size: 100, rot: -5 }
   ];
 
   var reduce = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
