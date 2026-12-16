@@ -335,9 +335,7 @@ h2::selection{
 @font-face {
     font-family: "Arcade Classic";
     src: url("fonts/arcade-classic.ttf") format("truetype");
-    /* block, not swap: the hero line must never paint in the fallback face,
-       which is what left the first word in the wrong font until a repaint */
-    font-display: block;
+    font-display: swap;
 }
 
 @keyframes blink {

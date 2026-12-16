@@ -129,12 +129,6 @@
 
     el.addEventListener("pointermove", function (event) { update(event.clientX); });
     el.addEventListener("pointerleave", settleAll);
-
-    // The fixed letter boxes do not change when the web font swaps in, so the
-    // browser can keep the fallback paint of the early letters. Nudge the line
-    // once so every letter is repainted in the real face.
-    el.style.opacity = "0.999";
-    requestAnimationFrame(function () { el.style.opacity = ""; });
   }
 
   // Wait for the web font before measuring, otherwise the widths come from the
