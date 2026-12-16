@@ -634,7 +634,9 @@ img {
     position: absolute;
     inset: 0;
     pointer-events: none;
-    z-index: 0;
+    /* Above the headline: Kirby leans on the last word of the first line, so
+       the stage has to paint over the h1 rather than under it. */
+    z-index: 1;
 }
 
 /* the sticker box: the canvas draws the artwork, its curl and its shadow */
