@@ -119,7 +119,7 @@
     var need = 0;
     for (var k = 0; k < slots.length; k++) {
       if (slots[k].side === "below") {
-        var bottom = U.y + U.h + slots[k].off + slots[k].size + 24;
+        var bottom = U.y + U.h + (slots[k].off || 0) + slots[k].size + 24;
         if (bottom > need) need = bottom;
       }
     }
@@ -131,6 +131,7 @@
     for (var i = 0; i < slots.length; i++) {
       var s = slots[i], w = s.size, x, y, step = 0, box, ok, rot = 0;
       var cx = U.x + U.w / 2, cy = U.y + U.h / 2;
+      var off = s.off || 0;
       /* vertical radius reaches a little past the top and bottom of the block */
       var ry = (U.h / 2 + 0.35 * w) / Math.sin(Math.PI / 3);
       do {
@@ -143,10 +144,10 @@
           /* tilt follows the arc, a fraction of it so the curve reads without
              laying the sticker on its side */
           rot = dir * s.a * 0.35 + s.jitter;
-        } else if (s.side === "above") { x = U.x + s.t * U.w - w / 2; y = U.y - s.off - w - step * 26; }
-        else { x = U.x + s.t * U.w - w / 2; y = U.y + U.h + s.off + step * 26; }
+        } else if (s.side === "above") { x = U.x + s.t * U.w - w / 2; y = U.y - off - w - step * 26; }
+        else { x = U.x + s.t * U.w - w / 2; y = U.y + U.h + off + step * 26; }
         x = Math.max(H.x + 6, Math.min(H.x + H.w - w - 6, x));
-        var floor = Math.max(H.y + H.h - w - 6, U.y + U.h + s.off + w);
+        var floor = Math.max(H.y + H.h - w - 6, U.y + U.h + off + w);
         y = Math.max(H.y + 6, Math.min(floor, y));
         box = { x: x, y: y, w: w, h: w };
         ok = !hits(box, keep);
