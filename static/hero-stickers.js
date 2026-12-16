@@ -189,9 +189,15 @@
   }
 
   var timer = 0;
+  var mountWidth = 0;
+  /* Only a real viewport change re-places the group. Reflow of the headline
+     (the shuffle rewrites its glyphs) must not drag the stickers around. */
   function relayout() {
     window.clearTimeout(timer);
-    timer = window.setTimeout(function () { mount(false); }, 220);
+    timer = window.setTimeout(function () {
+      if (Math.abs(window.innerWidth - mountWidth) <= 2) return;
+      mount(false);
+    }, 220);
   }
 
   /* The first painted frame has to already be the final position, so the
@@ -206,16 +212,17 @@
     }
     var tries = 0;
     var prev = "";
+    var stable = 0;
     function attempt() {
       tries++;
-      if (!fontsReady && tries < 150) { requestAnimationFrame(attempt); return; }
+      if (!fontsReady && tries < 200) { requestAnimationFrame(attempt); return; }
       var k = key(place());
-      if (k && k === prev) { commit(); return; }
-      prev = k;
-      if (tries < 150) { requestAnimationFrame(attempt); return; }
-      commit();
+      if (k && k === prev) stable++; else { stable = 0; prev = k; }
+      if (stable >= 20 || tries >= 200) { commit(); return; }
+      requestAnimationFrame(attempt);
     }
     function commit() {
+      mountWidth = window.innerWidth;
       if (!mount(true)) return;
       host.style.transition = "opacity 180ms linear";
       host.style.opacity = "1";
