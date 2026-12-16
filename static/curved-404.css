@@ -3,6 +3,7 @@
  * built for a whole-page demo), so the band overrides that to a plain block
  * and gives the svg the height its arc needs. */
 .nf-loop {
+    position: relative;
     width: 100%;
     padding: 0 0 .5rem;
     color: #ece4da;
@@ -25,3 +26,7 @@
 @media (max-width: 759px) {
     .nf-loop .curved-loop-svg { aspect-ratio: 100 / 22; }
 }
+
+/* Kirby's stage: the band's own box, above the svg, inert apart from the
+   sticker's own outline. */
+.nf-sticker { position: absolute; pointer-events: none; z-index: 2; }
