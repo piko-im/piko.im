@@ -1344,8 +1344,17 @@ html[data-theme="light"]:has(main.landing) .hero-gradient .gradient-ascii-canvas
 }
 @media (max-width: 760px) {
     .hero-cta { top: 20vh; gap: 8px; }
-    .hero-demo { padding: 0 9vw; height: 44px; min-height: 44px; }
-    .hero-demo::before { border-width: 0 30px; }
-    .hero-demo span { font-size: 16px; }
+    /* On phones the Login button drops the plaque art and is a flat pill
+       painted on its label, so Try it out matches that rather than the
+       desktop plaque. */
+    .hero-demo {
+        padding: 0 24px;
+        height: 44px;
+        min-height: 44px;
+        background: rgb(119, 67, 29);
+        border-radius: 999px;
+    }
+    .hero-demo::before { display: none; }
+    .hero-demo span { font-size: 16px; font-family: face, sans-serif; }
     .hero-note { font-size: 3.4vw; }
 }
