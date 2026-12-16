@@ -13,9 +13,9 @@
   var host = document.querySelector(".hero-stickers");
   if (!host) return;
 
-  var HOVER = 0.11;        /* peelBackHoverPct */
-  var ACTIVE = 0.25;       /* peelBackActivePct */
-  var CURL = 20;           /* curlRadius */
+  var HOVER = 0.07;        /* peelBackHoverPct 7 */
+  var ACTIVE = 0.14;       /* peelBackActivePct 14 */
+  var CURL = 12;           /* curlRadius 12 */
   var BACK = "#d4d4d8";    /* backColor */
   var GRID = 96;
   var PAD = 0.18;
@@ -24,17 +24,18 @@
   var LIGHT_HEIGHT = 260;
   var FRICTION = 0.5;
   var BOUNCE = 0.35;
-  var SWING = 1;
+  var SWING = 0.35;        /* swing */
+  var DIRECTION = 66 * Math.PI / 180;  /* peelDirection 66 */
   var FOLLOW_POINTER = true;
   var stack = 1;
 
   var DESKTOP = [
-    { name: "charmander", side: "left",  t: 0.04, off: 64, size: 144, rot: -9 },
-    { name: "kirby",      side: "right", t: -0.04, off: 34, size: 96, rot: 11 },
-    { name: "penguin",    side: "left",  t: 0.56, off: 34, size: 96, rot: 7 },
-    { name: "bulbasaur",  side: "right", t: 0.44, off: 10, size: 144, rot: -6 },
-    { name: "husky",      side: "above", t: 0.58, off: 22, size: 96, rot: -13 },
-    { name: "star",       side: "below", t: 0.16, off: 22, size: 144, rot: 8 }
+    { name: "charmander", side: "left",  t: 0.04, off: 64, size: 185, rot: -9 },
+    { name: "kirby",      side: "right", t: -0.04, off: 34, size: 185, rot: 11 },
+    { name: "penguin",    side: "left",  t: 0.56, off: 34, size: 185, rot: 7 },
+    { name: "bulbasaur",  side: "right", t: 0.44, off: 10, size: 185, rot: -6 },
+    { name: "husky",      side: "above", t: 0.58, off: 22, size: 185, rot: -13 },
+    { name: "star",       side: "below", t: 0.16, off: 22, size: 185, rot: 8 }
   ];
 
   /* a phone has no room beside the headline, so they sit in the space under it */
@@ -623,7 +624,7 @@ void main() {
       var peelTarget = introHold ? 0.3 : press ? ACTIVE : state.hover ? HOVER : 0;
       spring(state, "peel", peelTarget, press || state.hover ? 3 : 3.6, press || state.hover ? 0.7 : 0.62, dt);
       spring(state, "lift", drag ? 1 : 0, 3.2, 0.55, dt);
-      var dirTarget = 0;
+      var dirTarget = DIRECTION;
       if (press && Math.hypot(press.grab.x, press.grab.y) > Math.min(w, hh) * 0.12) {
         dirTarget = Math.atan2(press.grab.x, -press.grab.y);
       } else if (FOLLOW_POINTER && state.hover && Math.hypot(state.local.x, state.local.y) > Math.min(w, hh) * 0.12) {
