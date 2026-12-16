@@ -222,8 +222,8 @@ html[data-theme="light"]:has(main.landing) .imf-overlay {
 /* Piko logo shadow: a darker shade of the photo background (#181c2c vs the
    slate ~#3d4056 behind it), stronger than the company logos' halo. */
 html[data-theme="light"]:has(main.landing) #logo {
-    filter: drop-shadow(0 0 8px rgba(24, 28, 44, .75))
-            drop-shadow(0 0 20px rgba(24, 28, 44, .55));
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, .75))
+            drop-shadow(0 0 20px rgba(255, 255, 255, .55));
 }
 /* Gallery top/bottom fades: same tones as the photo behind them
    (sampled from the rendered page), instead of the cream page colour. */
