@@ -1,10 +1,12 @@
-/* Hero stickers: the six pixel characters scattered around the headline.
-   Each one is a die-cut sticker drawn on its own canvas. The corner nearest
-   the pointer folds back on hover (11% of the sticker) and further while it is
-   pressed (25%), showing the sticker's grey back along a curled crease, then
-   settles flat when the pointer leaves. Nothing is laid out by the browser, so
-   a peel can never reflow the page or move the headline.
-   Reduced motion: drawn once, flat, and no listeners. */
+/* Hero stickers: a port of the ReactBits StickerPeel effect (DavidHDev/react-bits,
+   src/content/Animations/StickerPeel). Each sticker is a WebGL2 mesh of the
+   artwork; the corner nearest the pointer folds back along a real curl of
+   radius 20px, 11% of the sticker on hover and 25% while pressed, with the
+   sticker's own grey back, the light following the pointer and a soft shadow
+   under the lifted part. The springs, the fold geometry, the shading and the
+   shadow pass are the component's own maths, not an approximation.
+   Placement is measured around the headline, so a sticker can never sit on the
+   words or change the layout. Reduced motion: drawn flat once, no listeners. */
 (function () {
   "use strict";
 
@@ -13,8 +15,13 @@
 
   var HOVER = 0.11;        /* peelBackHoverPct */
   var ACTIVE = 0.25;       /* peelBackActivePct */
-  var CURL = 20;           /* curlRadius, px */
-  var BACK = "#d4d4d8";    /* backColor: the sticker's backing paper */
+  var CURL = 20;           /* curlRadius */
+  var BACK = "#d4d4d8";    /* backColor */
+  var GRID = 96;
+  var PAD = 0.18;
+  var MAX_TEXTURE = 1024;
+  var MASK_SIZE = 96;
+  var LIGHT_HEIGHT = 260;
 
   var DESKTOP = [
     { name: "charmander", side: "left",  t: 0.04, off: 64, size: 144, rot: -9 },
@@ -35,236 +42,670 @@
     { name: "bulbasaur",  side: "below", t: 0.74, off: 202, size: 96, rot: -5 }
   ];
 
+  var VERTEX = `#version 300 es
+in vec2 aGrid;
+uniform vec2 uCanvas;
+uniform vec2 uMesh;
+uniform vec2 uCenter;
+uniform vec2 uDir;
+uniform float uFold;
+uniform float uRadius;
+uniform float uAngle;
+uniform float uScale;
+uniform float uLift;
+uniform int uPass;
+uniform vec2 uShadowOffset;
+uniform vec2 uShadowSlope;
+out vec2 vUv;
+out float vFold;
+out vec3 vNormal;
+out vec3 vPos;
+out float vHeight;
+out float vCurl;
+const float PI = 3.14159265;
+
+void main() {
+  vec2 local = (aGrid - 0.5) * uMesh;
+  float s = dot(local, uDir);
+  float d = uFold - s;
+  vec3 normal = vec3(0.0, 0.0, 1.0);
+  float z = 0.0;
+  vec2 p = local;
+  if (d > 0.0) {
+    float theta = d / uRadius;
+    float along = uFold + d - PI * uRadius;
+    z = 2.0 * uRadius;
+    normal = vec3(0.0, 0.0, -1.0);
+    if (theta < PI) {
+      along = uFold - uRadius * sin(theta);
+      z = uRadius * (1.0 - cos(theta));
+      normal = vec3(uDir * sin(theta), cos(theta));
+    }
+    p += (along - s) * uDir;
+  }
+  float c = cos(uAngle);
+  float sn = sin(uAngle);
+  vec2 turned = vec2(c * p.x - sn * p.y, sn * p.x + c * p.y) * uScale;
+  vNormal = vec3(c * normal.x - sn * normal.y, sn * normal.x + c * normal.y, normal.z);
+  vUv = aGrid;
+  vFold = d;
+  vCurl = z * uScale;
+  float height = z * uScale + uLift;
+  vec2 screen = uCenter + turned;
+  float depth = 0.0;
+  if (uPass == 0 || uPass == 2) {
+    vHeight = uPass == 0 ? height : z * uScale;
+    screen += uShadowOffset + uShadowSlope * vHeight;
+  } else {
+    vHeight = height;
+    depth = clamp(-height / 1000.0, -1.0, 1.0);
+  }
+  vPos = vec3(uCenter + turned, height);
+  gl_Position = vec4(screen.x / uCanvas.x * 2.0 - 1.0, 1.0 - screen.y / uCanvas.y * 2.0, depth, 1.0);
+}`;
+
+  var FRAGMENT = `#version 300 es
+precision highp float;
+precision highp int;
+uniform sampler2D uImage;
+uniform int uPass;
+uniform int uFinish;
+uniform vec3 uBack;
+uniform vec3 uLight;
+uniform float uShine;
+uniform float uShadow;
+uniform float uTexel;
+uniform float uLod;
+uniform float uRadius;
+uniform vec2 uGlint;
+in vec2 vUv;
+in float vFold;
+in vec3 vNormal;
+in vec3 vPos;
+in float vHeight;
+in float vCurl;
+out vec4 outColor;
+
+void main() {
+  if (uPass == 0) {
+    float alpha;
+    if (vFold > 0.0) {
+      alpha = textureLod(uImage, vUv, log2(max(1.5 * uTexel, 1.0))).a * (1.0 - smoothstep(0.0, uRadius, vCurl));
+    } else {
+      alpha = textureLod(uImage, vUv, log2(max((1.2 + vHeight * 0.55) * uTexel, 1.0))).a;
+    }
+    outColor = vec4(0.0, 0.0, 0.0, alpha * uShadow / (1.0 + vHeight * 0.03));
+    return;
+  }
+  if (uPass == 2) {
+    if (vFold <= 0.0) discard;
+    float alpha = textureLod(uImage, vUv, log2(max(uTexel, 1.0))).a * smoothstep(0.0, uRadius, vCurl);
+    outColor = vec4(alpha);
+    return;
+  }
+  if (uPass == 1 && vFold > 0.0) discard;
+  if (uPass == 3 && vFold <= 0.0) discard;
+  vec4 art = textureLod(uImage, vUv, uLod);
+  if (art.a < 0.004) discard;
+  bool front = vNormal.z >= 0.0;
+  vec3 n = normalize(front ? vNormal : -vNormal);
+  vec3 toLight = normalize(uLight - vPos);
+  vec3 halfway = normalize(toLight + vec3(0.0, 0.0, 1.0));
+  float diffuse = max(dot(n, toLight), 0.0);
+  float nh = max(dot(n, halfway), 0.0);
+  vec3 key = normalize(vec3(-0.45, -0.6, 0.66));
+  float shade = clamp(0.5 + 0.25 * dot(n, key) / key.z + 0.25 * n.z, 0.5, front ? 1.0 : 1.08);
+  if (uPass == 1) shade = 1.0;
+  vec3 color;
+  if (!front) {
+    float grain = fract(sin(dot(floor(vUv * 700.0), vec2(12.9898, 78.233))) * 43758.5453) * 0.06 - 0.03;
+    color = uBack * (0.7 + 0.3 * diffuse + grain) * art.a + vec3(pow(nh, 24.0) * 0.2 * uShine) * art.a;
+  } else {
+    color = art.rgb * (0.86 + 0.16 * diffuse) + vec3(pow(nh, 220.0) * 0.4 + pow(nh, 24.0) * 0.03) * uShine * art.a;
+  }
+  float bend = uPass == 3 ? smoothstep(0.0, uRadius * 0.6, vCurl) : 0.0;
+  float glare = pow(max(dot(n, normalize(key + vec3(0.0, 0.0, 1.0))), 0.0), 28.0) * bend * (0.18 + 0.3 * uShine);
+  outColor = vec4(min(color * shade + vec3(glare) * art.a, vec3(art.a)), art.a);
+}`;
+
+  var POST_VERTEX = `#version 300 es
+out vec2 vUv;
+void main() {
+  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+  vUv = p;
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}`;
+
+  var POST_FRAGMENT = `#version 300 es
+precision highp float;
+uniform sampler2D uSource;
+uniform vec2 uStep;
+uniform float uSigma;
+uniform float uStrength;
+uniform int uMode;
+in vec2 vUv;
+out vec4 outColor;
+
+void main() {
+  if (uMode == 1) {
+    outColor = vec4(0.0, 0.0, 0.0, texture(uSource, vUv).a * uStrength);
+    return;
+  }
+  vec4 sum = vec4(0.0);
+  float total = 0.0;
+  for (int i = -8; i <= 8; i++) {
+    float offset = float(i);
+    float weight = exp(-0.5 * offset * offset / (uSigma * uSigma));
+    sum += texture(uSource, vUv + uStep * offset) * weight;
+    total += weight;
+  }
+  outColor = sum / total;
+}`;
+
+  /* ---------- small helpers ---------- */
+
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+  function wrapAngle(a) { return Math.atan2(Math.sin(a), Math.cos(a)); }
+
+  function spring(state, key, target, frequency, damping, dt) {
+    var omega = 2 * Math.PI * frequency;
+    var velocity = key + "V";
+    state[velocity] += (omega * omega * (target - state[key]) - 2 * damping * omega * state[velocity]) * dt;
+    state[key] += state[velocity] * dt;
+  }
+
+  function compile(gl, type, source) {
+    var shader = gl.createShader(type);
+    if (!shader) return null;
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return shader;
+    gl.deleteShader(shader);
+    return null;
+  }
+
+  function link(gl, vertexSource, fragmentSource) {
+    var vertex = compile(gl, gl.VERTEX_SHADER, vertexSource);
+    var fragment = compile(gl, gl.FRAGMENT_SHADER, fragmentSource);
+    var program = gl.createProgram();
+    if (!vertex || !fragment || !program) return null;
+    gl.attachShader(program, vertex);
+    gl.attachShader(program, fragment);
+    gl.bindAttribLocation(program, 0, "aGrid");
+    gl.linkProgram(program);
+    gl.deleteShader(vertex);
+    gl.deleteShader(fragment);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) { gl.deleteProgram(program); return null; }
+    var uniforms = {};
+    var count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS);
+    for (var i = 0; i < count; i++) {
+      var info = gl.getActiveUniform(program, i);
+      if (info) uniforms[info.name] = gl.getUniformLocation(program, info.name);
+    }
+    return { program: program, uniforms: uniforms };
+  }
+
+  function convexHull(points) {
+    var sorted = points.slice().sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    if (sorted.length < 3) return sorted;
+    function cross(o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); }
+    var lower = [];
+    sorted.forEach(function (point) {
+      while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], point) <= 0) lower.pop();
+      lower.push(point);
+    });
+    var upper = [];
+    for (var i = sorted.length - 1; i >= 0; i--) {
+      var point = sorted[i];
+      while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], point) <= 0) upper.pop();
+      upper.push(point);
+    }
+    return lower.slice(0, -1).concat(upper.slice(0, -1));
+  }
+
+  var probe = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  var colorCache = {};
+  function parseColor(value) {
+    var key = String(value);
+    if (colorCache[key]) return colorCache[key];
+    var rgb = [0.83, 0.83, 0.85];
+    if (probe) {
+      probe.clearRect(0, 0, 1, 1);
+      probe.fillStyle = "#d4d4d8";
+      probe.fillStyle = key;
+      probe.fillRect(0, 0, 1, 1);
+      var d = probe.getImageData(0, 0, 1, 1).data;
+      rgb = [d[0] / 255, d[1] / 255, d[2] / 255];
+    }
+    colorCache[key] = rgb;
+    return rgb;
+  }
+
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-  var base = (host.getAttribute("data-src") || "/static/stickers/");
+  var base = host.getAttribute("data-src") || "/static/stickers/";
   var items = [];
   var placed = [];
-  var raf = 0;
 
-  /* ---------- geometry helpers ---------- */
+  /* ---------- one sticker ---------- */
 
-  function clipHalf(poly, nx, ny, d) {
-    var out = [], i, a, b, da, db, t;
-    for (i = 0; i < poly.length; i++) {
-      a = poly[i];
-      b = poly[(i + 1) % poly.length];
-      da = nx * a[0] + ny * a[1] - d;
-      db = nx * b[0] + ny * b[1] - d;
-      if (da >= 0) out.push(a);
-      if ((da >= 0) !== (db >= 0)) {
-        t = da / (da - db);
-        out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+  function Sticker(spec, box) {
+    var self = this;
+    var root = document.createElement("div");
+    root.className = "hero-sticker";
+    var canvas = document.createElement("canvas");
+    canvas.className = "hero-sticker-canvas";
+    canvas.setAttribute("aria-hidden", "true");
+    var hit = document.createElement("div");
+    hit.className = "hero-sticker-hit";
+    root.appendChild(canvas);
+    root.appendChild(hit);
+    host.appendChild(root);
+
+    var gl = canvas.getContext("webgl2", {
+      alpha: true, premultipliedAlpha: true, antialias: true, depth: true, stencil: false
+    });
+    if (!gl) { root.style.display = "none"; return; }
+    var program = link(gl, VERTEX, FRAGMENT);
+    var post = link(gl, POST_VERTEX, POST_FRAGMENT);
+    if (!program || !post) { root.style.display = "none"; return; }
+    var u = program.uniforms;
+    var pu = post.uniforms;
+
+    var w = spec.size;
+    var h = spec.size;
+    var angle = spec.rot * Math.PI / 180;
+    var size = Math.ceil(Math.hypot(w, h) * 1.16 + 2 * (36 + CURL));
+    var ratio = Math.min(window.devicePixelRatio || 1, 2);
+
+    root.style.width = size + "px";
+    root.style.height = size + "px";
+    root.style.left = (box.x + w / 2 - size / 2) + "px";
+    root.style.top = (box.y + h / 2 - size / 2) + "px";
+    canvas.width = Math.round(size * ratio);
+    canvas.height = Math.round(size * ratio);
+    hit.style.width = w + "px";
+    hit.style.height = h + "px";
+    hit.style.transform = "translate(-50%, -50%) rotate(" + angle + "rad)";
+
+    var center = size / 2;
+    var artCenter = { x: box.x + w / 2, y: box.y + h / 2 };
+
+    var targets = [0, 1].map(function () {
+      var texture = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      var buffer = gl.createFramebuffer();
+      return { texture: texture, buffer: buffer, width: 0, height: 0 };
+    });
+
+    function sizeTargets() {
+      var tw = Math.max(1, Math.round(size / 2));
+      targets.forEach(function (target) {
+        if (target.width === tw && target.height === tw) return;
+        target.width = tw;
+        target.height = tw;
+        gl.bindTexture(gl.TEXTURE_2D, target.texture);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, tw, tw, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, target.buffer);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, target.texture, 0);
+      });
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    }
+
+    var vertices = new Float32Array((GRID + 1) * (GRID + 1) * 2);
+    for (var y = 0; y <= GRID; y++) {
+      for (var x = 0; x <= GRID; x++) {
+        var i = (y * (GRID + 1) + x) * 2;
+        vertices[i] = x / GRID;
+        vertices[i + 1] = y / GRID;
       }
     }
-    return out;
-  }
+    var indices = new Uint16Array(GRID * GRID * 6);
+    var cursor = 0;
+    for (var yy = 0; yy < GRID; yy++) {
+      for (var xx = 0; xx < GRID; xx++) {
+        var a = yy * (GRID + 1) + xx;
+        var b = a + 1;
+        var c = a + GRID + 1;
+        var d = c + 1;
+        indices.set([a, b, d, a, d, c], cursor);
+        cursor += 6;
+      }
+    }
+    var vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    var vertexBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    var indexBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
 
-  function path(ctx, poly) {
-    ctx.beginPath();
-    ctx.moveTo(poly[0][0], poly[0][1]);
-    for (var i = 1; i < poly.length; i++) ctx.lineTo(poly[i][0], poly[i][1]);
-    ctx.closePath();
-  }
+    var texture = gl.createTexture();
+    var scratch = document.createElement("canvas");
+    var scratchContext = scratch.getContext("2d", { willReadFrequently: true });
+    var sticker = { ready: false, aspect: 1, meshX: 1, meshY: 1, texel: 1, mask: null, maskW: 1, maskH: 1, hull: [] };
+    var state = {
+      peel: 0, peelV: 0, dir: 0, hover: false, press: false,
+      local: { x: 0, y: 0 },
+      pointer: { x: 0, y: 0, inside: false },
+      light: { x: artCenter.x - w * 0.45, y: artCenter.y - h * 0.9, z: LIGHT_HEIGHT * 1.6 }
+    };
 
-  function outline(img, w) {
-    /* the box the artwork actually occupies: a die-cut sticker peels at its own
-       edge, and most of these characters leave the canvas corners empty */
-    var n = 64, cv = document.createElement("canvas");
-    cv.width = cv.height = n;
-    var c = cv.getContext("2d"), d, x, y, x0 = n, y0 = n, x1 = -1, y1 = -1;
-    c.drawImage(img, 0, 0, n, n);
-    try { d = c.getImageData(0, 0, n, n).data; } catch (e) { return { x0: 0, y0: 0, x1: w, y1: w }; }
-    for (y = 0; y < n; y++) {
-      for (x = 0; x < n; x++) {
-        if (d[(y * n + x) * 4 + 3] > 24) {
-          if (x < x0) x0 = x;
-          if (x > x1) x1 = x;
-          if (y < y0) y0 = y;
-          if (y > y1) y1 = y;
+    function height() { return w * sticker.aspect; }
+
+    function extentAlong(dx, dy) {
+      var hh = height();
+      if (!sticker.hull.length) {
+        var half = (Math.abs(dx) * w + Math.abs(dy) * hh) / 2;
+        return [-half, half];
+      }
+      var min = Infinity, max = -Infinity;
+      sticker.hull.forEach(function (p) {
+        var value = p[0] * w * dx + p[1] * hh * dy;
+        if (value < min) min = value;
+        if (value > max) max = value;
+      });
+      return [min, max];
+    }
+
+    function toLocal(point) {
+      var dx = point.x - artCenter.x;
+      var dy = point.y - artCenter.y;
+      return {
+        x: Math.cos(-angle) * dx - Math.sin(-angle) * dy,
+        y: Math.sin(-angle) * dx + Math.cos(-angle) * dy
+      };
+    }
+
+    function solid(local) {
+      if (!sticker.mask) return false;
+      var mx = Math.floor((local.x / w + 0.5) * sticker.maskW);
+      var my = Math.floor((local.y / height() + 0.5) * sticker.maskH);
+      if (mx < 0 || my < 0 || mx >= sticker.maskW || my >= sticker.maskH) return false;
+      return sticker.mask[my * sticker.maskW + mx] > 100;
+    }
+
+    function draw() {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clearDepth(1);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      if (!sticker.ready) return;
+      var hh = height();
+      var dx = -Math.sin(state.dir);
+      var dy = Math.cos(state.dir);
+      var ext = extentAlong(dx, dy);
+      var peel = clamp(state.peel, 0, 1);
+      var fold = ext[0] + peel * (ext[1] - ext[0]);
+      var count = GRID * GRID * 6;
+      var peeled = peel > 0.001;
+      gl.useProgram(program.program);
+      gl.bindVertexArray(vao);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.uniform1i(u.uImage, 0);
+      gl.uniform2f(u.uCanvas, size, size);
+      gl.uniform2f(u.uMesh, w * sticker.meshX, hh * sticker.meshY);
+      gl.uniform2f(u.uCenter, center, center);
+      gl.uniform2f(u.uDir, dx, dy);
+      gl.uniform1f(u.uFold, fold);
+      gl.uniform1f(u.uRadius, CURL);
+      gl.uniform1f(u.uAngle, angle);
+      gl.uniform1f(u.uScale, 1);
+      gl.uniform1f(u.uLift, 0);
+      gl.uniform2f(u.uShadowOffset, 1.2, 2.4);
+      gl.uniform2f(u.uShadowSlope, 0.28, 0.55);
+      gl.uniform1i(u.uFinish, 0);
+      gl.uniform3fv(u.uBack, parseColor(BACK));
+      gl.uniform3f(u.uLight, state.light.x - artCenter.x, state.light.y - artCenter.y, state.light.z);
+      gl.uniform1f(u.uShine, 0.5);
+      gl.uniform1f(u.uShadow, 0.6 * 0.55);
+      gl.uniform1f(u.uTexel, sticker.texel / (w * sticker.meshX));
+      gl.uniform1f(u.uLod, Math.max(0, Math.log2(sticker.texel / (w * sticker.meshX * ratio))));
+      var glint = toLocal(state.light);
+      gl.uniform2f(u.uGlint, glint.x / (w * sticker.meshX) + 0.5, glint.y / (hh * sticker.meshY) + 0.5);
+      gl.disable(gl.DEPTH_TEST);
+      if (peeled) {
+        sizeTargets();
+        var first = targets[0], second = targets[1];
+        gl.bindFramebuffer(gl.FRAMEBUFFER, first.buffer);
+        gl.viewport(0, 0, first.width, first.height);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.disable(gl.BLEND);
+        gl.uniform1i(u.uPass, 2);
+        gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
+        gl.useProgram(post.program);
+        gl.uniform1i(pu.uSource, 1);
+        gl.uniform1i(pu.uMode, 0);
+        gl.uniform1f(pu.uSigma, Math.min(4, (2.5 + CURL * 0.15) / 2));
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, second.buffer);
+        gl.bindTexture(gl.TEXTURE_2D, first.texture);
+        gl.uniform2f(pu.uStep, 1 / first.width, 0);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, first.buffer);
+        gl.bindTexture(gl.TEXTURE_2D, second.texture);
+        gl.uniform2f(pu.uStep, 0, 1 / first.height);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.useProgram(program.program);
+        gl.activeTexture(gl.TEXTURE0);
+      }
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.uniform1i(u.uPass, 0);
+      gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
+      gl.uniform1i(u.uPass, 1);
+      gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
+      if (peeled) {
+        gl.useProgram(post.program);
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, targets[0].texture);
+        gl.uniform1i(pu.uMode, 1);
+        gl.uniform1f(pu.uStrength, 0.6 * 0.6);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.useProgram(program.program);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.enable(gl.DEPTH_TEST);
+        gl.depthFunc(gl.LESS);
+        gl.uniform1i(u.uPass, 3);
+        gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
+        gl.disable(gl.DEPTH_TEST);
+      }
+    }
+
+    var raf = 0;
+    var last = 0;
+    var visible = true;
+
+    function frame(now) {
+      raf = 0;
+      if (!visible || document.hidden) return;
+      var dt = last ? clamp((now - last) / 1000, 0.001, 1 / 30) : 1 / 60;
+      last = now;
+      var hh = height();
+      var peelTarget = state.press ? ACTIVE : state.hover ? HOVER : 0;
+      spring(state, "peel", peelTarget, state.press || state.hover ? 3 : 3.6, state.press || state.hover ? 0.7 : 0.62, dt);
+      var dirTarget = 0;
+      if (state.hover && Math.hypot(state.local.x, state.local.y) > Math.min(w, hh) * 0.12) {
+        dirTarget = Math.atan2(state.local.x, -state.local.y);
+      }
+      state.dir += wrapAngle(dirTarget - state.dir) * (1 - Math.exp(-dt / 0.12));
+      var lightTarget = state.pointer.inside
+        ? { x: state.pointer.x, y: state.pointer.y, z: LIGHT_HEIGHT }
+        : { x: artCenter.x - w * 0.45, y: artCenter.y - hh * 0.9, z: LIGHT_HEIGHT * 1.6 };
+      var follow = 1 - Math.exp(-dt / 0.08);
+      state.light.x += (lightTarget.x - state.light.x) * follow;
+      state.light.y += (lightTarget.y - state.light.y) * follow;
+      state.light.z += (lightTarget.z - state.light.z) * follow;
+      draw();
+      var moving =
+        Math.abs(state.peel - peelTarget) > 0.0005 ||
+        Math.abs(state.peelV) > 0.0005 ||
+        Math.abs(wrapAngle(dirTarget - state.dir)) > 0.002 ||
+        Math.hypot(lightTarget.x - state.light.x, lightTarget.y - state.light.y, lightTarget.z - state.light.z) > 0.5;
+      if (moving) raf = window.requestAnimationFrame(frame);
+      else last = 0;
+    }
+
+    function wake() {
+      if (!raf && visible && !document.hidden) raf = window.requestAnimationFrame(frame);
+    }
+
+    function toParent(event) {
+      var rect = host.getBoundingClientRect();
+      return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+    }
+
+    function updateHover(event) {
+      state.local = toLocal(toParent(event));
+      var over = solid(state.local);
+      if (over !== state.hover) { state.hover = over; wake(); }
+      hit.style.cursor = over ? "pointer" : "";
+    }
+
+    var img = new Image();
+    img.crossOrigin = "anonymous";
+    img.decoding = "async";
+    img.onload = function () {
+      var iw = img.naturalWidth || 1;
+      var ih = img.naturalHeight || 1;
+      var fit = Math.min(1, MAX_TEXTURE / (Math.max(iw, ih) * (1 + 2 * PAD)));
+      var tw = Math.max(1, Math.round(iw * fit));
+      var th = Math.max(1, Math.round(ih * fit));
+      var padX = Math.round(tw * PAD);
+      var padY = Math.round(th * PAD);
+      scratch.width = tw + padX * 2;
+      scratch.height = th + padY * 2;
+      scratchContext.clearRect(0, 0, scratch.width, scratch.height);
+      scratchContext.drawImage(img, padX, padY, tw, th);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, scratch);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      sticker.aspect = ih / iw;
+      sticker.meshX = scratch.width / tw;
+      sticker.meshY = scratch.height / th;
+      sticker.texel = scratch.width;
+      var maskW = Math.max(8, Math.round(MASK_SIZE * Math.min(1, iw / ih)));
+      var maskH = Math.max(8, Math.round(MASK_SIZE * Math.min(1, ih / iw)));
+      scratch.width = maskW;
+      scratch.height = maskH;
+      scratchContext.clearRect(0, 0, maskW, maskH);
+      scratchContext.drawImage(img, 0, 0, maskW, maskH);
+      var pixels;
+      try { pixels = scratchContext.getImageData(0, 0, maskW, maskH).data; }
+      catch (e) { pixels = null; }
+      if (pixels) {
+        var mask = new Uint8Array(maskW * maskH).fill(255);
+        var queue = [];
+        var visit = function (x, y) {
+          var i = y * maskW + x;
+          if (mask[i] === 0 || pixels[i * 4 + 3] > 100) return;
+          mask[i] = 0;
+          queue.push(i);
+        };
+        for (var x2 = 0; x2 < maskW; x2++) { visit(x2, 0); visit(x2, maskH - 1); }
+        for (var y2 = 0; y2 < maskH; y2++) { visit(0, y2); visit(maskW - 1, y2); }
+        while (queue.length) {
+          var i2 = queue.pop();
+          var mx = i2 % maskW;
+          var my = (i2 - mx) / maskW;
+          if (mx > 0) visit(mx - 1, my);
+          if (mx < maskW - 1) visit(mx + 1, my);
+          if (my > 0) visit(mx, my - 1);
+          if (my < maskH - 1) visit(mx, my + 1);
         }
+        var points = [];
+        for (var y3 = 0; y3 < maskH; y3++) {
+          for (var x3 = 0; x3 < maskW; x3++) {
+            if (pixels[(y3 * maskW + x3) * 4 + 3] > 127) points.push([(x3 + 0.5) / maskW - 0.5, (y3 + 0.5) / maskH - 0.5]);
+          }
+        }
+        sticker.mask = mask;
+        sticker.maskW = maskW;
+        sticker.maskH = maskH;
+        sticker.hull = convexHull(points);
       }
-    }
-    if (x1 < 0) return { x0: 0, y0: 0, x1: w, y1: w };
-    var k = w / n;
-    return { x0: x0 * k, y0: y0 * k, x1: (x1 + 1) * k, y1: (y1 + 1) * k };
-  }
+      sticker.ready = true;
+      draw();
+      if (!reduce.matches) wake();
+    };
+    img.src = base + spec.name + ".png";
 
-  function nearestCorner(bb, x, y) {
-    var mx = (bb.x0 + bb.x1) / 2, my = (bb.y0 + bb.y1) / 2;
-    var cx = x < mx ? bb.x0 : bb.x1, cy = y < my ? bb.y0 : bb.y1;
-    var r = Math.SQRT1_2;
-    return { c: [cx, cy], n: [x < mx ? r : -r, y < my ? r : -r] };
-  }
-
-  /* ---------- drawing ---------- */
-
-  function render(st) {
-    var W = st.size, ctx = st.ctx, img = st.img;
-    var bb = st.bb;
-    var a = st.peel * Math.min(bb.x1 - bb.x0, bb.y1 - bb.y0);
-
-    ctx.setTransform(st.dpr, 0, 0, st.dpr, 0, 0);
-    ctx.globalCompositeOperation = "source-over";
-    ctx.globalAlpha = 1;
-    ctx.clearRect(0, 0, W, W);
-    ctx.imageSmoothingEnabled = false;
-
-    if (a < 0.8) { ctx.drawImage(img, 0, 0, W, W); return; }
-
-    var geo = st.edge || nearestCorner(st.bb, W / 2, W / 2);
-    var nx = geo.n[0], ny = geo.n[1];
-    var d = nx * geo.c[0] + ny * geo.c[1] + a;   /* crease: n.X = d */
-    var rect = [[0, 0], [W, 0], [W, W], [0, W]];
-    var i, p, t, t2;
-
-    /* front of the sticker, cut at the crease */
-    var body = clipHalf(rect, nx, ny, d);
-    if (body.length > 2) {
-      ctx.save();
-      path(ctx, body);
-      ctx.clip();
-      ctx.drawImage(img, 0, 0, W, W);
-      ctx.restore();
-    }
-
-    /* the peeled corner, folded over onto the sticker: its back, mirrored */
-    var folded = clipHalf(rect, -nx, -ny, -d);
-    var flap = [];
-    for (i = 0; i < folded.length; i++) {
-      p = folded[i];
-      t = nx * p[0] + ny * p[1];
-      t2 = 2 * d - t;
-      flap.push([p[0] + (t2 - t) * nx, p[1] + (t2 - t) * ny]);
-    }
-    flap = clipHalf(flap, nx, ny, d);
-
-    if (flap.length > 2) {
-      ctx.save();
-      path(ctx, flap);
-      ctx.clip();
-      ctx.translate(d * nx, d * ny);
-      ctx.transform(1 - 2 * nx * nx, -2 * nx * ny, -2 * nx * ny, 1 - 2 * ny * ny, 0, 0);
-      ctx.translate(-d * nx, -d * ny);
-      ctx.drawImage(img, 0, 0, W, W);
-      ctx.setTransform(st.dpr, 0, 0, st.dpr, 0, 0);
-      /* backing paper, with the print faintly showing through */
-      ctx.globalCompositeOperation = "source-atop";
-      ctx.globalAlpha = 0.94;
-      ctx.fillStyle = BACK;
-      ctx.fillRect(0, 0, W, W);
-      ctx.globalAlpha = 1;
-      /* the curl: bright along the crease, shading away toward the free edge */
-      var span = 2 * a;
-      var g = ctx.createLinearGradient(d * nx, d * ny, (d + span) * nx, (d + span) * ny);
-      g.addColorStop(0, "rgba(46,44,64,.42)");
-      g.addColorStop(Math.min(0.4, (CURL * 0.8) / Math.max(span, 1)), "rgba(255,255,255,.30)");
-      g.addColorStop(0.75, "rgba(120,120,140,.10)");
-      g.addColorStop(1, "rgba(40,40,60,.22)");
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, W, W);
-      ctx.restore();
+    if (!reduce.matches) {
+      hit.addEventListener("pointermove", function (event) {
+        state.pointer.x = toParent(event).x;
+        state.pointer.y = toParent(event).y;
+        state.pointer.inside = true;
+        if (!state.press) updateHover(event);
+        wake();
+      });
+      hit.addEventListener("pointerleave", function () {
+        state.hover = false;
+        state.press = false;
+        hit.style.cursor = "";
+        wake();
+      });
+      hit.addEventListener("pointerdown", function (event) {
+        updateHover(event);
+        if (!state.hover) return;
+        state.press = true;
+        event.preventDefault();
+        wake();
+      });
+      hit.addEventListener("pointerup", function (event) {
+        state.press = false;
+        updateHover(event);
+        if (event.pointerType !== "mouse") state.hover = false;
+        wake();
+      });
+      hit.addEventListener("pointercancel", function () {
+        state.press = false;
+        state.hover = false;
+        wake();
+      });
+      window.addEventListener("pointermove", function (event) {
+        var p = toParent(event);
+        state.pointer.x = p.x;
+        state.pointer.y = p.y;
+        state.pointer.inside = p.x >= 0 && p.y >= 0 && p.x <= host.clientWidth && p.y <= host.clientHeight;
+        wake();
+      }, { passive: true });
+      document.addEventListener("visibilitychange", function () { last = 0; wake(); });
     }
 
-    /* shadow the lifted corner throws onto the sticker under it */
-    if (body.length > 2) {
-      ctx.save();
-      path(ctx, body);
-      ctx.clip();
-      ctx.globalCompositeOperation = "source-atop";
-      var s0 = 2 * d, s1 = 2 * d + Math.max(12, a * 0.8);
-      var sg = ctx.createLinearGradient(s0 * nx, s0 * ny, s1 * nx, s1 * ny);
-      sg.addColorStop(0, "rgba(8,8,24,.34)");
-      sg.addColorStop(1, "rgba(8,8,24,0)");
-      ctx.fillStyle = sg;
-      ctx.fillRect(0, 0, W, W);
-      ctx.restore();
-    }
-
-    /* the crease: a dark seam with a lit edge just inside it */
-    ctx.save();
-    ctx.globalCompositeOperation = "source-atop";
-    var e0 = d - 0.6, e1 = d + 2.0;
-    var eg = ctx.createLinearGradient(e0 * nx, e0 * ny, e1 * nx, e1 * ny);
-    eg.addColorStop(0, "rgba(12,10,30,.55)");
-    eg.addColorStop(0.28, "rgba(12,10,30,.35)");
-    eg.addColorStop(0.42, "rgba(255,255,255,.55)");
-    eg.addColorStop(1, "rgba(255,255,255,0)");
-    ctx.fillStyle = eg;
-    ctx.fillRect(0, 0, W, W);
-    ctx.restore();
-  }
-
-  /* ---------- animation ---------- */
-
-  function kick() {
-    if (!raf) raf = window.requestAnimationFrame(step);
-  }
-
-  function step() {
-    var busy = false;
-    for (var i = 0; i < items.length; i++) {
-      var st = items[i];
-      if (!st.ready) continue;
-      var diff = st.target - st.peel;
-      if (Math.abs(diff) < 0.0015) {
-        if (st.peel !== st.target) { st.peel = st.target; render(st); }
-        continue;
-      }
-      st.peel += diff * 0.17;
-      render(st);
-      busy = true;
-    }
-    raf = busy ? window.requestAnimationFrame(step) : 0;
-  }
-
-  function aim(st, ev) {
-    var r = st.cv.getBoundingClientRect();
-    var dx = ev.clientX - (r.left + r.width / 2);
-    var dy = ev.clientY - (r.top + r.height / 2);
-    var t = -st.rot * Math.PI / 180;
-    var lx = dx * Math.cos(t) - dy * Math.sin(t) + st.size / 2;
-    var ly = dx * Math.sin(t) + dy * Math.cos(t) + st.size / 2;
-    st.edge = nearestCorner(st.bb, lx, ly);
-    if (st.peel > 0.002) kick();
-  }
-
-  function wire(st) {
-    st.cv.addEventListener("pointerenter", function (ev) {
-      st.hover = true;
-      aim(st, ev);
-      st.target = HOVER;
-      kick();
+    var observer = new IntersectionObserver(function (entries) {
+      visible = entries.some(function (entry) { return entry.isIntersecting; });
+      if (visible) { last = 0; wake(); }
     });
-    st.cv.addEventListener("pointermove", function (ev) {
-      st.hover = true;
-      aim(st, ev);
-      if (st.target < HOVER) { st.target = HOVER; kick(); }
-    });
-    st.cv.addEventListener("pointerdown", function (ev) {
-      aim(st, ev);
-      st.target = ACTIVE;
-      kick();
-    });
-    var up = function () { st.target = st.hover ? HOVER : 0; kick(); };
-    st.cv.addEventListener("pointerup", up);
-    st.cv.addEventListener("pointercancel", up);
-    st.cv.addEventListener("pointerleave", function () {
-      st.hover = false;
-      st.target = 0;
-      kick();
-    });
+    observer.observe(root);
+
+    items.push({ spec: spec, root: root, canvas: canvas, state: state });
   }
 
   /* ---------- placement ---------- */
 
   function inkBox() {
-    /* the three lines of the headline, measured where the letters are */
     var lines = document.querySelectorAll(".highlight3, .highlight1.line2, .highlight.line3");
     if (!lines.length) lines = document.querySelectorAll(".hero-inner h1");
     var o = host.getBoundingClientRect();
-    var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, i, r;
-    for (i = 0; i < lines.length; i++) {
-      r = lines[i].getBoundingClientRect();
+    var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (var i = 0; i < lines.length; i++) {
+      var r = lines[i].getBoundingClientRect();
       if (!r.width) continue;
       if (r.left < x0) x0 = r.left;
       if (r.top < y0) y0 = r.top;
@@ -276,10 +717,9 @@
   }
 
   function heroBox() {
-    /* .hero-inner has no height of its own, so bound the stickers by the hero */
     var o = host.getBoundingClientRect();
-    var h = document.querySelector(".landing .hero") || host.parentElement;
-    var r = h.getBoundingClientRect();
+    var hero = document.querySelector(".landing .hero") || host.parentElement;
+    var r = hero.getBoundingClientRect();
     return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height };
   }
 
@@ -291,9 +731,8 @@
     var U = inkBox();
     if (!U) return;
     var H = heroBox();
-    var cw = H.w, ch = H.h;
-    var slots = cw < 760 ? MOBILE : DESKTOP;
-    var keep = U.h > 0 ? { x: U.x - 10, y: U.y - 10, w: U.w + 20, h: U.h + 20 } : U;
+    var slots = H.w < 760 ? MOBILE : DESKTOP;
+    var keep = { x: U.x - 10, y: U.y - 10, w: U.w + 20, h: U.h + 20 };
     placed = [];
 
     for (var i = 0; i < slots.length; i++) {
@@ -303,59 +742,27 @@
         else if (s.side === "right") { x = U.x + U.w + s.off + step * 26; y = U.y + s.t * U.h - w / 2; }
         else if (s.side === "above") { x = U.x + s.t * U.w - w / 2; y = U.y - s.off - w - step * 26; }
         else { x = U.x + s.t * U.w - w / 2; y = U.y + U.h + s.off + step * 26; }
-        x = Math.max(H.x + 6, Math.min(H.x + cw - w - 6, x));
-        y = Math.max(H.y + 6, Math.min(H.y + ch - w - 6, y));
+        x = Math.max(H.x + 6, Math.min(H.x + H.w - w - 6, x));
+        y = Math.max(H.y + 6, Math.min(H.y + H.h - w - 6, y));
         box = { x: x, y: y, w: w, h: w };
         ok = !hits(box, keep);
         for (var j = 0; ok && j < placed.length; j++) if (hits(box, placed[j])) ok = false;
         step++;
       } while (!ok && step < 5);
-
       if (!ok) continue;
       placed.push(box);
-      add(s, box);
+      new Sticker(s, box);
     }
   }
 
-  function add(s, box) {
-    var cv = document.createElement("canvas");
-    cv.className = "hero-sticker";
-    cv.width = cv.height = Math.round(s.size * Math.min(window.devicePixelRatio || 1, 2));
-    cv.style.width = cv.style.height = s.size + "px";
-    cv.style.left = box.x + "px";
-    cv.style.top = box.y + "px";
-    cv.style.transform = "rotate(" + s.rot + "deg)";
-    host.appendChild(cv);
-
-    var st = {
-      cv: cv, ctx: cv.getContext("2d"), size: s.size, rot: s.rot,
-      dpr: cv.width / s.size, peel: 0, target: 0, hover: false,
-      bb: { x0: 0, y0: 0, x1: s.size, y1: s.size }, edge: null, ready: false
-    };
-    items.push(st);
-
-    var img = new Image();
-    img.decoding = "async";
-    img.onload = function () {
-      st.img = img;
-      st.bb = outline(img, s.size);
-      st.edge = nearestCorner(st.bb, s.size / 2, s.size / 2);
-      st.ready = true;
-      render(st);
-    };
-    img.crossOrigin = "anonymous";
-    img.src = base + s.name + ".png";
-    if (!reduce.matches) wire(st);
-  }
-
-  var t = 0;
+  var timer = 0;
   function relayout() {
-    window.clearTimeout(t);
-    t = window.setTimeout(function () {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(function () {
       host.textContent = "";
       items = [];
       place();
-    }, 180);
+    }, 200);
   }
 
   function start() {
@@ -365,11 +772,8 @@
 
   /* the lines slide in with AOS; measure once that has settled */
   function later() { window.setTimeout(start, 900); }
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(later);
-  } else {
-    window.addEventListener("load", later);
-  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
+  else window.addEventListener("load", later);
   window.addEventListener("resize", relayout);
   window.addEventListener("orientationchange", relayout);
 })();
