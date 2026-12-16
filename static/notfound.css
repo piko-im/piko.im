@@ -38,6 +38,14 @@ main.notfound {
     display: block;
 }
 
+/* Phone layout: the sentence is set on two lines so it can be large. */
+.nf-fuzzy-lines {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.nf-fuzzy-line { line-height: 0; }
+
 .nf-line {
     margin: 1.6rem auto 0;
     max-width: 40rem;
