@@ -48,6 +48,18 @@
 
   var reduce = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
 
+  /* Reduced motion: no drag, no hover peel. The component already drops drag
+     through its draggable prop; this keeps the pointer off its hit layer as
+     well, so a press cannot reach a sticker even if an instance is stale. */
+  if (reduce.matches) {
+    host.className += " hs-reduced";
+    var guard = document.createElement("style");
+    guard.textContent =
+      ".hero-stickers.hs-reduced .sticker-peel-hit," +
+      ".hero-stickers.hs-reduced .sticker-peel-canvas{pointer-events:none!important}";
+    document.head.appendChild(guard);
+  }
+
   function heroRect() {
     var hero = document.querySelector(".landing .hero") || host.parentElement;
     return hero.getBoundingClientRect();
