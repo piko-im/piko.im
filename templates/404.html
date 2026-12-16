@@ -1,0 +1,25 @@
+{% extends "base-login.html" %}
+
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='legal.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='notfound.css') }}">
+{% endblock head %}
+
+{% block content %}
+<main class="notfound">
+  <div class="notfound-inner">
+    <div id="fuzzy-headline" class="nf-fuzzy" data-text="You're off the map."></div>
+    <p class="nf-line">
+      This page doesn't exist, or it packed up and left. Nothing to debug here.
+    </p>
+    <a class="nf-home" href="{{ url_for('dashboard.index') }}">Take me home</a>
+  </div>
+
+  {% include "_footer.html" %}
+</main>
+{% endblock content %}
+
+{% block js %}
+<script src="{{ url_for('static', filename='vendor/fuzzy-text.js') }}"></script>
+<script src="{{ url_for('static', filename='fuzzy-404.js') }}"></script>
+{% endblock js %}

@@ -1,0 +1,67 @@
+/* 404. Same background as the hero, nothing on it but the fuzzy headline,
+ * one line under it and one way back. */
+
+html[data-theme="light"]:has(main.notfound),
+html[data-theme="light"]:has(main.notfound) body {
+    background-color: #0a0a2e;
+    background-image: none;
+    color: #ffffff;
+}
+html[data-theme="light"]:has(main.notfound) body::before {
+    display: none;
+}
+
+main.notfound {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: #0a0a2e;
+    color: #ffffff;
+}
+
+.notfound-inner {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 4rem 1.25rem 2rem;
+}
+
+/* The component sizes its own canvas to the text it draws. */
+.nf-fuzzy {
+    max-width: 100%;
+    line-height: 0;
+}
+.nf-fuzzy canvas {
+    display: block;
+}
+
+.nf-line {
+    margin: 1.6rem auto 0;
+    max-width: 40rem;
+    font-size: 1.02rem;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, .78);
+}
+
+.nf-home {
+    display: inline-block;
+    margin-top: 1.9rem;
+    padding: .85rem 1.7rem;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #0a0a2e;
+    font-weight: 600;
+    font-size: .98rem;
+    text-decoration: none;
+}
+.nf-home:hover,
+.nf-home:focus { background: #f3e9dc; }
+
+@media (max-width: 600px) {
+    .notfound-inner { padding: 3rem 1.15rem 1.5rem; }
+    .nf-line { font-size: .97rem; margin-top: 1.3rem; }
+    .nf-home { margin-top: 1.5rem; padding: .78rem 1.5rem; }
+}

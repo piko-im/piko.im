@@ -129,7 +129,9 @@ dbgaurd.install(app)
 
 @app.errorhandler(404)
 def page_not_found(_error):
-    return render_template("error.html"), 404
+    # The API blueprint answers with JSON of its own; this is the page a
+    # person can land on, so it keeps the real 404 status.
+    return render_template("404.html"), 404
 
 
 if base.startswith("https://"):
