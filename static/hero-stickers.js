@@ -29,21 +29,21 @@
   };
 
   var DESKTOP = [
-    { name: "charmander", side: "left",  t: -0.16, off: 64, size: 185, rot: -9 },
-    { name: "kirby",      side: "right", t: -0.10, off: 62, size: 185, rot: 11 },
-    { name: "penguin",    side: "left",  t: 0.50,  off: 34, size: 185, rot: 7 },
-    { name: "bulbasaur",  side: "right", t: 0.58,  off: 62, size: 185, rot: -6 },
-    { name: "husky",      side: "left",  t: 1.16,  off: 22, size: 185, rot: -13 },
-    { name: "star",       side: "right", t: 1.24,  off: 62, size: 185, rot: 8 }
+    { name: "charmander", side: "left",  t: 0.04, off: 16, size: 100, rot: -9 },
+    { name: "kirby",      side: "right", t: 0.10, off: 16, size: 100, rot: 11 },
+    { name: "penguin",    side: "left",  t: 0.52, off: 14, size: 100, rot: 7 },
+    { name: "bulbasaur",  side: "right", t: 0.56, off: 14, size: 100, rot: -6 },
+    { name: "husky",      side: "left",  t: 0.98, off: 16, size: 100, rot: -13 },
+    { name: "star",       side: "right", t: 0.96, off: 16, size: 100, rot: 8 }
   ];
 
   var MOBILE = [
-    { name: "kirby",      side: "below", t: 0.04, off: 10,  size: 96, rot: -10 },
-    { name: "star",       side: "below", t: 0.68, off: 10,  size: 96, rot: 9 },
-    { name: "charmander", side: "below", t: 0.22, off: 106, size: 96, rot: 8 },
-    { name: "husky",      side: "below", t: 0.92, off: 106, size: 96, rot: -7 },
-    { name: "penguin",    side: "below", t: 0.10, off: 202, size: 96, rot: 5 },
-    { name: "bulbasaur",  side: "below", t: 0.74, off: 202, size: 96, rot: -5 }
+    { name: "kirby",      side: "below", t: 0.04, off: 12,  size: 100, rot: -10 },
+    { name: "star",       side: "below", t: 0.68, off: 12,  size: 100, rot: 9 },
+    { name: "charmander", side: "below", t: 0.22, off: 130, size: 100, rot: 8 },
+    { name: "husky",      side: "below", t: 0.92, off: 130, size: 100, rot: -7 },
+    { name: "penguin",    side: "below", t: 0.10, off: 248, size: 100, rot: 5 },
+    { name: "bulbasaur",  side: "below", t: 0.74, off: 248, size: 100, rot: -5 }
   ];
 
   var reduce = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
@@ -135,10 +135,22 @@
   }
 
   var root = null;
+  var lastKey = "";
 
-  function mount() {
+  function key(layout) {
+    if (!layout || !layout.items.length) return "";
+    return layout.items.map(function (it) {
+      var b = it.box;
+      return it.spec.name + ":" + Math.round(b.x) + ":" + Math.round(b.y) + ":" + b.w;
+    }).join("|");
+  }
+
+  function mount(force) {
     var layout = place();
-    if (!layout || !layout.items.length) return;
+    if (!layout || !layout.items.length) return false;
+    var k = key(layout);
+    if (!force && root && k === lastKey) return true;
+    lastKey = k;
     var H = layout.H;
     if (root) { try { root.unmount(); } catch (e) {} root = null; }
     host.textContent = "";
@@ -173,19 +185,44 @@
     });
     root = lib.createRoot(host);
     root.render(el(lib.Fragment, null, kids));
+    return true;
   }
 
   var timer = 0;
   function relayout() {
     window.clearTimeout(timer);
-    timer = window.setTimeout(mount, 220);
+    timer = window.setTimeout(function () { mount(false); }, 220);
   }
 
+  /* The first painted frame has to already be the final position, so the
+     stickers stay hidden until the headline stops moving and the fonts are
+     in: no remount shift, no pop from a half-laid-out hero. */
   function start() {
-    mount();
-    window.addEventListener("resize", relayout);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
-    window.setTimeout(relayout, 900);
+    host.style.opacity = "0";
+    var fontsReady = true;
+    if (document.fonts && document.fonts.ready) {
+      fontsReady = false;
+      document.fonts.ready.then(function () { fontsReady = true; });
+    }
+    var tries = 0;
+    var prev = "";
+    function attempt() {
+      tries++;
+      if (!fontsReady && tries < 150) { requestAnimationFrame(attempt); return; }
+      var k = key(place());
+      if (k && k === prev) { commit(); return; }
+      prev = k;
+      if (tries < 150) { requestAnimationFrame(attempt); return; }
+      commit();
+    }
+    function commit() {
+      if (!mount(true)) return;
+      host.style.transition = "opacity 180ms linear";
+      host.style.opacity = "1";
+      window.addEventListener("resize", relayout);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
+    }
+    attempt();
   }
 
   if (document.readyState === "complete") start();
