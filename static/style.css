@@ -1453,11 +1453,14 @@ html.cta-wait .hero-note { opacity: 0; }
     position: relative;
     z-index: 1;
     isolation: isolate;
+    /* A column, so the sheet keeps its box and the text-loop divider can sit
+       under it, on the painting, as the way out of the section. */
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
     min-height: 100vh;
-    padding: 6vh 24px;
+    padding: 6vh 24px 8vh;
     /* The painting lives on .paper-section-ground, not here, because the ground
        has to be masked at the top: the hero's pixel field is a fixed canvas
        behind the whole page, and letting it keep showing through the top of
@@ -1514,7 +1517,11 @@ html.cta-wait .hero-note { opacity: 0; }
     position: absolute;
     inset: auto 0 0 0;
     height: 12vh;
-    z-index: -1;
+    /* Above the painting, not behind it: at z-index -1 this fade sat under the
+       ground layer and did nothing, so the painting ended on a hard edge. The
+       text loop now sits just above that edge, so the edge has to dissolve. */
+    z-index: 0;
+    pointer-events: none;
     background: linear-gradient(to bottom, rgba(10, 10, 46, 0) 0, #0a0a2e 100%);
 }
 /* The fog is CSS, not baked into the painting: three layers of banks and wisps
@@ -1656,6 +1663,102 @@ html.cta-wait .hero-note { opacity: 0; }
         animation: none;
     }
 }
+/* The way out of the letter. Its last line is "Scroll down and explore", so the
+   divider answers it: three lines, one on screen at a time, each blurring out
+   and turning away while the next blurs and turns in. That swap is the motion;
+   the linked ReactBits text-loop is a marquee running along an SVG path, which
+   can only show the whole phrase at once, so only the divider's proportions and
+   quietness come from it. One keyframe set and three delays, so this is a
+   compositor animation and the page gains no script.
+   The pink is the painting's own: the lit cloud in the lower right of the art,
+   lifted a little so it holds against the valley, which averages rgb(170,127,178)
+   under the text. The shadow is a soft navy halo, not a box: it keeps the thin
+   serif readable where a waterfall or the lake runs bright behind it. */
+.paper-loop {
+    position: relative;
+    z-index: 1;
+    margin: 4vh 0 0;
+    display: grid;
+    place-items: center;
+    perspective: 620px;
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.075em;
+    line-height: 1.3;
+    color: #ffe2ec;
+    text-align: center;
+    text-shadow: 0 1px 2px rgba(10, 8, 36, 0.85), 0 0 18px rgba(10, 8, 36, 0.7);
+    pointer-events: none;
+}
+/* The valley behind the divider is the busiest part of the painting, with the
+   lake running bright through it, so the line gets its own quiet shade: a wide
+   soft ellipse of the same navy as the page, low enough that it reads as the
+   painting sitting back a little rather than as a box behind the words. */
+.paper-loop::before {
+    content: "";
+    position: absolute;
+    inset: -180% -34%;
+    z-index: -1;
+    background: radial-gradient(48% 50% at 50% 50%, rgba(10, 10, 46, 0.42) 0%, rgba(10, 10, 46, 0) 74%);
+}
+.paper-loop__line {
+    grid-area: 1 / 1;
+    opacity: 0;
+    filter: blur(7px);
+    transform: translateY(0.42em) rotateX(-42deg);
+    transform-origin: 50% 62%;
+    animation: paper-loop-swap 8.4s cubic-bezier(0.33, 0, 0.2, 1) infinite;
+    will-change: opacity, transform, filter;
+}
+.paper-loop__line:nth-of-type(2) {
+    animation-delay: 2.8s;
+}
+.paper-loop__line:nth-of-type(3) {
+    animation-delay: 5.6s;
+}
+@keyframes paper-loop-swap {
+    0% { opacity: 0; filter: blur(7px); transform: translateY(0.42em) rotateX(-42deg); }
+    5% { opacity: 1; filter: blur(0); transform: translateY(0) rotateX(0deg); }
+    28% { opacity: 1; filter: blur(0); transform: translateY(0) rotateX(0deg); }
+    33% { opacity: 0; filter: blur(7px); transform: translateY(-0.42em) rotateX(40deg); }
+    100% { opacity: 0; filter: blur(7px); transform: translateY(0.42em) rotateX(-42deg); }
+}
+/* The three lines are one sentence, so assistive tech gets it once and the
+   animated copies stay out of the tree. */
+.paper-loop__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+/* With no motion the divider shows its whole message at once instead of holding
+   two thirds of it back, set on one line with middots between. This block comes
+   after the rules above on purpose: same specificity, so it has to come later
+   to win. */
+@media (prefers-reduced-motion: reduce) {
+    .paper-loop {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0 0.8em;
+    }
+    .paper-loop__line {
+        animation: none;
+        opacity: 1;
+        filter: none;
+        transform: none;
+    }
+    .paper-loop__line + .paper-loop__line::before {
+        content: "\00b7";
+        margin-right: 0.8em;
+        opacity: 0.75;
+    }
+}
 /* His numbers: the letter is 70% of the screen wide, and its height sits just
    under the screen height instead of following the artwork's portrait shape.
    The sheet keeps the artwork by cropping it (the component's own imageFit
@@ -1675,6 +1778,10 @@ html.cta-wait .hero-note { opacity: 0; }
 @media (max-width: 720px) {
     .paper-section .paper-section-stage {
         width: 92vw;
+    }
+    .paper-loop {
+        margin-top: 3vh;
+        font-size: 0.95rem;
     }
     /* The wide banner is cropped to a sliver on a phone, so the portrait
        painting takes over there. Both are cover, so the ground around the sheet

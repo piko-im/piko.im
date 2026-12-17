@@ -113,6 +113,15 @@
        data-paper-src="{{ url_for('static', filename='paper-note.jpg') }}"
        data-paper-src-narrow="{{ url_for('static', filename='paper-note-narrow.jpg') }}"
        data-paper-alt="piko"></div>
+  {# The way out of the letter: "Scroll down and explore" answered by three lines
+     that swap one at a time. The spans repeat the hidden sentence for the eye
+     only, so a screen reader reads the message once and never chases the swap. #}
+  <p class="paper-loop">
+    <span class="paper-loop__sr">read less, build more, ship something</span>
+    <span class="paper-loop__line" aria-hidden="true">read less</span>
+    <span class="paper-loop__line" aria-hidden="true">build more</span>
+    <span class="paper-loop__line" aria-hidden="true">ship something</span>
+  </p>
 </section>
 <section class="section-2">
   <h1 class="h11" data-aos="fade" data-aos-delay="200" >Land Jobs in</h1>
