@@ -90,6 +90,21 @@
    so it can be dropped without touching the painting, and the sheet is its own
    layer so the copy can later sit straight on the painting instead. #}
 <section class="paper-section" aria-label="Interactive paper">
+  <div class="paper-section-ground" aria-hidden="true"></div>
+  {# The fog layers are irregular gradient clusters pushed through this filter.
+     feTurbulence plus feDisplacementMap bends their smooth elliptical edges into
+     ragged cloud, so no bank reads as a circle. Two octaves: the low one moves
+     the whole edge, the high one roughens it. The filter is static; the layers
+     only translate, so the compositor keeps one rasterised texture per cluster. #}
+  <svg class="paper-fog-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <filter id="paper-fog-warp" x="-20%" y="-25%" width="140%" height="150%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0045 0.009" numOctaves="3" seed="17" result="bend"/>
+      <feDisplacementMap in="SourceGraphic" in2="bend" scale="90" xChannelSelector="R" yChannelSelector="G" result="warped"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="2" seed="4" result="grain"/>
+      <feDisplacementMap in="warped" in2="grain" scale="16" xChannelSelector="R" yChannelSelector="B" result="roughened"/>
+      <feGaussianBlur in="roughened" stdDeviation="1.2"/>
+    </filter>
+  </svg>
   <div class="paper-section-fog paper-section-fog--a" aria-hidden="true"></div>
   <div class="paper-section-fog paper-section-fog--b" aria-hidden="true"></div>
   <div class="paper-section-fog paper-section-fog--c" aria-hidden="true"></div>

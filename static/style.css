@@ -1458,15 +1458,31 @@ html.cta-wait .hero-note { opacity: 0; }
     justify-content: center;
     min-height: 100vh;
     padding: 6vh 24px;
+    /* The painting lives on .paper-section-ground, not here, because the ground
+       has to be masked at the top: the hero's pixel field is a fixed canvas
+       behind the whole page, and letting it keep showing through the top of
+       this section is what dissolves the join between the two grounds. */
+    background-color: transparent;
+}
+/* The painting, as its own layer so it can fade in from the top. The subject
+   (the red-leaf tree) sits on the image's left edge and the right side is open
+   sky, so the banner is anchored left: cover crops the sky, and the tree stays
+   in the strip beside the sheet instead of being cropped away. The mask starts
+   fully transparent and reaches solid around a third of the way down, so the
+   pixel field above bleeds into the painting over that band instead of meeting
+   it on a line. */
+.paper-section-ground {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
     background-color: #B1A3BC;
     background-image: url("paper-section-fog-wide.jpg");
-    /* The painting's subject (the red-leaf tree) sits on its left edge and the
-       right side is open sky, so the banner is anchored left: cover crops the
-       sky, and the tree stays in the strip beside the sheet instead of being
-       cropped away. */
     background-position: left center;
     background-repeat: no-repeat;
     background-size: cover;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, 0.35) 14vh, #000 36vh);
+    mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, 0.35) 14vh, #000 36vh);
 }
 /* The hero above ends in its own dark blue (measured off the live field: #0a0a2e
    for 98.7% of the row the seam lands on), and the painting now starts straight
@@ -1477,9 +1493,19 @@ html.cta-wait .hero-note { opacity: 0; }
     content: "";
     position: absolute;
     inset: 0 0 auto 0;
-    height: 18vh;
+    height: 40vh;
     z-index: -1;
-    background: linear-gradient(to bottom, #0a0a2e 0, rgba(10, 10, 46, 0) 18vh);
+    /* It starts transparent, not solid: a solid band at the very top is what
+       put a hard horizontal line under the hero. The navy builds in a little
+       way down (so the bright pixel field quiets before the painting arrives)
+       and is gone by 40vh, long before the sheet. */
+    background: linear-gradient(
+        to bottom,
+        rgba(10, 10, 46, 0) 0,
+        rgba(10, 10, 46, 0.45) 10vh,
+        rgba(10, 10, 46, 0.5) 20vh,
+        rgba(10, 10, 46, 0) 40vh
+    );
 }
 /* The section after this one has no background of its own, so the fixed dark
    field shows again below the painting. Fading back into the same blue over
@@ -1511,50 +1537,110 @@ html.cta-wait .hero-note { opacity: 0; }
     inset: -14% -10%;
     z-index: 0;
     pointer-events: none;
-    background-repeat: no-repeat;
-    background-size: 100% 100%;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 24%, #000 80%, transparent 92%);
-    mask-image: linear-gradient(to bottom, transparent 0, #000 24%, #000 80%, transparent 92%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 20%, #000 78%, transparent 92%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 20%, #000 78%, transparent 92%);
     will-change: transform, opacity;
 }
-/* The body of the mist: the bank the letter sits in, the cliff, the mountain
-   band, the far valley, the floor under the sheet and a bank in the upper sky. */
-.paper-section-fog--a {
-    background-image:
-        radial-gradient(38% 26% at 50% 46%, rgba(255, 252, 248, 0.62) 0%, rgba(255, 252, 248, 0.34) 46%, rgba(255, 252, 248, 0) 76%),
-        radial-gradient(26% 22% at 16% 60%, rgba(255, 248, 242, 0.72) 0%, rgba(255, 248, 242, 0.34) 42%, rgba(255, 248, 242, 0) 74%),
-        radial-gradient(32% 16% at 34% 54%, rgba(255, 250, 246, 0.66) 0%, rgba(255, 250, 246, 0.3) 44%, rgba(255, 250, 246, 0) 76%),
-        radial-gradient(26% 18% at 86% 58%, rgba(255, 247, 240, 0.62) 0%, rgba(255, 247, 240, 0.26) 44%, rgba(255, 247, 240, 0) 76%),
-        radial-gradient(46% 12% at 54% 82%, rgba(255, 251, 246, 0.58) 0%, rgba(255, 251, 246, 0.24) 46%, rgba(255, 251, 246, 0) 78%),
-        radial-gradient(36% 9% at 52% 22%, rgba(255, 246, 238, 0.40) 0%, rgba(255, 246, 238, 0) 76%);
-    animation: paper-fog-drift-a 32s ease-in-out infinite;
+/* Real fog has no edge you can trace. Each layer is two clusters of uneven
+   ellipses; every ellipse has a different radius on each axis, sits off its
+   cluster's centre, and each cluster is rotated off-axis, so no two shapes line
+   up into a circle. The clusters then pass through a static SVG displacement
+   filter (#paper-fog-warp, next to the markup): turbulence bends the gradient
+   edges into ragged cloud, and a second, higher-frequency octave roughens the
+   outline further. The filter itself never animates - only the layer's transform
+   does - so each cluster is rasterised once and the compositor just moves the
+   texture, which keeps the drift cheap. */
+.paper-section-fog::before,
+.paper-section-fog::after {
+    content: "";
+    position: absolute;
+    inset: -16% -12%;
+    background-repeat: no-repeat;
+    filter: url(#paper-fog-warp);
+    /* A second, static turbulence mask punches density in and out of each
+       cluster, so a bank has thick and thin passages and holes you can see
+       through instead of one even wash. It is an image mask, rasterised once,
+       so it costs nothing per frame while the layer translates. */
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.005 0.011' numOctaves='4' seed='9'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.5 0 0 0 -0.38'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.005 0.011' numOctaves='4' seed='9'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.5 0 0 0 -0.38'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mask-size: 100% 100%;
+    mask-repeat: no-repeat;
+    -webkit-mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
 }
-/* Wisp banks with a visible edge: the falloff is tight, so they read as cloud
-   rather than haze. This is the layer that most obviously travels. */
-.paper-section-fog--b {
+/* The body of the mist. The sheet covers the middle, so the weight sits in the
+   sky and the valley on the right of it, on the cliff shelf, and along the
+   floor under the sheet; the far left stays a whisper so the red-leaf canopy
+   keeps its colour. Densities differ inside one bank because the ellipses
+   overlap at different alphas. */
+.paper-section-fog--a::before {
+    transform: rotate(-13deg);
     background-image:
-        radial-gradient(20% 6% at 18% 62%, rgba(255, 252, 248, 0.78) 0%, rgba(255, 252, 248, 0.5) 46%, rgba(255, 252, 248, 0) 60%),
-        radial-gradient(18% 5% at 76% 34%, rgba(255, 248, 238, 0.68) 0%, rgba(255, 248, 238, 0.42) 46%, rgba(255, 248, 238, 0) 62%),
-        radial-gradient(22% 5% at 60% 18%, rgba(255, 250, 244, 0.52) 0%, rgba(255, 250, 244, 0.3) 46%, rgba(255, 250, 244, 0) 64%),
-        radial-gradient(22% 6% at 62% 72%, rgba(255, 250, 246, 0.66) 0%, rgba(255, 250, 246, 0.36) 46%, rgba(255, 250, 246, 0) 62%),
-        radial-gradient(8% 34% at 3% 54%, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 60%);
-    animation: paper-fog-drift-b 24s ease-in-out infinite;
+        radial-gradient(42% 22% at 88% 46%, rgba(255, 252, 248, 0.96) 0%, rgba(255, 252, 248, 0.66) 28%, rgba(255, 252, 248, 0.26) 58%, rgba(255, 252, 248, 0) 84%),
+        radial-gradient(30% 14% at 96% 28%, rgba(255, 250, 246, 0.9) 0%, rgba(255, 250, 246, 0.46) 34%, rgba(255, 250, 246, 0) 78%),
+        radial-gradient(34% 16% at 82% 70%, rgba(255, 250, 244, 0.88) 0%, rgba(255, 250, 244, 0.42) 34%, rgba(255, 250, 244, 0) 80%),
+        radial-gradient(26% 11% at 93% 84%, rgba(255, 251, 246, 0.8) 0%, rgba(255, 251, 246, 0) 76%),
+        radial-gradient(16% 6% at 11% 60%, rgba(255, 248, 240, 0.34) 0%, rgba(255, 248, 240, 0) 74%),
+        radial-gradient(42% 12% at 58% 92%, rgba(255, 251, 246, 0.66) 0%, rgba(255, 251, 246, 0) 80%);
+}
+.paper-section-fog--a::after {
+    transform: rotate(9deg);
+    background-image:
+        radial-gradient(32% 18% at 92% 58%, rgba(255, 252, 248, 0.86) 0%, rgba(255, 252, 248, 0.44) 32%, rgba(255, 252, 248, 0) 80%),
+        radial-gradient(24% 12% at 80% 24%, rgba(255, 250, 246, 0.7) 0%, rgba(255, 250, 246, 0) 78%),
+        radial-gradient(28% 12% at 86% 82%, rgba(255, 251, 246, 0.72) 0%, rgba(255, 251, 246, 0) 78%),
+        radial-gradient(14% 5% at 4% 38%, rgba(255, 252, 248, 0.24) 0%, rgba(255, 252, 248, 0) 74%),
+        radial-gradient(26% 6% at 30% 92%, rgba(255, 251, 246, 0.34) 0%, rgba(255, 251, 246, 0) 80%);
+}
+/* Wisp banks: the falloff is tight, so they keep a visible edge and read as
+   cloud rather than haze. This is the layer that most obviously travels. */
+.paper-section-fog--b::before {
+    transform: rotate(6deg);
+    background-image:
+        radial-gradient(19% 8% at 90% 40%, rgba(255, 252, 248, 0.94) 0%, rgba(255, 252, 248, 0.6) 38%, rgba(255, 252, 248, 0.12) 64%, rgba(255, 252, 248, 0) 80%),
+        radial-gradient(16% 7% at 84% 60%, rgba(255, 249, 240, 0.88) 0%, rgba(255, 249, 240, 0.5) 38%, rgba(255, 249, 240, 0) 78%),
+        radial-gradient(10% 3.4% at 97% 22%, rgba(255, 250, 244, 0.72) 0%, rgba(255, 250, 244, 0) 76%),
+        radial-gradient(14% 4% at 72% 84%, rgba(255, 250, 244, 0.6) 0%, rgba(255, 250, 244, 0) 76%);
+}
+.paper-section-fog--b::after {
+    transform: rotate(-11deg);
+    background-image:
+        radial-gradient(16% 4.4% at 95% 70%, rgba(255, 251, 246, 0.76) 0%, rgba(255, 251, 246, 0.42) 38%, rgba(255, 251, 246, 0) 80%),
+        radial-gradient(10% 4% at 8% 54%, rgba(255, 252, 248, 0.3) 0%, rgba(255, 252, 248, 0) 74%),
+        radial-gradient(13% 3.6% at 78% 34%, rgba(255, 252, 248, 0.56) 0%, rgba(255, 252, 248, 0) 76%),
+        radial-gradient(14% 3.4% at 18% 90%, rgba(255, 249, 242, 0.3) 0%, rgba(255, 249, 242, 0) 76%);
 }
 /* The fast thin layer, so there is motion at more than one scale. */
-.paper-section-fog--c {
+.paper-section-fog--c::before {
+    transform: rotate(-7deg);
     background-image:
-        radial-gradient(16% 3.5% at 24% 46%, rgba(255, 252, 250, 0.6) 0%, rgba(255, 252, 250, 0.36) 48%, rgba(255, 252, 250, 0) 62%),
-        radial-gradient(14% 3% at 68% 56%, rgba(255, 250, 244, 0.55) 0%, rgba(255, 250, 244, 0.3) 48%, rgba(255, 250, 244, 0) 62%),
-        radial-gradient(18% 3% at 46% 68%, rgba(255, 252, 248, 0.5) 0%, rgba(255, 252, 248, 0.28) 48%, rgba(255, 252, 248, 0) 64%);
+        radial-gradient(12% 2.8% at 92% 48%, rgba(255, 252, 250, 0.78) 0%, rgba(255, 252, 250, 0.44) 40%, rgba(255, 252, 250, 0) 76%),
+        radial-gradient(9% 2.4% at 86% 32%, rgba(255, 250, 244, 0.64) 0%, rgba(255, 250, 244, 0) 74%),
+        radial-gradient(11% 2.6% at 89% 78%, rgba(255, 252, 248, 0.56) 0%, rgba(255, 252, 248, 0) 76%);
+}
+.paper-section-fog--c::after {
+    transform: rotate(12deg);
+    background-image:
+        radial-gradient(10% 2.6% at 98% 58%, rgba(255, 252, 248, 0.56) 0%, rgba(255, 252, 248, 0) 74%),
+        radial-gradient(11% 2.4% at 76% 20%, rgba(255, 251, 246, 0.48) 0%, rgba(255, 251, 246, 0) 74%),
+        radial-gradient(9% 3% at 12% 46%, rgba(255, 252, 248, 0.26) 0%, rgba(255, 252, 248, 0) 74%);
+}
+.paper-section-fog--a {
+    animation: paper-fog-drift-a 32s ease-in-out infinite;
+}
+.paper-section-fog--b {
+    animation: paper-fog-drift-b 24s ease-in-out infinite;
+}
+.paper-section-fog--c {
     animation: paper-fog-drift-c 18s ease-in-out infinite;
 }
 @keyframes paper-fog-drift-a {
-    0%, 100% { transform: translate3d(-7%, 2%, 0) scale(1.04); opacity: 0.8; }
-    50% { transform: translate3d(7.5%, -3%, 0) scale(1.18); opacity: 1; }
+    0%, 100% { transform: translate3d(-7%, 2%, 0) scale(1.06); opacity: 0.85; }
+    50% { transform: translate3d(7.5%, -3%, 0) scale(1.16); opacity: 1; }
 }
 @keyframes paper-fog-drift-b {
     0%, 100% { transform: translate3d(10%, -2.5%, 0) scale(1.12); opacity: 0.95; }
-    50% { transform: translate3d(-10.5%, 3.5%, 0) scale(1.02); opacity: 0.6; }
+    50% { transform: translate3d(-10.5%, 3.5%, 0) scale(1.04); opacity: 0.6; }
 }
 @keyframes paper-fog-drift-c {
     0%, 100% { transform: translate3d(-14%, 1.5%, 0) scale(1.06); opacity: 0.85; }
@@ -1588,7 +1674,7 @@ html.cta-wait .hero-note { opacity: 0; }
     /* The wide banner is cropped to a sliver on a phone, so the portrait
        painting takes over there. Both are cover, so the ground around the sheet
        stays filled either way. */
-    .paper-section {
+    .paper-section-ground {
         background-image: url("paper-section-fog-portrait.jpg");
         background-position: center center;
     }
