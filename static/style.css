@@ -1442,13 +1442,11 @@ html.cta-wait .hero-note { opacity: 0; }
 .landing .hero {
     padding-bottom: calc(4rem + 25vh);
 }
-/* He wants the section to be the hero's own dark blue, opaque, so the animated
-   ASCII field stops at the boundary instead of running on behind the paper.
-   The colour is measured off the live page, not guessed: the field's flat bottom
-   band (viewport rows 690-812 at 1600x813) is #0a0a2e for 91.7% of its pixels,
-   the rest is one-LSB dither (#09092d / #09092e), and the row the section's top
-   edge meets at the handoff is #0a0a2e for 98.7% of it. The section needs its
-   own stacking context to sit above the field, which is a fixed layer at
+/* He wants the fogged painting behind the paper, so the section carries it as a
+   full-bleed cover background in place of the flat dark blue it had before. The
+   colour underneath is his fallback (#B1A3BC, the painting's own fog), so the
+   section never flashes white while the JPEG loads. The section needs its own
+   stacking context to sit above the ASCII field, which is a fixed layer at
    z-index 0; without that its background paints underneath and the field shows
    through. */
 .paper-section {
@@ -1460,18 +1458,39 @@ html.cta-wait .hero-note { opacity: 0; }
     justify-content: center;
     min-height: 100vh;
     padding: 6vh 24px;
+    background-color: #B1A3BC;
+    background-image: url("paper-section-fog-wide.jpg");
+    /* The painting's subject (the red-leaf tree) sits on its left edge and the
+       right side is open sky, so the banner is anchored left: cover crops the
+       sky, and the tree stays in the strip beside the sheet instead of being
+       cropped away. */
+    background-position: left center;
+    background-repeat: no-repeat;
+    background-size: cover;
 }
+/* The hero above ends in its own dark blue (measured off the live field: #0a0a2e
+   for 98.7% of the row the seam lands on), and the painting now starts straight
+   away behind the sheet. This fades from that blue to nothing over 18vh, so the
+   handoff stays invisible and the pixel field does not reappear inside the
+   section. */
 .paper-section::before {
     content: "";
     position: absolute;
-    inset: 0;
+    inset: 0 0 auto 0;
+    height: 18vh;
     z-index: -1;
-    /* Flat #0a0a2e for the sheet, with the first 18vh fading up to transparent.
-       The field behind is a fixed layer that brightens toward the top of the
-       screen, so a hard top edge would show as a line wherever the field is
-       bright at the seam. The fade meets the field with nothing to see, and the
-       sheet itself sits on flat colour. */
-    background: linear-gradient(to bottom, rgba(10, 10, 46, 0) 0, #0a0a2e 18vh, #0a0a2e 100%);
+    background: linear-gradient(to bottom, #0a0a2e 0, rgba(10, 10, 46, 0) 18vh);
+}
+/* The section after this one has no background of its own, so the fixed dark
+   field shows again below the painting. Fading back into the same blue over
+   12vh keeps that bottom edge from reading as a line. */
+.paper-section::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 12vh;
+    z-index: -1;
+    background: linear-gradient(to bottom, rgba(10, 10, 46, 0) 0, #0a0a2e 100%);
 }
 /* His numbers: the letter is 70% of the screen wide, and its height sits just
    under the screen height instead of following the artwork's portrait shape.
@@ -1490,6 +1509,13 @@ html.cta-wait .hero-note { opacity: 0; }
 @media (max-width: 720px) {
     .paper-section .paper-section-stage {
         width: 92vw;
+    }
+    /* The wide banner is cropped to a sliver on a phone, so the portrait
+       painting takes over there. Both are cover, so the ground around the sheet
+       stays filled either way. */
+    .paper-section {
+        background-image: url("paper-section-fog-portrait.jpg");
+        background-position: center center;
     }
 }
 /* The component's hit target is a real <button> with a transparent background,
