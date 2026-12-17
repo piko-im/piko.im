@@ -1442,8 +1442,19 @@ html.cta-wait .hero-note { opacity: 0; }
 .landing .hero {
     padding-bottom: calc(4rem + 25vh);
 }
+/* He wants the section to be the hero's own dark blue, opaque, so the animated
+   ASCII field stops at the boundary instead of running on behind the paper.
+   The colour is measured off the live page, not guessed: the field's flat bottom
+   band (viewport rows 690-812 at 1600x813) is #0a0a2e for 91.7% of its pixels,
+   the rest is one-LSB dither (#09092d / #09092e), and the row the section's top
+   edge meets at the handoff is #0a0a2e for 98.7% of it. The section needs its
+   own stacking context to sit above the field, which is a fixed layer at
+   z-index 0; without that its background paints underneath and the field shows
+   through. */
 .paper-section {
     position: relative;
+    z-index: 1;
+    isolation: isolate;
     display: flex;
     align-items: center;
     justify-content: center;
