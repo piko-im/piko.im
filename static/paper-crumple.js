@@ -1268,9 +1268,16 @@ function boot() {
       };
     };
 
+    // 70vw x 88vh is a wide sheet on a desktop and a tall strip on a phone, and
+    // one artwork cannot be both without cropping the note off its sides. The
+    // template carries a tall version typeset for the strip, and the sheet
+    // swaps to it when its own box turns portrait.
+    const pickSrc = (w, h) =>
+      h > w * 1.4 ? host.dataset.paperSrcNarrow || host.dataset.paperSrc : host.dataset.paperSrc;
+
     const first = measure();
     const controller = mount(host, {
-      src: host.dataset.paperSrc,
+      src: pickSrc(first.width, first.height),
       alt: host.dataset.paperAlt || DEFAULTS.alt,
       width: first.width,
       height: first.height,
@@ -1354,7 +1361,12 @@ function boot() {
         const next = measure();
         if (Math.abs(next.width - current.width) < 8 && Math.abs(next.height - current.height) < 8) return;
         current = next;
-        controller.setOptions({ width: next.width, height: next.height, sceneHeight: next.height });
+        controller.setOptions({
+          src: pickSrc(next.width, next.height),
+          width: next.width,
+          height: next.height,
+          sceneHeight: next.height
+        });
         // The rebuild starts a fresh spring; put the sheet back where the
         // scroll says it should be instead of letting it snap flat.
         apply(true);

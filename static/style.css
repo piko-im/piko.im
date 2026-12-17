@@ -1466,7 +1466,12 @@ html.cta-wait .hero-note { opacity: 0; }
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: #0a0a2e;
+    /* Flat #0a0a2e for the sheet, with the first 18vh fading up to transparent.
+       The field behind is a fixed layer that brightens toward the top of the
+       screen, so a hard top edge would show as a line wherever the field is
+       bright at the seam. The fade meets the field with nothing to see, and the
+       sheet itself sits on flat colour. */
+    background: linear-gradient(to bottom, rgba(10, 10, 46, 0) 0, #0a0a2e 18vh, #0a0a2e 100%);
 }
 /* His numbers: the letter is 70% of the screen wide, and its height sits just
    under the screen height instead of following the artwork's portrait shape.
@@ -1477,6 +1482,15 @@ html.cta-wait .hero-note { opacity: 0; }
 .paper-section .paper-section-stage {
     width: 70vw;
     height: 88vh;
+}
+/* On a phone the same 70vw makes a tall strip, and the note typeset for the
+   wide sheet would be cropped to its middle. The sheet takes more of the width
+   there so the note has room, and the tall artwork (paper-note-narrow.jpg,
+   chosen in the script by the box's own aspect) is typeset for this shape. */
+@media (max-width: 720px) {
+    .paper-section .paper-section-stage {
+        width: 92vw;
+    }
 }
 /* The component's hit target is a real <button> with a transparent background,
    but this page paints every button (button { background: var(--brand) } and a
