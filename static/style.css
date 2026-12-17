@@ -1664,67 +1664,98 @@ html.cta-wait .hero-note { opacity: 0; }
     }
 }
 /* The way out of the letter. Its last line is "Scroll down and explore", so the
-   divider answers it: three lines, one on screen at a time, each blurring out
-   and turning away while the next blurs and turns in. That swap is the motion;
-   the linked ReactBits text-loop is a marquee running along an SVG path, which
-   can only show the whole phrase at once, so only the divider's proportions and
-   quietness come from it. One keyframe set and three delays, so this is a
-   compositor animation and the page gains no script.
-   The pink is the painting's own: the lit cloud in the lower right of the art,
-   lifted a little so it holds against the valley, which averages rgb(170,127,178)
-   under the text. The shadow is a soft navy halo, not a box: it keeps the thin
-   serif readable where a waterfall or the lake runs bright behind it. */
+   divider answers it in the same three beats the letter argues: read less, build
+   more, ship something. This is the ReactBits text loop, the phrase running
+   along a wave on a continuous band, so the thought passes rather than swapping
+   word by word.
+   Ported to plain SVG and CSS, no runtime. The text is drawn along the wave with
+   textPath and the whole run is translated by exactly one wavelength, so the
+   loop has no seam: textLength pins the repeated phrase to a whole number of
+   wave periods whatever serif the browser falls back to, and the wave repeats
+   underneath it. Only that one group moves, and only by transform.
+   The band is light, not paint: three blurred strokes of the painting's own pink
+   at low alpha, widest and faintest on the outside, so the valley and the lake
+   still read through it and the divider sits in the scene instead of on it. */
 .paper-loop {
     position: relative;
     z-index: 1;
+    width: 100%;
     margin: 4vh 0 0;
-    display: grid;
-    place-items: center;
-    perspective: 620px;
-    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
-    font-size: 1.1rem;
-    letter-spacing: 0.075em;
-    line-height: 1.3;
-    color: #ffe2ec;
-    text-align: center;
-    text-shadow: 0 1px 2px rgba(10, 8, 36, 0.85), 0 0 18px rgba(10, 8, 36, 0.7);
     pointer-events: none;
+    /* The band runs past both ends of the section, so it is faded out rather
+       than stopping dead at the edge. */
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14%, #000 86%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 14%, #000 86%, transparent 100%);
 }
 /* The valley behind the divider is the busiest part of the painting, with the
-   lake running bright through it, so the line gets its own quiet shade: a wide
-   soft ellipse of the same navy as the page, low enough that it reads as the
-   painting sitting back a little rather than as a box behind the words. */
+   lake running bright through it, so the glow gets a quiet shade under it: wide
+   and very low, so it reads as the painting sitting back a little, not a box. */
 .paper-loop::before {
     content: "";
     position: absolute;
-    inset: -180% -34%;
+    inset: -34% 5%;
     z-index: -1;
-    background: radial-gradient(48% 50% at 50% 50%, rgba(10, 10, 46, 0.42) 0%, rgba(10, 10, 46, 0) 74%);
+    background: radial-gradient(52% 62% at 50% 50%, rgba(10, 10, 46, 0.38) 0%, rgba(10, 10, 46, 0) 76%);
 }
-.paper-loop__line {
-    grid-area: 1 / 1;
-    opacity: 0;
-    filter: blur(7px);
-    transform: translateY(0.42em) rotateX(-42deg);
-    transform-origin: 50% 62%;
-    animation: paper-loop-swap 8.4s cubic-bezier(0.33, 0, 0.2, 1) infinite;
-    will-change: opacity, transform, filter;
+.paper-loop__svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
 }
-.paper-loop__line:nth-of-type(2) {
-    animation-delay: 2.8s;
+.paper-loop__svg--narrow {
+    display: none;
 }
-.paper-loop__line:nth-of-type(3) {
-    animation-delay: 5.6s;
+.paper-loop__stroke {
+    fill: none;
+    stroke-linecap: round;
 }
-@keyframes paper-loop-swap {
-    0% { opacity: 0; filter: blur(7px); transform: translateY(0.42em) rotateX(-42deg); }
-    5% { opacity: 1; filter: blur(0); transform: translateY(0) rotateX(0deg); }
-    28% { opacity: 1; filter: blur(0); transform: translateY(0) rotateX(0deg); }
-    33% { opacity: 0; filter: blur(7px); transform: translateY(-0.42em) rotateX(40deg); }
-    100% { opacity: 0; filter: blur(7px); transform: translateY(0.42em) rotateX(-42deg); }
+/* The glow, outside in: a wide haze, the body of the band, then a thin veil that
+   gives the light a middle without turning it into a stripe. Each is rasterised
+   once by its blur filter and never animates, so the drift costs one transform. */
+.paper-loop__stroke--haze {
+    stroke: rgba(255, 190, 219, 0.14);
+    stroke-width: 46;
 }
-/* The three lines are one sentence, so assistive tech gets it once and the
-   animated copies stay out of the tree. */
+.paper-loop__stroke--soft {
+    stroke: rgba(255, 212, 231, 0.2);
+    stroke-width: 27;
+}
+.paper-loop__stroke--veil {
+    stroke: rgba(255, 238, 246, 0.26);
+    stroke-width: 11;
+}
+.paper-loop__text {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    font-size: 15.5px;
+    fill: #fff6fa;
+    opacity: 0.96;
+    /* A hairline of the page navy behind the glyphs, painted under the fill, so
+       the words stay readable where the glow is brightest. Cheaper than a
+       drop-shadow filter, which would re-rasterise on every frame of the run. */
+    stroke: rgba(12, 8, 38, 0.45);
+    stroke-width: 1.2px;
+    paint-order: stroke fill;
+}
+/* One wavelength per loop: 600 units wide, 280 on the phone, which is what makes
+   the wrap invisible. Slow enough to read a phrase as it goes past. */
+.paper-loop__run {
+    animation: paper-ribbon-run 15s linear infinite;
+}
+.paper-loop__run--narrow {
+    animation-name: paper-ribbon-run-narrow;
+    animation-duration: 14s;
+}
+@keyframes paper-ribbon-run {
+    from { transform: translateX(0); }
+    to { transform: translateX(-600px); }
+}
+@keyframes paper-ribbon-run-narrow {
+    from { transform: translateX(0); }
+    to { transform: translateX(-280px); }
+}
+/* The marquee and the static line say the same thing, so assistive tech gets it
+   once from this span and everything visual stays out of the tree. */
 .paper-loop__sr {
     position: absolute;
     width: 1px;
@@ -1736,27 +1767,24 @@ html.cta-wait .hero-note { opacity: 0; }
     white-space: nowrap;
     border: 0;
 }
-/* With no motion the divider shows its whole message at once instead of holding
-   two thirds of it back, set on one line with middots between. This block comes
-   after the rules above on purpose: same specificity, so it has to come later
-   to win. */
+.paper-loop__static {
+    display: none;
+}
 @media (prefers-reduced-motion: reduce) {
-    .paper-loop {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 0 0.8em;
+    /* No travel, so the whole message sits still in the middle, on one line. */
+    .paper-loop__svg {
+        display: none;
     }
-    .paper-loop__line {
-        animation: none;
-        opacity: 1;
-        filter: none;
-        transform: none;
-    }
-    .paper-loop__line + .paper-loop__line::before {
-        content: "\00b7";
-        margin-right: 0.8em;
-        opacity: 0.75;
+    .paper-loop__static {
+        display: block;
+        margin: 0;
+        font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+        font-size: 1.1rem;
+        letter-spacing: 0.075em;
+        line-height: 1.3;
+        color: #ffe2ec;
+        text-align: center;
+        text-shadow: 0 1px 2px rgba(10, 8, 36, 0.85), 0 0 18px rgba(10, 8, 36, 0.7);
     }
 }
 /* His numbers: the letter is 70% of the screen wide, and its height sits just
@@ -1781,7 +1809,27 @@ html.cta-wait .hero-note { opacity: 0; }
     }
     .paper-loop {
         margin-top: 3vh;
-        font-size: 0.95rem;
+    }
+    .paper-loop__svg--wide {
+        display: none;
+    }
+    .paper-loop__svg--narrow {
+        display: block;
+    }
+    .paper-loop__svg--narrow .paper-loop__text {
+        font-size: 20.5px;
+        stroke-width: 1.8px;
+    }
+    /* The phone's wave is a third of the width, so the same stroke numbers would
+       read as a much fatter band. */
+    .paper-loop__svg--narrow .paper-loop__stroke--haze {
+        stroke-width: 38;
+    }
+    .paper-loop__svg--narrow .paper-loop__stroke--soft {
+        stroke-width: 23;
+    }
+    .paper-loop__svg--narrow .paper-loop__stroke--veil {
+        stroke-width: 9;
     }
     /* The wide banner is cropped to a sliver on a phone, so the portrait
        painting takes over there. Both are cover, so the ground around the sheet

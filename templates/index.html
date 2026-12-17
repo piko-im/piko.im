@@ -113,15 +113,61 @@
        data-paper-src="{{ url_for('static', filename='paper-note.jpg') }}"
        data-paper-src-narrow="{{ url_for('static', filename='paper-note-narrow.jpg') }}"
        data-paper-alt="piko"></div>
-  {# The way out of the letter: "Scroll down and explore" answered by three lines
-     that swap one at a time. The spans repeat the hidden sentence for the eye
-     only, so a screen reader reads the message once and never chases the swap. #}
-  <p class="paper-loop">
+  {# The way out of the letter, in the letter's own three beats. One wave for
+     wide screens, a shorter and larger one for phones; the hidden sentence is
+     what assistive tech reads, and the static line is the no-motion fallback. #}
+  <div class="paper-loop">
     <span class="paper-loop__sr">read less, build more, ship something</span>
-    <span class="paper-loop__line" aria-hidden="true">read less</span>
-    <span class="paper-loop__line" aria-hidden="true">build more</span>
-    <span class="paper-loop__line" aria-hidden="true">ship something</span>
-  </p>
+  <svg class="paper-loop__svg paper-loop__svg--wide" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="paper-ribbon-haze" x="-20%" y="-120%" width="140%" height="340%">
+        <feGaussianBlur stdDeviation="11"/>
+      </filter>
+      <filter id="paper-ribbon-soft" x="-20%" y="-120%" width="140%" height="340%">
+        <feGaussianBlur stdDeviation="4.5"/>
+      </filter>
+      <filter id="paper-ribbon-veil" x="-20%" y="-120%" width="140%" height="340%">
+        <feGaussianBlur stdDeviation="1.6"/>
+      </filter>
+      <path id="paper-ribbon-path-wide" d="M -1200.00 100.00 C -1150.00 108.38 -1100.00 116.00 -1050.00 116.00 C -1000.00 116.00 -950.00 108.38 -900.00 100.00 C -850.00 91.62 -800.00 84.00 -750.00 84.00 C -700.00 84.00 -650.00 91.62 -600.00 100.00 C -550.00 108.38 -500.00 116.00 -450.00 116.00 C -400.00 116.00 -350.00 108.38 -300.00 100.00 C -250.00 91.62 -200.00 84.00 -150.00 84.00 C -100.00 84.00 -50.00 91.62 0.00 100.00 C 50.00 108.38 100.00 116.00 150.00 116.00 C 200.00 116.00 250.00 108.38 300.00 100.00 C 350.00 91.62 400.00 84.00 450.00 84.00 C 500.00 84.00 550.00 91.62 600.00 100.00 C 650.00 108.38 700.00 116.00 750.00 116.00 C 800.00 116.00 850.00 108.38 900.00 100.00 C 950.00 91.62 1000.00 84.00 1050.00 84.00 C 1100.00 84.00 1150.00 91.62 1200.00 100.00 C 1250.00 108.38 1300.00 116.00 1350.00 116.00 C 1400.00 116.00 1450.00 108.38 1500.00 100.00 C 1550.00 91.62 1600.00 84.00 1650.00 84.00 C 1700.00 84.00 1750.00 91.62 1800.00 100.00 C 1850.00 108.38 1900.00 116.00 1950.00 116.00 C 2000.00 116.00 2050.00 108.38 2100.00 100.00 C 2150.00 91.62 2200.00 84.00 2250.00 84.00 C 2300.00 84.00 2350.00 91.62 2400.00 100.00"/>
+    </defs>
+    <g class="paper-loop__band">
+      <use href="#paper-ribbon-path-wide" class="paper-loop__stroke paper-loop__stroke--haze" filter="url(#paper-ribbon-haze)"/>
+      <use href="#paper-ribbon-path-wide" class="paper-loop__stroke paper-loop__stroke--soft" filter="url(#paper-ribbon-soft)"/>
+      <use href="#paper-ribbon-path-wide" class="paper-loop__stroke paper-loop__stroke--veil" filter="url(#paper-ribbon-veil)"/>
+    </g>
+    <g class="paper-loop__run">
+      <text class="paper-loop__text" dominant-baseline="central">
+        <textPath href="#paper-ribbon-path-wide" startOffset="0" textLength="3625" lengthAdjust="spacing">read less · build more · ship something · read less · build more · ship something · read less · build more · ship something · read less · build more · ship something · read less · build more · ship something · read less · build more · ship something · read less · build more · ship something · read less · build more · ship something · read less · build more · ship something · read less · build more · ship something · read less · build more · ship something · read less · build more · ship something · </textPath>
+      </text>
+    </g>
+  </svg>
+  <svg class="paper-loop__svg paper-loop__svg--narrow" viewBox="0 0 480 140" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="paper-ribbon-haze-n" x="-20%" y="-120%" width="140%" height="340%">
+        <feGaussianBlur stdDeviation="9"/>
+      </filter>
+      <filter id="paper-ribbon-soft-n" x="-20%" y="-120%" width="140%" height="340%">
+        <feGaussianBlur stdDeviation="4"/>
+      </filter>
+      <filter id="paper-ribbon-veil-n" x="-20%" y="-120%" width="140%" height="340%">
+        <feGaussianBlur stdDeviation="1.6"/>
+      </filter>
+      <path id="paper-ribbon-path-narrow" d="M -840.00 70.00 C -816.67 77.33 -793.33 84.00 -770.00 84.00 C -746.67 84.00 -723.33 77.33 -700.00 70.00 C -676.67 62.67 -653.33 56.00 -630.00 56.00 C -606.67 56.00 -583.33 62.67 -560.00 70.00 C -536.67 77.33 -513.33 84.00 -490.00 84.00 C -466.67 84.00 -443.33 77.33 -420.00 70.00 C -396.67 62.67 -373.33 56.00 -350.00 56.00 C -326.67 56.00 -303.33 62.67 -280.00 70.00 C -256.67 77.33 -233.33 84.00 -210.00 84.00 C -186.67 84.00 -163.33 77.33 -140.00 70.00 C -116.67 62.67 -93.33 56.00 -70.00 56.00 C -46.67 56.00 -23.33 62.67 0.00 70.00 C 23.33 77.33 46.67 84.00 70.00 84.00 C 93.33 84.00 116.67 77.33 140.00 70.00 C 163.33 62.67 186.67 56.00 210.00 56.00 C 233.33 56.00 256.67 62.67 280.00 70.00 C 303.33 77.33 326.67 84.00 350.00 84.00 C 373.33 84.00 396.67 77.33 420.00 70.00 C 443.33 62.67 466.67 56.00 490.00 56.00 C 513.33 56.00 536.67 62.67 560.00 70.00 C 583.33 77.33 606.67 84.00 630.00 84.00 C 653.33 84.00 676.67 77.33 700.00 70.00 C 723.33 62.67 746.67 56.00 770.00 56.00 C 793.33 56.00 816.67 62.67 840.00 70.00 C 863.33 77.33 886.67 84.00 910.00 84.00 C 933.33 84.00 956.67 77.33 980.00 70.00 C 1003.33 62.67 1026.67 56.00 1050.00 56.00 C 1073.33 56.00 1096.67 62.67 1120.00 70.00 C 1143.33 77.33 1166.67 84.00 1190.00 84.00 C 1213.33 84.00 1236.67 77.33 1260.00 70.00 C 1283.33 62.67 1306.67 56.00 1330.00 56.00 C 1353.33 56.00 1376.67 62.67 1400.00 70.00 C 1423.33 77.33 1446.67 84.00 1470.00 84.00 C 1493.33 84.00 1516.67 77.33 1540.00 70.00 C 1563.33 62.67 1586.67 56.00 1610.00 56.00 C 1633.33 56.00 1656.67 62.67 1680.00 70.00"/>
+    </defs>
+    <g class="paper-loop__band">
+      <use href="#paper-ribbon-path-narrow" class="paper-loop__stroke paper-loop__stroke--haze" filter="url(#paper-ribbon-haze-n)"/>
+      <use href="#paper-ribbon-path-narrow" class="paper-loop__stroke paper-loop__stroke--soft" filter="url(#paper-ribbon-soft-n)"/>
+      <use href="#paper-ribbon-path-narrow" class="paper-loop__stroke paper-loop__stroke--veil" filter="url(#paper-ribbon-veil-n)"/>
+    </g>
+    <g class="paper-loop__run paper-loop__run--narrow">
+      <text class="paper-loop__text" dominant-baseline="central">
+        <textPath href="#paper-ribbon-path-narrow" startOffset="0" textLength="2581" lengthAdjust="spacing">build more · ship something · build more · ship something · build more · ship something · build more · ship something · build more · ship something · build more · ship something · build more · ship something · build more · ship something · build more · ship something · </textPath>
+      </text>
+    </g>
+  </svg>
+    <p class="paper-loop__static" aria-hidden="true">read less · build more · ship something</p>
+  </div>
 </section>
 <section class="section-2">
   <h1 class="h11" data-aos="fade" data-aos-delay="200" >Land Jobs in</h1>
