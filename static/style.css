@@ -1513,7 +1513,6 @@ html.cta-wait .hero-note { opacity: 0; }
     pointer-events: none;
     background-repeat: no-repeat;
     background-size: 100% 100%;
-    filter: blur(9px);
     -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 24%, #000 80%, transparent 92%);
     mask-image: linear-gradient(to bottom, transparent 0, #000 24%, #000 80%, transparent 92%);
     will-change: transform, opacity;
@@ -1527,7 +1526,7 @@ html.cta-wait .hero-note { opacity: 0; }
         radial-gradient(32% 16% at 34% 54%, rgba(255, 250, 246, 0.66) 0%, rgba(255, 250, 246, 0.3) 44%, rgba(255, 250, 246, 0) 76%),
         radial-gradient(26% 18% at 86% 58%, rgba(255, 247, 240, 0.62) 0%, rgba(255, 247, 240, 0.26) 44%, rgba(255, 247, 240, 0) 76%),
         radial-gradient(46% 12% at 54% 82%, rgba(255, 251, 246, 0.58) 0%, rgba(255, 251, 246, 0.24) 46%, rgba(255, 251, 246, 0) 78%),
-        radial-gradient(40% 10% at 30% 24%, rgba(255, 246, 238, 0.42) 0%, rgba(255, 246, 238, 0) 76%);
+        radial-gradient(36% 9% at 52% 22%, rgba(255, 246, 238, 0.40) 0%, rgba(255, 246, 238, 0) 76%);
     animation: paper-fog-drift-a 32s ease-in-out infinite;
 }
 /* Wisp banks with a visible edge: the falloff is tight, so they read as cloud
@@ -1536,7 +1535,7 @@ html.cta-wait .hero-note { opacity: 0; }
     background-image:
         radial-gradient(20% 6% at 18% 62%, rgba(255, 252, 248, 0.78) 0%, rgba(255, 252, 248, 0.5) 46%, rgba(255, 252, 248, 0) 60%),
         radial-gradient(18% 5% at 76% 34%, rgba(255, 248, 238, 0.68) 0%, rgba(255, 248, 238, 0.42) 46%, rgba(255, 248, 238, 0) 62%),
-        radial-gradient(24% 5% at 44% 20%, rgba(255, 250, 244, 0.6) 0%, rgba(255, 250, 244, 0.34) 46%, rgba(255, 250, 244, 0) 64%),
+        radial-gradient(22% 5% at 60% 18%, rgba(255, 250, 244, 0.52) 0%, rgba(255, 250, 244, 0.3) 46%, rgba(255, 250, 244, 0) 64%),
         radial-gradient(22% 6% at 62% 72%, rgba(255, 250, 246, 0.66) 0%, rgba(255, 250, 246, 0.36) 46%, rgba(255, 250, 246, 0) 62%),
         radial-gradient(8% 34% at 3% 54%, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 60%);
     animation: paper-fog-drift-b 24s ease-in-out infinite;
