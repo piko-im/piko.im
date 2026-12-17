@@ -1492,61 +1492,74 @@ html.cta-wait .hero-note { opacity: 0; }
     z-index: -1;
     background: linear-gradient(to bottom, rgba(10, 10, 46, 0) 0, #0a0a2e 100%);
 }
-/* The fog is CSS, not baked into the painting: two layers of soft banks that
-   drift in opposite directions on long loops, so the section feels alive while
-   the artwork underneath stays sharp. Both layers animate transform and opacity
-   only, which the compositor handles without repainting the painting. The sky
-   across the top middle is already very pale, so the banks up there are tinted
-   warm; plain white barely registers on it. The mask keeps fog out of the two
-   navy seam bands, and the left edge gets only a whisper so the tree stays
-   crisp. To drop the fog, delete these two divs from the section; the sheet is
-   a separate element and is unaffected either way. */
+/* The fog is CSS, not baked into the painting: three layers of banks and wisps
+   that drift at different speeds and directions, so there is motion at more than
+   one scale and the section never sits still. Only transform and opacity animate,
+   which the compositor handles without repainting the painting underneath. Loop
+   endpoints are identical, so the drift never snaps back; the opacity mid-cycle
+   is what cross-fades the banks.
+   The banks are warm-tinted rather than pure white: the sky across the top middle
+   is already very pale, and plain white disappears on it. The stops are tight so
+   the wisps keep a visible edge instead of turning into a grey veil. A mask keeps
+   the fog out of the two navy seam bands, and the far left gets only a whisper so
+   the tree stays crisp. The sheet is its own element above all of this, so no
+   amount of fog can grey the paper or the letter.
+   To drop the fog, delete the three divs from the section; the sheet and the
+   painting are unaffected. */
 .paper-section-fog {
     position: absolute;
-    inset: -12% -8%;
+    inset: -14% -10%;
     z-index: 0;
     pointer-events: none;
     background-repeat: no-repeat;
     background-size: 100% 100%;
-    filter: blur(14px);
+    filter: blur(9px);
     -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 24%, #000 80%, transparent 92%);
     mask-image: linear-gradient(to bottom, transparent 0, #000 24%, #000 80%, transparent 92%);
     will-change: transform, opacity;
 }
+/* The body of the mist: the bank the letter sits in, the cliff, the mountain
+   band, the far valley, the floor under the sheet and a bank in the upper sky. */
 .paper-section-fog--a {
     background-image:
-        /* the bank the letter sits in, its edges showing either side of the sheet */
-        radial-gradient(40% 28% at 50% 46%, rgba(255, 252, 248, 0.34) 0%, rgba(255, 252, 248, 0.16) 45%, rgba(255, 252, 248, 0) 78%),
-        /* over the cliff on the left, the darkest ground the fog can catch; kept
-           off the tree itself, which sits in the far left edge */
-        radial-gradient(24% 22% at 17% 62%, rgba(255, 248, 242, 0.52) 0%, rgba(255, 248, 242, 0.22) 40%, rgba(255, 248, 242, 0) 76%),
-        /* the mountain band, where the near ridges are */
-        radial-gradient(34% 15% at 34% 56%, rgba(255, 250, 246, 0.56) 0%, rgba(255, 250, 246, 0.22) 40%, rgba(255, 250, 246, 0) 76%),
-        /* the far valley on the right, and the bank under the sheet */
-        radial-gradient(26% 18% at 88% 60%, rgba(255, 247, 240, 0.46) 0%, rgba(255, 247, 240, 0) 76%),
-        radial-gradient(44% 10% at 54% 84%, rgba(255, 251, 246, 0.46) 0%, rgba(255, 251, 246, 0) 78%);
-    animation: paper-fog-drift-a 64s ease-in-out infinite;
+        radial-gradient(38% 26% at 50% 46%, rgba(255, 252, 248, 0.62) 0%, rgba(255, 252, 248, 0.34) 46%, rgba(255, 252, 248, 0) 76%),
+        radial-gradient(26% 22% at 16% 60%, rgba(255, 248, 242, 0.72) 0%, rgba(255, 248, 242, 0.34) 42%, rgba(255, 248, 242, 0) 74%),
+        radial-gradient(32% 16% at 34% 54%, rgba(255, 250, 246, 0.66) 0%, rgba(255, 250, 246, 0.3) 44%, rgba(255, 250, 246, 0) 76%),
+        radial-gradient(26% 18% at 86% 58%, rgba(255, 247, 240, 0.62) 0%, rgba(255, 247, 240, 0.26) 44%, rgba(255, 247, 240, 0) 76%),
+        radial-gradient(46% 12% at 54% 82%, rgba(255, 251, 246, 0.58) 0%, rgba(255, 251, 246, 0.24) 46%, rgba(255, 251, 246, 0) 78%),
+        radial-gradient(40% 10% at 30% 24%, rgba(255, 246, 238, 0.42) 0%, rgba(255, 246, 238, 0) 76%);
+    animation: paper-fog-drift-a 32s ease-in-out infinite;
 }
+/* Wisp banks with a visible edge: the falloff is tight, so they read as cloud
+   rather than haze. This is the layer that most obviously travels. */
 .paper-section-fog--b {
     background-image:
-        /* thin wisps, the layer that visibly travels */
-        radial-gradient(22% 7% at 18% 64%, rgba(255, 252, 248, 0.52) 0%, rgba(255, 252, 248, 0) 74%),
-        radial-gradient(20% 6% at 80% 32%, rgba(255, 248, 238, 0.44) 0%, rgba(255, 248, 238, 0) 74%),
-        radial-gradient(30% 7% at 40% 22%, rgba(255, 250, 244, 0.34) 0%, rgba(255, 250, 244, 0) 76%),
-        radial-gradient(26% 6% at 66% 70%, rgba(255, 250, 246, 0.42) 0%, rgba(255, 250, 246, 0) 74%),
-        /* a whisper across the tree, so it stays crisp */
-        radial-gradient(9% 38% at 3% 54%, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 66%);
-    animation: paper-fog-drift-b 88s ease-in-out infinite;
+        radial-gradient(20% 6% at 18% 62%, rgba(255, 252, 248, 0.78) 0%, rgba(255, 252, 248, 0.5) 46%, rgba(255, 252, 248, 0) 60%),
+        radial-gradient(18% 5% at 76% 34%, rgba(255, 248, 238, 0.68) 0%, rgba(255, 248, 238, 0.42) 46%, rgba(255, 248, 238, 0) 62%),
+        radial-gradient(24% 5% at 44% 20%, rgba(255, 250, 244, 0.6) 0%, rgba(255, 250, 244, 0.34) 46%, rgba(255, 250, 244, 0) 64%),
+        radial-gradient(22% 6% at 62% 72%, rgba(255, 250, 246, 0.66) 0%, rgba(255, 250, 246, 0.36) 46%, rgba(255, 250, 246, 0) 62%),
+        radial-gradient(8% 34% at 3% 54%, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 60%);
+    animation: paper-fog-drift-b 24s ease-in-out infinite;
 }
-/* Loop endpoints are identical, so the drift never snaps back; the opacity in
-   the middle of each cycle is what cross-fades the banks in and out. */
+/* The fast thin layer, so there is motion at more than one scale. */
+.paper-section-fog--c {
+    background-image:
+        radial-gradient(16% 3.5% at 24% 46%, rgba(255, 252, 250, 0.6) 0%, rgba(255, 252, 250, 0.36) 48%, rgba(255, 252, 250, 0) 62%),
+        radial-gradient(14% 3% at 68% 56%, rgba(255, 250, 244, 0.55) 0%, rgba(255, 250, 244, 0.3) 48%, rgba(255, 250, 244, 0) 62%),
+        radial-gradient(18% 3% at 46% 68%, rgba(255, 252, 248, 0.5) 0%, rgba(255, 252, 248, 0.28) 48%, rgba(255, 252, 248, 0) 64%);
+    animation: paper-fog-drift-c 18s ease-in-out infinite;
+}
 @keyframes paper-fog-drift-a {
-    0%, 100% { transform: translate3d(-4.5%, 1.2%, 0) scale(1.03); opacity: 0.9; }
-    50% { transform: translate3d(4.8%, -1.8%, 0) scale(1.14); opacity: 1; }
+    0%, 100% { transform: translate3d(-7%, 2%, 0) scale(1.04); opacity: 0.8; }
+    50% { transform: translate3d(7.5%, -3%, 0) scale(1.18); opacity: 1; }
 }
 @keyframes paper-fog-drift-b {
-    0%, 100% { transform: translate3d(5.5%, -1.4%, 0) scale(1.10); opacity: 0.85; }
-    50% { transform: translate3d(-5.8%, 2%, 0) scale(1); opacity: 0.5; }
+    0%, 100% { transform: translate3d(10%, -2.5%, 0) scale(1.12); opacity: 0.95; }
+    50% { transform: translate3d(-10.5%, 3.5%, 0) scale(1.02); opacity: 0.6; }
+}
+@keyframes paper-fog-drift-c {
+    0%, 100% { transform: translate3d(-14%, 1.5%, 0) scale(1.06); opacity: 0.85; }
+    50% { transform: translate3d(14%, -2%, 0) scale(1.14); opacity: 0.45; }
 }
 @media (prefers-reduced-motion: reduce) {
     .paper-section-fog {
