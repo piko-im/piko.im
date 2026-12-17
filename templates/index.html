@@ -85,9 +85,13 @@
     </div>
 </div>
 </main>
-{# The section under the hero: the PaperCrumple sheet, ported to vanilla JS
-   (static/paper-crumple.js). No copy in it yet - the sheet is the section. #}
+{# The section under the hero: the painting with the drifting CSS fog, and the
+   PaperCrumple sheet on top (static/paper-crumple.js). The fog is its own layer
+   so it can be dropped without touching the painting, and the sheet is its own
+   layer so the copy can later sit straight on the painting instead. #}
 <section class="paper-section" aria-label="Interactive paper">
+  <div class="paper-section-fog paper-section-fog--a" aria-hidden="true"></div>
+  <div class="paper-section-fog paper-section-fog--b" aria-hidden="true"></div>
   <div class="paper-section-stage" id="paper-crumple"
        data-paper-crumple
        data-paper-src="{{ url_for('static', filename='paper-note.jpg') }}"

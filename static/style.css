@@ -1492,6 +1492,67 @@ html.cta-wait .hero-note { opacity: 0; }
     z-index: -1;
     background: linear-gradient(to bottom, rgba(10, 10, 46, 0) 0, #0a0a2e 100%);
 }
+/* The fog is CSS, not baked into the painting: two layers of soft banks that
+   drift in opposite directions on long loops, so the section feels alive while
+   the artwork underneath stays sharp. Both layers animate transform and opacity
+   only, which the compositor handles without repainting the painting. The sky
+   across the top middle is already very pale, so the banks up there are tinted
+   warm; plain white barely registers on it. The mask keeps fog out of the two
+   navy seam bands, and the left edge gets only a whisper so the tree stays
+   crisp. To drop the fog, delete these two divs from the section; the sheet is
+   a separate element and is unaffected either way. */
+.paper-section-fog {
+    position: absolute;
+    inset: -12% -8%;
+    z-index: 0;
+    pointer-events: none;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    filter: blur(14px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 24%, #000 80%, transparent 92%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 24%, #000 80%, transparent 92%);
+    will-change: transform, opacity;
+}
+.paper-section-fog--a {
+    background-image:
+        /* the bank the letter sits in, its edges showing either side of the sheet */
+        radial-gradient(40% 28% at 50% 46%, rgba(255, 252, 248, 0.34) 0%, rgba(255, 252, 248, 0.16) 45%, rgba(255, 252, 248, 0) 78%),
+        /* over the cliff on the left, the darkest ground the fog can catch; kept
+           off the tree itself, which sits in the far left edge */
+        radial-gradient(24% 22% at 17% 62%, rgba(255, 248, 242, 0.52) 0%, rgba(255, 248, 242, 0.22) 40%, rgba(255, 248, 242, 0) 76%),
+        /* the mountain band, where the near ridges are */
+        radial-gradient(34% 15% at 34% 56%, rgba(255, 250, 246, 0.56) 0%, rgba(255, 250, 246, 0.22) 40%, rgba(255, 250, 246, 0) 76%),
+        /* the far valley on the right, and the bank under the sheet */
+        radial-gradient(26% 18% at 88% 60%, rgba(255, 247, 240, 0.46) 0%, rgba(255, 247, 240, 0) 76%),
+        radial-gradient(44% 10% at 54% 84%, rgba(255, 251, 246, 0.46) 0%, rgba(255, 251, 246, 0) 78%);
+    animation: paper-fog-drift-a 64s ease-in-out infinite;
+}
+.paper-section-fog--b {
+    background-image:
+        /* thin wisps, the layer that visibly travels */
+        radial-gradient(22% 7% at 18% 64%, rgba(255, 252, 248, 0.52) 0%, rgba(255, 252, 248, 0) 74%),
+        radial-gradient(20% 6% at 80% 32%, rgba(255, 248, 238, 0.44) 0%, rgba(255, 248, 238, 0) 74%),
+        radial-gradient(30% 7% at 40% 22%, rgba(255, 250, 244, 0.34) 0%, rgba(255, 250, 244, 0) 76%),
+        radial-gradient(26% 6% at 66% 70%, rgba(255, 250, 246, 0.42) 0%, rgba(255, 250, 246, 0) 74%),
+        /* a whisper across the tree, so it stays crisp */
+        radial-gradient(9% 38% at 3% 54%, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 66%);
+    animation: paper-fog-drift-b 88s ease-in-out infinite;
+}
+/* Loop endpoints are identical, so the drift never snaps back; the opacity in
+   the middle of each cycle is what cross-fades the banks in and out. */
+@keyframes paper-fog-drift-a {
+    0%, 100% { transform: translate3d(-4.5%, 1.2%, 0) scale(1.03); opacity: 0.9; }
+    50% { transform: translate3d(4.8%, -1.8%, 0) scale(1.14); opacity: 1; }
+}
+@keyframes paper-fog-drift-b {
+    0%, 100% { transform: translate3d(5.5%, -1.4%, 0) scale(1.10); opacity: 0.85; }
+    50% { transform: translate3d(-5.8%, 2%, 0) scale(1); opacity: 0.5; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .paper-section-fog {
+        animation: none;
+    }
+}
 /* His numbers: the letter is 70% of the screen wide, and its height sits just
    under the screen height instead of following the artwork's portrait shape.
    The sheet keeps the artwork by cropping it (the component's own imageFit
@@ -1499,6 +1560,8 @@ html.cta-wait .hero-note { opacity: 0; }
    room to settle. Two classes, because the component's own .paper-crumple rule
    sets width: 100% and is loaded after this file. */
 .paper-section .paper-section-stage {
+    position: relative;
+    z-index: 1;
     width: 70vw;
     height: 88vh;
 }
