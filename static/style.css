@@ -1481,8 +1481,8 @@ html.cta-wait .hero-note { opacity: 0; }
     background-position: left center;
     background-repeat: no-repeat;
     background-size: cover;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, 0.35) 14vh, #000 36vh);
-    mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, 0.35) 14vh, #000 36vh);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, 0.6) 5vh, #000 13vh);
+    mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, 0.6) 5vh, #000 13vh);
 }
 /* The hero above ends in its own dark blue (measured off the live field: #0a0a2e
    for 98.7% of the row the seam lands on), and the painting now starts straight
@@ -1493,18 +1493,17 @@ html.cta-wait .hero-note { opacity: 0; }
     content: "";
     position: absolute;
     inset: 0 0 auto 0;
-    height: 40vh;
+    height: 22vh;
     z-index: -1;
-    /* It starts transparent, not solid: a solid band at the very top is what
-       put a hard horizontal line under the hero. The navy builds in a little
-       way down (so the bright pixel field quiets before the painting arrives)
-       and is gone by 40vh, long before the sheet. */
+    /* A short backstop, not a ramp: it starts transparent (a solid band at the
+       very top is what put a hard horizontal line under the hero), peaks just
+       below the join and is gone by 16vh. The mist bank at the join is what
+       does the blending; this only softens the last of the pixel field. */
     background: linear-gradient(
         to bottom,
         rgba(10, 10, 46, 0) 0,
-        rgba(10, 10, 46, 0.45) 10vh,
-        rgba(10, 10, 46, 0.5) 20vh,
-        rgba(10, 10, 46, 0) 40vh
+        rgba(10, 10, 46, 0.42) 5vh,
+        rgba(10, 10, 46, 0) 16vh
     );
 }
 /* The section after this one has no background of its own, so the fixed dark
@@ -1537,8 +1536,8 @@ html.cta-wait .hero-note { opacity: 0; }
     inset: -14% -10%;
     z-index: 0;
     pointer-events: none;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 20%, #000 78%, transparent 92%);
-    mask-image: linear-gradient(to bottom, transparent 0, #000 20%, #000 78%, transparent 92%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, 0.5) 6%, #000 11%, #000 78%, transparent 92%);
+    mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, 0.5) 6%, #000 11%, #000 78%, transparent 92%);
     will-change: transform, opacity;
 }
 /* Real fog has no edge you can trace. Each layer is two clusters of uneven
@@ -1576,6 +1575,9 @@ html.cta-wait .hero-note { opacity: 0; }
 .paper-section-fog--a::before {
     transform: rotate(-13deg);
     background-image:
+        radial-gradient(50% 6% at 48% 11%, rgba(255, 252, 248, 0.78) 0%, rgba(255, 252, 248, 0.4) 38%, rgba(255, 252, 248, 0) 84%),
+        radial-gradient(34% 7% at 46% 4%, rgba(255, 252, 248, 0.88) 0%, rgba(255, 252, 248, 0.52) 30%, rgba(255, 252, 248, 0.16) 60%, rgba(255, 252, 248, 0) 86%),
+        radial-gradient(26% 5% at 84% 1%, rgba(255, 250, 246, 0.8) 0%, rgba(255, 250, 246, 0.34) 34%, rgba(255, 250, 246, 0) 82%),
         radial-gradient(42% 22% at 88% 46%, rgba(255, 252, 248, 0.96) 0%, rgba(255, 252, 248, 0.66) 28%, rgba(255, 252, 248, 0.26) 58%, rgba(255, 252, 248, 0) 84%),
         radial-gradient(30% 14% at 96% 28%, rgba(255, 250, 246, 0.9) 0%, rgba(255, 250, 246, 0.46) 34%, rgba(255, 250, 246, 0) 78%),
         radial-gradient(34% 16% at 82% 70%, rgba(255, 250, 244, 0.88) 0%, rgba(255, 250, 244, 0.42) 34%, rgba(255, 250, 244, 0) 80%),
@@ -1597,6 +1599,9 @@ html.cta-wait .hero-note { opacity: 0; }
 .paper-section-fog--b::before {
     transform: rotate(6deg);
     background-image:
+        radial-gradient(30% 3.6% at 58% 10%, rgba(255, 252, 248, 0.8) 0%, rgba(255, 252, 248, 0.38) 38%, rgba(255, 252, 248, 0) 82%),
+        radial-gradient(22% 4% at 62% 6%, rgba(255, 252, 248, 0.86) 0%, rgba(255, 252, 248, 0.44) 34%, rgba(255, 252, 248, 0) 80%),
+        radial-gradient(16% 3.4% at 24% 3%, rgba(255, 250, 244, 0.7) 0%, rgba(255, 250, 244, 0) 78%),
         radial-gradient(19% 8% at 90% 40%, rgba(255, 252, 248, 0.94) 0%, rgba(255, 252, 248, 0.6) 38%, rgba(255, 252, 248, 0.12) 64%, rgba(255, 252, 248, 0) 80%),
         radial-gradient(16% 7% at 84% 60%, rgba(255, 249, 240, 0.88) 0%, rgba(255, 249, 240, 0.5) 38%, rgba(255, 249, 240, 0) 78%),
         radial-gradient(10% 3.4% at 97% 22%, rgba(255, 250, 244, 0.72) 0%, rgba(255, 250, 244, 0) 76%),
