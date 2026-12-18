@@ -229,6 +229,90 @@
   }
 
 
+  /* Leaving: the entrance run backwards, once he is 30% down the page.
+
+     Same travel, same 820ms, same 90ms stagger per side, and the easing is the
+     entrance curve played in reverse, so the exit is the entrance undone rather
+     than a second, different animation. Each sticker goes back out of its own
+     side, and scrolling back above 18% brings them in again with the entrance
+     run. The gap between 30% and 18% is deliberate: without it a finger resting
+     at the threshold, or a rubber-band bounce, would flap them in and out.
+
+     Nothing here runs on load, and nothing runs before the entrance has
+     finished: the trigger waits for the data-entered flag the entrance sets.
+     These are CSS transitions on the individual `translate` property, which the
+     compositor owns, so the stickers keep moving smoothly on a phone; the
+     component's own transforms live on `transform` and are left alone. */
+  var IN_EASE = "cubic-bezier(.2, 1.06, .32, 1)";
+  var OUT_EASE = "cubic-bezier(.68, -.06, .8, 1)"; /* IN_EASE, time-reversed */
+
+  /* The same start offsets the entrance used, recomputed from the live layout
+     so a resize between arriving and leaving cannot send one the wrong way. */
+  function travel() {
+    var layout = place();
+    if (!layout || !layout.items.length) return null;
+    var box = host.getBoundingClientRect();
+    var midX = box.width / 2;
+    var vw = window.innerWidth;
+    var order = { left: 0, right: 0 };
+    var out = [];
+    for (var i = 0; i < layout.items.length; i++) {
+      var b = layout.items[i].box;
+      var fromRight = b.x + b.w / 2 > midX;
+      var start = fromRight ? vw - (box.left + b.x) + 24 : -(box.left + b.x + b.w + 24);
+      out.push({ start: start, delay: order[fromRight ? "right" : "left"]++ * 90 });
+    }
+    return out;
+  }
+
+  function run(away) {
+    if (reduce.matches) return;
+    if (host.getAttribute("data-entered") !== "1") return;
+    /* the exit stores where each sticker left from; the return reuses it if
+       the layout cannot be read at that moment, so they never get stranded */
+    var paths = travel() || lastPaths;
+    if (paths && away) lastPaths = paths;
+    var nodes = host.children;
+    if (!paths || !nodes.length) return;
+    host.style.overflow = "hidden";
+    var longest = 0;
+    for (var k = 0; k < nodes.length && k < paths.length; k++) {
+      var el = nodes[k], path = paths[k];
+      /* put it on the side it is leaving from without animating that jump,
+         then let it travel */
+      el.style.transition = "none";
+      el.style.translate = (away ? 0 : path.start) + "px 0px";
+      void el.offsetWidth;
+      el.style.transition = "translate 820ms " + (away ? OUT_EASE : IN_EASE) + " " + path.delay + "ms";
+      el.style.translate = (away ? path.start : 0) + "px 0px";
+      if (820 + path.delay > longest) longest = 820 + path.delay;
+    }
+    window.setTimeout(function () {
+      /* only the clipping comes off: the resting offset stays as an inline
+         value so the next run starts from where this one ended */
+      host.style.overflow = "";
+    }, longest + 80);
+  }
+
+  var away = false;
+  var queued = false;
+  var lastPaths = null;
+  function sync() {
+    queued = false;
+    if (reduce.matches) return;
+    if (host.getAttribute("data-entered") !== "1") return;
+    var p = window.scrollY / Math.max(1, window.innerHeight);
+    if (!away && p >= 0.30) { away = true; run(true); }
+    else if (away && p <= 0.18) { away = false; run(false); }
+  }
+  function onScroll() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(sync);
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("scrollend", onScroll);
+
   function key(layout) {
     if (!layout || !layout.items.length) return "";
     return layout.items.map(function (it) {

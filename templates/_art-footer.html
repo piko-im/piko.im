@@ -1,0 +1,51 @@
+{#- The end of the landing page, made from the company section's own panel.
+
+    Same artwork as .imf in the "Land Jobs in" section, cut vertically to half
+    its height, so what shows is the panel's top edge: the dark frame, the vines
+    hanging off it and the tops of the fence posts. The panel then runs off the
+    bottom of the page instead of closing, which is what makes it read as
+    something rising up from below rather than a box that ends.
+
+    The text sits on that parchment in the section's own ink, with the light
+    halo the section's headings carry so it stays readable where the artwork is
+    busy, and the panel keeps the section's elevation shadow on its top edge.
+
+    Every link is a real route, and the operator details a payment reviewer
+    reads stay on the page. -#}
+<footer class="art-footer" id="site-footer">
+  <img class="art-footer__plate" aria-hidden="true" alt=""
+       src="https://cdn.hackclub.com/01a27959-02e9-7c83-8580-d086fcf6a754/main.avif">
+  <img class="art-footer__overlay" aria-hidden="true" alt=""
+       src="https://cdn.hackclub.com/01a27961-1e9b-72b7-b1b6-b88bc63cdaea/main.avif">
+
+  <div class="art-footer__inner">
+    <div class="art-footer__brand">
+      <img class="art-footer__mark" src="{{ url_for('static', filename='logo-mark.png') }}"
+           alt="Piko" width="360" height="199">
+      <p class="art-footer__sign">read less · build more · ship something</p>
+    </div>
+
+    <nav class="art-footer__nav" aria-label="Piko">
+      <ul>
+        <li><a href="{{ url_for('legal.about') }}">About</a></li>
+        <li><a href="{{ url_for('legal.contact') }}">Contact</a></li>
+        <li><a href="{{ url_for('blog.index') }}">Blog</a></li>
+        <li><a href="{{ url_for('legal.contact') }}">Help Center</a></li>
+        <li><a href="{{ url_for('billing.pricing') }}">Features</a></li>
+        <li><a href="{{ url_for('billing.tell_boss') }}">For Business</a></li>
+        <li><a href="{{ url_for('legal.terms') }}">Terms</a></li>
+        <li><a href="{{ url_for('legal.privacy') }}">Privacy</a></li>
+        <li><a href="{{ url_for('legal.refund') }}">Refunds</a></li>
+        <li><a href="{{ url_for('legal.shipping') }}">Shipping</a></li>
+        <li><a href="{{ url_for('auth.login_page') }}">Login</a></li>
+      </ul>
+    </nav>
+
+    <div class="art-footer__fine">
+      <p>Piko is operated by {{ company.legal_name }}.
+        <span class="art-footer__addr">{{ company.address }}</span></p>
+      <p>Questions about an order, a refund or your data:
+        <a href="mailto:{{ company.email }}">{{ company.email }}</a></p>
+    </div>
+  </div>
+</footer>

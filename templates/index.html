@@ -6,6 +6,7 @@
    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
    <link rel="stylesheet" href="{{ url_for('static', filename='legal.css') }}">
    <link rel="stylesheet" href="{{ url_for('static', filename='paper-crumple.css') }}">
+   <link rel="stylesheet" href="{{ url_for('static', filename='landing-footer.css') }}">
    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
 {% endblock head %}
 
@@ -248,7 +249,7 @@
     </div>
 </section>
 
-{% include "_footer.html" %}
+{% include "_art-footer.html" %}
 {% endblock content %}
 
 {% block js %}
@@ -258,7 +259,7 @@
 <script src="{{ url_for('static', filename='hero-shuffle.js') }}?v=4"></script>
 <link rel="stylesheet" href="{{ url_for('static', filename='vendor/sticker-peel.css') }}">
 <script defer src="{{ url_for('static', filename='vendor/sticker-peel.js') }}"></script>
-<script defer src="{{ url_for('static', filename='hero-stickers.js') }}?v=17"></script>
+<script defer src="{{ url_for('static', filename='hero-stickers.js') }}?v=18"></script>
 <script>
   const galleryTrack = document.querySelector("#companies .track");
   if (galleryTrack && galleryTrack.children.length === 2) {
