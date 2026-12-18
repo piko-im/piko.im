@@ -77,3 +77,16 @@
 html[data-theme="light"]:has(main.landing) body {
     background: #efe6d0;
 }
+
+/* The page under the footer: the artwork's own parchment, so the strip the
+   layout leaves under the panel never shows the site's navy through it. */
+html[data-theme="light"]:has(main.landing) body {
+    background: #efe6d0;
+}
+
+/* The letter section's fog layers hang ~240px past the section's own box, which
+   was what made the document taller than the footer and left a navy strip under
+   the panel. The section clips them now. */
+.paper-section {
+    overflow: hidden;
+}

@@ -42,25 +42,31 @@
     </div>
 
     <nav class="art-footer__nav" aria-label="Piko">
-      <ul>
-        <li><a href="{{ url_for('legal.about') }}">About</a></li>
-        <li><a href="{{ url_for('legal.contact') }}">Contact</a></li>
-        <li><a href="{{ url_for('blog.index') }}">Blog</a></li>
-        <li><a href="{{ url_for('legal.contact') }}">Help Center</a></li>
-        <li><a href="{{ url_for('billing.pricing') }}">Features</a></li>
-        <li><a href="{{ url_for('billing.tell_boss') }}">For Business</a></li>
-        <li><a href="{{ url_for('legal.terms') }}">Terms</a></li>
-        <li><a href="{{ url_for('legal.privacy') }}">Privacy</a></li>
-        <li><a href="{{ url_for('legal.refund') }}">Refunds</a></li>
-        <li><a href="{{ url_for('legal.shipping') }}">Shipping</a></li>
-        <li><a href="{{ url_for('auth.login_page') }}">Login</a></li>
-      </ul>
+      <span class="art-footer__group">
+        <a href="{{ url_for('legal.about') }}">About</a>
+        <a href="{{ url_for('legal.contact') }}">Contact</a>
+        <a href="{{ url_for('blog.index') }}">Blog</a>
+      </span>
+      <span class="art-footer__group">
+        <a href="{{ url_for('billing.pricing') }}">Features</a>
+        <a href="{{ url_for('legal.contact') }}">Help Center</a>
+        <a href="{{ url_for('billing.tell_boss') }}">For Business</a>
+      </span>
+      <span class="art-footer__group">
+        <a href="{{ url_for('legal.terms') }}">Terms</a>
+        <a href="{{ url_for('legal.privacy') }}">Privacy</a>
+        <a href="{{ url_for('legal.refund') }}">Refunds</a>
+        <a href="{{ url_for('legal.shipping') }}">Shipping</a>
+      </span>
+      <span class="art-footer__group">
+        <a href="{{ url_for('auth.login_page') }}">Log in</a>
+      </span>
     </nav>
 
     <div class="art-footer__fine">
-      <p>Piko is operated by {{ company.legal_name }}.
-        <span class="art-footer__addr">{{ company.address }}</span></p>
-      <p>Questions about an order, a refund or your data:
+      <p>piko is operated by {{ company.legal_name }}.</p>
+      <p class="art-footer__addr">{{ company.address }}</p>
+      <p>questions about an order, a refund or your data:
         <a href="mailto:{{ company.email }}">{{ company.email }}</a></p>
     </div>
   </div>

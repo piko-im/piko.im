@@ -14,13 +14,12 @@
     isolation: isolate;
 }
 
-/* Same elevation shadow as the company section's .imf, so the panel reads as
-   lifted over the page the same way that section does. */
 /* the panel is clipped to its top half here, so the artwork can run off the
    bottom of the page without the footer box ever growing */
 .art-footer__clip {
     position: absolute;
     inset: 0;
+    height: 100%;
     overflow: hidden;
     z-index: -2;
     pointer-events: none;
@@ -39,29 +38,26 @@
     -webkit-user-drag: none;
 }
 
-.art-footer__plate {
-    z-index: -2;
-}
+.art-footer__plate { z-index: -2; }
+.art-footer__overlay { z-index: -1; }
 
-.art-footer__overlay {
-    z-index: -1;
-}
-
-/* Kept inside the panel's clear parchment: the hanging vines run down the left
-   edge and the fence down the right, so the copy stays between them. */
+/* The clear parchment runs 190 to 1150 at 1440, so its centre is 670 and the
+   page's is 713: the block is pulled those 43px left, and sits at about 38% of
+   the band with the art owning the bottom. */
 .art-footer__inner {
     position: relative;
     z-index: 1;
     height: 100%;
     box-sizing: border-box;
-    max-width: 50rem;
+    max-width: 40rem;
     margin: 0 auto;
-    padding: clamp(6rem, 9vw, 9.5rem) 2rem 1.8rem;
+    padding: calc(35.36vw * 0.38) 2rem 1.8rem;
+    transform: translateX(-43px);
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 1.5rem;
+    justify-content: flex-start;
+    gap: 0;
     text-align: center;
 }
 
@@ -73,76 +69,95 @@
     filter: drop-shadow(0 0 7px rgba(255, 253, 240, .95));
 }
 
+/* the one sentence the footer owns: the letter serif, above the routes in the
+   hierarchy, below the mark */
 .art-footer__sign {
-    margin: .4rem 0 0;
-    font-size: .88rem;
-    letter-spacing: .02em;
-    opacity: .86;
-    text-shadow: 0 0 4px rgba(255, 253, 240, .95), 0 0 12px rgba(255, 253, 240, .85);
+    margin: .5rem 0 0;
+    font-family: Georgia, "Iowan Old Style", Palatino, "Palatino Linotype", serif;
+    font-size: 15px;
+    line-height: 1.4;
+    letter-spacing: .01em;
+    opacity: .92;
 }
 
-.art-footer__nav ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
+.art-footer__nav {
+    margin-top: 26px;
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: .9rem 1.9rem;
+    align-items: baseline;
+    gap: 12px 40px;
+    max-width: 30rem;
+}
+
+.art-footer__group {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 20px;
 }
 
 .art-footer__nav a {
-    font-size: 1rem;
-    line-height: 1.6;
-}
-
-.art-footer__nav a,
-.art-footer__fine a {
+    font-size: 14.4px;
+    line-height: 1.4;
+    text-decoration: none;
     color: inherit;
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 3px;
-    text-decoration-color: rgba(58, 36, 22, .35);
-    text-shadow: 0 0 4px rgba(255, 253, 240, .95), 0 0 12px rgba(255, 253, 240, .85);
 }
 
 .art-footer__nav a:hover,
-.art-footer__fine a:hover {
+.art-footer__nav a:focus-visible,
+.art-footer__fine a:hover,
+.art-footer__fine a:focus-visible {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
     text-decoration-color: currentColor;
 }
 
 .art-footer__fine {
-    font-size: .78rem;
-    line-height: 1.7;
-    opacity: .92;
+    margin-top: 32px;
+    max-width: 360px;
+    font-size: 11px;
+    line-height: 1.5;
+    opacity: .75;
 }
 
 .art-footer__fine p { margin: 0; }
 
-.art-footer__addr { display: block; }
+.art-footer__fine a { color: inherit; text-decoration: none; }
 
-.art-footer__fine p,
-.art-footer__fine a {
-    text-shadow: 0 0 4px rgba(255, 253, 240, .95), 0 0 12px rgba(255, 253, 240, .85);
-}
-
-/* Phone: the same top edge of the same panel, a little taller than half so the
-   links and the operator lines still fit on the parchment. */
+/* Phone: the clear parchment at 390 is 264px wide, so the block is capped
+   there and the routes go two to a row. The band grows to hold the lines. */
 @media (max-width: 760px) {
-    .art-footer { height: 62vw; }
+    .art-footer { height: 74vw; }
 
     .art-footer__inner {
-        padding: 3.2rem 1.1rem .8rem;
-        gap: .6rem;
+        max-width: 264px;
+        padding: calc(74vw * 0.30) 0 1rem;
+        transform: none;
     }
 
-    .art-footer__mark { width: 48px; }
+    .art-footer__mark { width: 76px; }
 
-    .art-footer__sign { font-size: .58rem; margin-top: .3rem; }
+    .art-footer__sign { font-size: 12.5px; }
 
-    .art-footer__nav ul { gap: .1rem .7rem; }
+    .art-footer__nav {
+        margin-top: 22px;
+        gap: 10px 24px;
+        max-width: 264px;
+    }
 
-    .art-footer__nav a { font-size: .7rem; line-height: 1.45; }
+    .art-footer__group {
+        gap: 4px 16px;
+        max-width: 264px;
+    }
 
-    .art-footer__fine { font-size: .52rem; line-height: 1.5; }
+    .art-footer__nav a { font-size: 12.5px; }
+
+    .art-footer__fine {
+        margin-top: 26px;
+        max-width: 264px;
+        font-size: 10.5px;
+        line-height: 1.5;
+    }
 }
