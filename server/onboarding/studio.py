@@ -10,8 +10,10 @@ is what writes the enrollment and the starting lesson. This flow closes the
 setup with the plan the new account starts on.
 """
 
-from flask import (Blueprint, jsonify, redirect, render_template, request,
-                   url_for)
+import os
+
+from flask import (Blueprint, current_app, jsonify, redirect, render_template,
+                   request, url_for)
 
 from ..models import _utcnow, db
 from ..session import current_user, is_safe_next, login_required
@@ -54,6 +56,19 @@ def clean_answers(payload):
     return plan
 
 
+def asset_version():
+    """The bundle's timestamp, for the page's cache-busting query.
+
+    The flow is one file that gets replaced whole, so the mtime is a good
+    enough version: a rebuild always changes it.
+    """
+    path = os.path.join(current_app.static_folder, "studio", "onboarding.js")
+    try:
+        return int(os.path.getmtime(path))
+    except OSError:
+        return 0
+
+
 def destination(user, nxt=None):
     """Where the user goes once the flow is behind them."""
     if user.needs_onboarding:
@@ -72,7 +87,8 @@ def page():
     if not user.needs_studio_onboarding:
         return redirect(destination(user, nxt))
     return render_template("onboarding_studio.html", user=user,
-                           next_url=destination(user, nxt))
+                           next_url=destination(user, nxt),
+                           asset_version=asset_version())
 
 
 @studio_bp.route("/api/onboarding/studio/complete", methods=["POST"])
