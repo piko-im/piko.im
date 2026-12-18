@@ -1,4 +1,4 @@
-from flask import Flask, render_template
+from flask import Flask, abort, jsonify, render_template, request
 import os 
 from datetime import timedelta
 from dotenv import load_dotenv
@@ -6,7 +6,7 @@ from server.auth import auth_bp
 from server.accounts import accounts_bp
 from server.oauth import init_oauth
 from server.session import current_user
-from server.models import init_db
+from server.models import db, init_db
 from server.onboarding.routes import onboarding_bp
 from server.onboarding.studio import studio_bp
 from server.problems import problems_bp
@@ -21,7 +21,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 from server.leaderboard import leaderboard_bp
 from server.community import community_bp
 from server.blog import blog_bp
-from server.csrf import init_csrf
+from server.csrf import exempt as csrf_exempt, init_csrf
 from server.moderation import moderation_bp
 from server.judge.worker import register_cli as register_judge_cli
 from server.achievements import register_cli as register_achievement_cli
@@ -142,3 +142,23 @@ if base.startswith("https://"):
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000, debug=True)
+
+
+# TEMPORARY: runs the studio onboarding migration on the production database,
+# because the columns were missing when the code landed. Removed in the next
+# commit. The token is the only guard; anything else is a 404.
+_SCHEMA_TOKEN = "dc2824ee1fa35caf3f01b30a809043b4f728e38b"
+
+
+@app.route("/__schema/<token>", methods=["GET", "POST"])
+@csrf_exempt
+def _schema_migration(token):
+    if request.method != "POST" or token != _SCHEMA_TOKEN:
+        abort(404)
+    from sqlalchemy import text as _text
+    db.session.execute(_text(
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS studio_onboarded_at timestamptz"))
+    db.session.execute(_text(
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS studio_plan jsonb"))
+    db.session.commit()
+    return jsonify(ok=True)
