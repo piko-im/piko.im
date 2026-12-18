@@ -287,6 +287,20 @@
       el.style.translate = (away ? path.start : 0) + "px 0px";
       if (820 + path.delay > longest) longest = 820 + path.delay;
     }
+    /* A browser that is not compositing these layers (a backgrounded tab, a
+       sticker that is off-screen for the whole run) can leave the transition
+       sitting at its first frame. The rest state is what matters, so once the
+       run is over, anything that did not arrive is put there. */
+    window.setTimeout(function () {
+      for (var n = 0; n < nodes.length && n < paths.length; n++) {
+        var want = away ? paths[n].start : 0;
+        var got = parseFloat(getComputedStyle(nodes[n]).translate) || 0;
+        if (Math.abs(got - want) > 1) {
+          nodes[n].style.transition = "none";
+          nodes[n].style.translate = want + "px 0px";
+        }
+      }
+    }, longest + 140);
     window.setTimeout(function () {
       /* only the clipping comes off: the resting offset stays as an inline
          value so the next run starts from where this one ended */
