@@ -129,11 +129,11 @@
 /* Phone: the clear parchment at 390 is 264px wide, so the block is capped
    there and the routes go two to a row. The band grows to hold the lines. */
 @media (max-width: 760px) {
-    .art-footer { height: 74vw; }
+    .art-footer { height: 96vw; }
 
     .art-footer__inner {
         max-width: 264px;
-        padding: calc(74vw * 0.30) 0 1rem;
+        padding: calc(96vw * 0.24) 0 1.1rem;
         transform: none;
     }
 
