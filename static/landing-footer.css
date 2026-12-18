@@ -121,10 +121,10 @@
 /* Phone: the same top edge of the same panel, a little taller than half so the
    links and the operator lines still fit on the parchment. */
 @media (max-width: 760px) {
-    .art-footer { height: 72vw; }
+    .art-footer { height: 62vw; }
 
     .art-footer__inner {
-        padding: 3.4rem 1.5rem .9rem;
+        padding: 3.2rem 1.1rem .8rem;
         gap: .6rem;
     }
 
@@ -136,5 +136,5 @@
 
     .art-footer__nav a { font-size: .7rem; line-height: 1.45; }
 
-    .art-footer__fine { font-size: .55rem; line-height: 1.5; }
+    .art-footer__fine { font-size: .52rem; line-height: 1.5; }
 }
