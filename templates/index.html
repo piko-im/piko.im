@@ -6,7 +6,6 @@
    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
    <link rel="stylesheet" href="{{ url_for('static', filename='legal.css') }}">
    <link rel="stylesheet" href="{{ url_for('static', filename='paper-crumple.css') }}">
-   <link rel="stylesheet" href="{{ url_for('static', filename='landing-world.css') }}">
    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
 {% endblock head %}
 
@@ -170,42 +169,6 @@
     <p class="paper-loop__static" aria-hidden="true">read less · build more · ship something</p>
   </div>
 </section>
-
-{# The breath between the letter and the end of the page. There is nothing here
-   to read: the painting carries on out of the ribbon's fade, the same fog keeps
-   drifting, and one lantern keeps a light low in the frame. Decorative end to
-   end, so it stays out of the accessibility tree; the letter above and the
-   footer below carry the page. #}
-<section class="breath" aria-hidden="true">
-  <div class="breath__world"></div>
-  <div class="breath__shade"></div>
-  <div class="breath-fog breath-fog--a"></div>
-  <div class="breath-fog breath-fog--b"></div>
-  <div class="breath__lantern">
-    <span class="breath__halo"></span>
-    <svg class="breath__lamp" viewBox="0 0 18 22" focusable="false">
-      <rect x="0" y="18" width="18" height="4" fill="#12162f"/>
-      <rect x="0" y="18" width="18" height="1" fill="#222a5c"/>
-      <g fill="#2a2140">
-        <rect x="8" y="1" width="2" height="1"/>
-        <rect x="6" y="2" width="6" height="1"/>
-        <rect x="5" y="3" width="1" height="11"/>
-        <rect x="12" y="3" width="1" height="11"/>
-        <rect x="5" y="14" width="8" height="1"/>
-        <rect x="6" y="15" width="1" height="3"/>
-        <rect x="11" y="15" width="1" height="3"/>
-      </g>
-      <rect x="6" y="3" width="6" height="11" fill="#ffcf86"/>
-      <rect class="breath__flame" x="7" y="5" width="4" height="7" fill="#fff6d8"/>
-    </svg>
-  </div>
-</section>
-{# The "Land Jobs in" section is parked, not deleted. It comes back by setting
-   show_land_jobs to true, or by passing it from the route; the markup, the
-   artwork and its CSS all stay exactly as they were, and the logo marquee and
-   the drawn underline are already null-safe when the section is absent. #}
-{% set show_land_jobs = false %}
-{% if show_land_jobs %}
 <section class="section-2">
   <h1 class="h11" data-aos="fade" data-aos-delay="200" >Land Jobs in</h1>
   <h1 class="h12" data-aos="fade-up" data-aos-delay="300" >Your favorite firms</h1>
@@ -284,9 +247,8 @@
         </div>
     </div>
 </section>
-{% endif %}
 
-{% include "_world-footer.html" %}
+{% include "_footer.html" %}
 {% endblock content %}
 
 {% block js %}
