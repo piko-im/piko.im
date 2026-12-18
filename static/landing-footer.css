@@ -7,7 +7,9 @@
     position: relative;
     z-index: 2;
     height: 35.36vw;
-    background: #efe6d0;
+    /* transparent, so the artwork's curved top corners show the page behind
+       them instead of a cream strip sitting above the frame */
+    background: transparent;
     color: #3a2416;
     isolation: isolate;
 }
@@ -59,13 +61,13 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 1.1rem;
+    gap: 1.5rem;
     text-align: center;
 }
 
 .art-footer__mark {
     display: block;
-    width: clamp(66px, 5.4vw, 92px);
+    width: clamp(96px, 8.4vw, 148px);
     height: auto;
     margin: 0 auto;
     filter: drop-shadow(0 0 7px rgba(255, 253, 240, .95));
@@ -73,9 +75,9 @@
 
 .art-footer__sign {
     margin: .4rem 0 0;
-    font-size: .72rem;
-    letter-spacing: .01em;
-    opacity: .8;
+    font-size: .88rem;
+    letter-spacing: .02em;
+    opacity: .86;
     text-shadow: 0 0 4px rgba(255, 253, 240, .95), 0 0 12px rgba(255, 253, 240, .85);
 }
 
@@ -86,12 +88,12 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: .3rem 1.35rem;
+    gap: .9rem 1.9rem;
 }
 
 .art-footer__nav a {
-    font-size: .9rem;
-    line-height: 1.5;
+    font-size: 1rem;
+    line-height: 1.6;
 }
 
 .art-footer__nav a,
@@ -110,8 +112,8 @@
 }
 
 .art-footer__fine {
-    font-size: .72rem;
-    line-height: 1.6;
+    font-size: .78rem;
+    line-height: 1.7;
     opacity: .92;
 }
 

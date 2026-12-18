@@ -71,3 +71,9 @@
     .art-footer__clip { filter: drop-shadow(0 -14px 26px rgba(12, 7, 3, .42))
                                 drop-shadow(0 -4px 8px rgba(12, 7, 3, .34)); }
 }
+
+/* The page under the footer: the artwork's own parchment, so the strip the
+   layout leaves under the panel never shows the site's navy through it. */
+html[data-theme="light"]:has(main.landing) body {
+    background: #efe6d0;
+}
