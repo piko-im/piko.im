@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#0a0a2e">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <link rel="icon" type="image/png" href="{{ url_for('static', filename='studio/favicon.png') }}">
+    {# piko's own favicon, the same file the landing and the app load. #}
+    <link rel="shortcut icon" href="https://user-cdn.hackclub-assets.com/01a09ef4-95a9-7c17-a846-7fdc19de52aa/Untitled%20design%20(52).png" type="image/x-icon">
     <title>piko</title>
     {# The flow brings its own stylesheets. It does not load theme.css, app.css
        or anything else from the app, so none of its classes can collide. #}
@@ -45,7 +46,13 @@
         transform: translate3d(-100px, -100px, 0);
         display: none;
       }
-      @media (hover: hover) and (pointer: fine) { #custom-cursor { display: block; } }
+      /* Where his cursor is drawn, the system one steps aside, exactly as it
+         does on the landing (app.css). Touch widths keep the native pointer and
+         never get the custom one. */
+      @media (hover: hover) and (pointer: fine) {
+        html, body, html body * { cursor: none !important; }
+        #custom-cursor { display: block; }
+      }
     </style>
     <div id="root"></div>
     <noscript>
