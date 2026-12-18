@@ -131,6 +131,19 @@
 @media (max-width: 760px) {
     .art-footer { height: 96vw; }
 
+    /* the artwork is only 276px tall at 390 wide, so a taller band would run
+       out of panel and show the page under it. It is scaled to the band's
+       height and centred, which crops the outer vines rather than leaving a
+       hole at the bottom. */
+    .art-footer__plate,
+    .art-footer__overlay {
+        width: auto;
+        height: 100%;
+        max-width: none;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
     .art-footer__inner {
         max-width: 264px;
         padding: calc(96vw * 0.24) 0 1.1rem;
