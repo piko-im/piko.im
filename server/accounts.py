@@ -140,6 +140,8 @@ def password_login():
         target = url_for("accounts.onboarding", next=nxt)
     elif user.needs_questionnaire:
         target = url_for("onboarding.page")
+    elif user.needs_studio_onboarding:
+        target = url_for("studio.page", next=nxt)
     else:
         target = nxt if is_safe_next(nxt) else url_for("dashboard.index")
 
@@ -193,6 +195,8 @@ def login_key_finish():
         target = url_for("accounts.onboarding", next=nxt)
     elif user.needs_questionnaire:
         target = url_for("onboarding.page")
+    elif user.needs_studio_onboarding:
+        target = url_for("studio.page", next=nxt)
     else:
         target = nxt if is_safe_next(nxt) else url_for("dashboard.index")
     return jsonify(ok=True, redirect=target)
@@ -234,6 +238,8 @@ def two_factor():
             target = url_for("accounts.onboarding", next=nxt)
         elif user.needs_questionnaire:
             target = url_for("onboarding.page")
+        elif user.needs_studio_onboarding:
+            target = url_for("studio.page", next=nxt)
         else:
             target = nxt if is_safe_next(nxt) else url_for("dashboard.index")
 
@@ -333,4 +339,6 @@ def onboarding():
     complete_profile(user, username, interests)
     if user.needs_questionnaire:
         return redirect(url_for("onboarding.page"))
+    if user.needs_studio_onboarding:
+        return redirect(url_for("studio.page", next=nxt))
     return redirect(nxt if is_safe_next(nxt) else url_for("dashboard.index"))

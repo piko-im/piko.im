@@ -128,6 +128,8 @@ def callback(provider):
         target = url_for("accounts.onboarding", next=nxt)
     elif user.needs_questionnaire:
         target = url_for("onboarding.page")
+    elif user.needs_studio_onboarding:
+        target = url_for("studio.page", next=nxt)
     else:
         target = nxt if is_safe_next(nxt) else url_for("dashboard.index")
 
@@ -173,6 +175,8 @@ def passkey_finish():
         target = url_for("accounts.onboarding")
     elif user.needs_questionnaire:
         target = url_for("onboarding.page")
+    elif user.needs_studio_onboarding:
+        target = url_for("studio.page")
     else:
         target = url_for("dashboard.index")
     return jsonify(ok=True, redirect=target)
