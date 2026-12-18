@@ -79,7 +79,11 @@
     <span class="highlight4">.</span>
 </h1>
     <div class="hero-cta">
-      <a class="hero-demo" href="#" aria-label="Try it out">
+      {# Signed out this is the start of the flow: the login page, which sends
+         them on to it. Signed in, straight into it. #}
+      <a class="hero-demo"
+         href="{{ url_for('studio.page') if current_user() else url_for('auth.login_page', next=url_for('studio.page')) }}"
+         aria-label="Try it out">
         <span>Try it out</span>
       </a>
       <p class="hero-note">no login required</p>
