@@ -18,7 +18,7 @@
 
   var COVER = 420;   /* one pixel's own travel, must match the CSS duration */
   var SPREAD = 320;  /* how far the per-pixel start times are spread */
-  var HOLD = 700;    /* how long the covered state is held */
+  var HOLD = 9000;   /* TEMPORARY, for the capture: how long the covered state is held */
 
   var built = false;
   var fired = false;
