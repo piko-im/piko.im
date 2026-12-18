@@ -90,3 +90,10 @@ html[data-theme="light"]:has(main.landing) body {
 .paper-section {
     overflow: hidden;
 }
+
+/* The hero's gradient canvas is taller than the hero on a phone, and its
+   overflow was the extra 10px the page carried past the footer - which read as
+   a cream strip under the panel. It is clipped to the hero now. */
+.landing .hero {
+    overflow: hidden;
+}

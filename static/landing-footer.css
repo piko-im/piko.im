@@ -129,7 +129,7 @@
 /* Phone: the clear parchment at 390 is 264px wide, so the block is capped
    there and the routes go two to a row. The band grows to hold the lines. */
 @media (max-width: 760px) {
-    .art-footer { height: 96vw; }
+    .art-footer { height: 104vw; }
 
     /* the artwork is only 276px tall at 390 wide, so a taller band would run
        out of panel and show the page under it. It is scaled to the band's
@@ -146,7 +146,7 @@
 
     .art-footer__inner {
         max-width: 264px;
-        padding: calc(96vw * 0.24) 0 1.1rem;
+        padding: calc(104vw * 0.23) 0 1.1rem;
         transform: none;
     }
 
