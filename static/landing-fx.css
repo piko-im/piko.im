@@ -1,36 +1,6 @@
-/* Two effects ported from the React Bits library into the page's own vanilla
-   world: the pixel seam at the top of the letter section, and the progressive
-   blur that replaces the footer's shadow band. */
-
-/* --- Pixel seam -----------------------------------------------------------
-   The join between the hero's pixel field and the painting is covered by a
-   grid of the hero's own navy squares, which pop in and then clear, so the
-   painting is revealed rather than faded in. Decorative: no content, no
-   pointer. The grid is built by static/pixel-seam.js; with no JS, or with
-   reduced motion, this layer stays empty and the existing cross-fade is what
-   you see. */
-.pixel-seam {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 34vh;
-    z-index: 8;
-    display: grid;
-    grid-template-columns: repeat(var(--pixel-cols, 24), 1fr);
-    grid-auto-rows: 1fr;
-    overflow: hidden;
-    pointer-events: none;
-}
-
-.pixel-seam span {
-    display: block;
-    background: #0a0a2e;
-    transform: scale(0);
-    transform-origin: 50% 50%;
-    will-change: transform;
-    transition: transform .42s cubic-bezier(.3, .9, .2, 1);
-}
+/* The progressive blur that replaces the footer's shadow band, ported from the
+   React Bits library into the page's own CSS, plus the two overflow fixes the
+   landing page needed at the bottom edge. */
 
 /* --- Progressive blur on the footer's top edge ----------------------------
    A stack of thin strips, each blurring what is behind it a little more and

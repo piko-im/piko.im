@@ -92,8 +92,6 @@
    so it can be dropped without touching the painting, and the sheet is its own
    layer so the copy can later sit straight on the painting instead. #}
 <section class="paper-section" aria-label="Interactive paper">
-  {# the hero's pixel field dissolving into the painting; built by pixel-seam.js #}
-  <div class="pixel-seam" aria-hidden="true"></div>
   <div class="paper-section-ground" aria-hidden="true"></div>
   {# The fog layers are irregular gradient clusters pushed through this filter.
      feTurbulence plus feDisplacementMap bends their smooth elliptical edges into
@@ -186,7 +184,6 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='vendor/sticker-peel.css') }}">
 <script defer src="{{ url_for('static', filename='vendor/sticker-peel.js') }}"></script>
 <script defer src="{{ url_for('static', filename='hero-stickers.js') }}?v=18"></script>
-<script defer src="{{ url_for('static', filename='pixel-seam.js') }}?v=1"></script>
 <script>
   const galleryTrack = document.querySelector("#companies .track");
   if (galleryTrack && galleryTrack.children.length === 2) {
