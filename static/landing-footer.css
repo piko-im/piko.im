@@ -6,7 +6,6 @@
 .art-footer {
     position: relative;
     z-index: 2;
-    overflow: hidden;
     height: 35.36vw;
     background: #efe6d0;
     color: #3a2416;
@@ -15,6 +14,16 @@
 
 /* Same elevation shadow as the company section's .imf, so the panel reads as
    lifted over the page the same way that section does. */
+/* the panel is clipped to its top half here, so the artwork can run off the
+   bottom of the page without the footer box ever growing */
+.art-footer__clip {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    z-index: -2;
+    pointer-events: none;
+}
+
 .art-footer__plate,
 .art-footer__overlay {
     position: absolute;
@@ -30,9 +39,6 @@
 
 .art-footer__plate {
     z-index: -2;
-    filter: drop-shadow(0 -14px 26px rgba(12, 7, 3, .42))
-            drop-shadow(0 -4px 8px rgba(12, 7, 3, .34))
-            drop-shadow(0 18px 36px rgba(12, 7, 3, .45));
 }
 
 .art-footer__overlay {

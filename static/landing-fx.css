@@ -1,0 +1,73 @@
+/* Two effects ported from the React Bits library into the page's own vanilla
+   world: the pixel seam at the top of the letter section, and the progressive
+   blur that replaces the footer's shadow band. */
+
+/* --- Pixel seam -----------------------------------------------------------
+   The join between the hero's pixel field and the painting is covered by a
+   grid of the hero's own navy squares, which pop in and then clear, so the
+   painting is revealed rather than faded in. Decorative: no content, no
+   pointer. The grid is built by static/pixel-seam.js; with no JS, or with
+   reduced motion, this layer stays empty and the existing cross-fade is what
+   you see. */
+.pixel-seam {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 34vh;
+    z-index: 8;
+    display: grid;
+    grid-template-columns: repeat(var(--pixel-cols, 24), 1fr);
+    grid-auto-rows: 1fr;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.pixel-seam span {
+    display: block;
+    background: #0a0a2e;
+    transform: scale(0);
+    transform-origin: 50% 50%;
+    will-change: transform;
+    transition: transform .42s cubic-bezier(.3, .9, .2, 1);
+}
+
+/* --- Progressive blur on the footer's top edge ----------------------------
+   A stack of thin strips, each blurring what is behind it a little more and
+   masked so only the middle of its own strip shows, which ramps the blur
+   instead of stepping it. Sits above the footer's top edge, so what it blurs
+   is the page above the panel. */
+.art-footer__blur {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(-1 * var(--blur-height, 72px));
+    height: var(--blur-height, 72px);
+    display: flex;
+    flex-direction: column;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.art-footer__blur i {
+    flex: 1 1 0;
+    display: block;
+    -webkit-backdrop-filter: blur(var(--blur-amount, 2px));
+    backdrop-filter: blur(var(--blur-amount, 2px));
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 40%, #000 60%, transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 40%, #000 60%, transparent);
+}
+
+/* No backdrop-filter: the panel's own shadow carries the edge instead. */
+@supports not ((-webkit-backdrop-filter: blur(2px)) or (backdrop-filter: blur(2px))) {
+    .art-footer__blur { display: none; }
+    .art-footer__clip { filter: drop-shadow(0 -14px 26px rgba(12, 7, 3, .42))
+                                drop-shadow(0 -4px 8px rgba(12, 7, 3, .34)); }
+}
+
+/* Phones: no backdrop-filter layers at all, the static shadow keeps the edge. */
+@media (max-width: 760px) {
+    .art-footer__blur { display: none; }
+    .art-footer__clip { filter: drop-shadow(0 -14px 26px rgba(12, 7, 3, .42))
+                                drop-shadow(0 -4px 8px rgba(12, 7, 3, .34)); }
+}

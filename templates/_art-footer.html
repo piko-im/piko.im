@@ -13,10 +13,26 @@
     Every link is a real route, and the operator details a payment reviewer
     reads stay on the page. -#}
 <footer class="art-footer" id="site-footer">
-  <img class="art-footer__plate" aria-hidden="true" alt=""
-       src="https://cdn.hackclub.com/01a27959-02e9-7c83-8580-d086fcf6a754/main.avif">
-  <img class="art-footer__overlay" aria-hidden="true" alt=""
-       src="https://cdn.hackclub.com/01a27961-1e9b-72b7-b1b6-b88bc63cdaea/main.avif">
+  {# the panel itself, clipped to the top half of the artwork #}
+  <div class="art-footer__clip" aria-hidden="true">
+    <img class="art-footer__plate" alt=""
+         src="https://cdn.hackclub.com/01a27959-02e9-7c83-8580-d086fcf6a754/main.avif">
+    <img class="art-footer__overlay" alt=""
+         src="https://cdn.hackclub.com/01a27961-1e9b-72b7-b1b6-b88bc63cdaea/main.avif">
+  </div>
+
+  {# Progressive blur over the panel's top edge, so the page above softens into
+     it instead of sitting behind a shadow band. Built as strips by CSS; it
+     disappears, and the panel's own shadow takes over, where backdrop-filter is
+     missing or on a phone. #}
+  <div class="art-footer__blur" aria-hidden="true">
+    <i style="--blur-amount:.6px"></i>
+    <i style="--blur-amount:1.2px"></i>
+    <i style="--blur-amount:2px"></i>
+    <i style="--blur-amount:3.2px"></i>
+    <i style="--blur-amount:5px"></i>
+    <i style="--blur-amount:7px"></i>
+  </div>
 
   <div class="art-footer__inner">
     <div class="art-footer__brand">
