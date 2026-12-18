@@ -80,13 +80,23 @@ def destination(user, nxt=None):
 
 
 @studio_bp.route("/onboarding/studio/")
-@login_required
 def page():
     user = current_user()
     nxt = request.args.get("next")
+
+    # The demo, for anyone: the landing page's "Try it out" opens this. Same
+    # screens, no account, and nothing is recorded - the page carries no
+    # completion URL, so the flow never posts.
+    if request.args.get("preview") == "1":
+        return render_template("onboarding_studio.html", user=user, preview=True,
+                               next_url=url_for("dashboard.index"),
+                               asset_version=asset_version())
+
+    if user is None:
+        return redirect(url_for("auth.login_page", next=request.path))
     if not user.needs_studio_onboarding:
         return redirect(destination(user, nxt))
-    return render_template("onboarding_studio.html", user=user,
+    return render_template("onboarding_studio.html", user=user, preview=False,
                            next_url=destination(user, nxt),
                            asset_version=asset_version())
 

@@ -13,12 +13,14 @@
       // What the flow needs to know to finish inside the app instead of
       // offering the sign-in buttons it shows when it runs on its own.
       window.PIKO_STUDIO = {
+        assetBase: {{ url_for('static', filename='studio/')|tojson }},
+        {%- if not preview %}
         completeUrl: {{ url_for('studio.complete')|tojson }},
         nextUrl: {{ next_url|tojson }},
         csrfToken: {{ csrf_token()|tojson }},
-        assetBase: {{ url_for('static', filename='studio/')|tojson }},
-        name: {{ (user.name or '')|tojson }},
-        username: {{ (user.username or '')|tojson }}
+        {%- endif %}
+        name: {{ ((user.name if user else '') or '')|tojson }},
+        username: {{ ((user.username if user else '') or '')|tojson }}
       };
     </script>
     {# The bundle is replaced whole on a rebuild, so the page pins it to the
