@@ -1858,3 +1858,21 @@ html.cta-wait .hero-note { opacity: 0; }
     border-radius: 2px;
     color: transparent;
 }
+
+/* The fog's bottom edge stops at the section's own bottom edge.
+   It used to hang 14% below, which made the document taller than the footer and
+   left a strip under the panel, and clipping the section to fix that also cut
+   the fog off the top of the section - which is the join with the hero. The top
+   bleed is the part that matters, so the bottom of the layer's box is pinned to
+   the section's bottom instead: the fog keeps its banks on the join, and nothing
+   paints past the section. */
+.paper-section-fog {
+    inset: -14% -10% 0 -10%;
+}
+
+/* The clusters inside each fog layer hang 16% past its box in every direction;
+   the bottom is pinned for the same reason as the layer's own bottom. */
+.paper-section-fog::before,
+.paper-section-fog::after {
+    inset: -16% -12% 0 -12%;
+}
