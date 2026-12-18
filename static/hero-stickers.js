@@ -246,10 +246,12 @@
   var IN_EASE = "cubic-bezier(.2, 1.06, .32, 1)";
   var OUT_EASE = "cubic-bezier(.68, -.06, .8, 1)"; /* IN_EASE, time-reversed */
 
-  /* The same start offsets the entrance used, recomputed from the live layout
-     so a resize between arriving and leaving cannot send one the wrong way. */
-  function travel() {
-    var layout = place();
+  /* Where each sticker sits relative to its own side of the screen, worked out
+     once from the layout that was just mounted. This is deliberately not
+     recomputed while the page is scrolled: place() re-stages the host, and
+     re-staging it mid-scroll would move the stage into whatever section is on
+     screen. */
+  function pathsFrom(layout) {
     if (!layout || !layout.items.length) return null;
     var box = host.getBoundingClientRect();
     var midX = box.width / 2;
@@ -268,10 +270,7 @@
   function run(away) {
     if (reduce.matches) return;
     if (host.getAttribute("data-entered") !== "1") return;
-    /* the exit stores where each sticker left from; the return reuses it if
-       the layout cannot be read at that moment, so they never get stranded */
-    var paths = travel() || lastPaths;
-    if (paths && away) lastPaths = paths;
+    var paths = lastPaths;
     var nodes = host.children;
     if (!paths || !nodes.length) return;
     host.style.overflow = "hidden";
@@ -302,9 +301,9 @@
       }
     }, longest + 140);
     window.setTimeout(function () {
-      /* only the clipping comes off: the resting offset stays as an inline
-         value so the next run starts from where this one ended */
-      host.style.overflow = "";
+      /* the clipping stays on while they are away, so a sticker cannot drift
+         over the section below; it comes off once they are back home */
+      host.style.overflow = away ? "hidden" : "";
     }, longest + 80);
   }
 
@@ -338,6 +337,7 @@
   function mount(force) {
     var layout = place();
     if (!layout || !layout.items.length) return false;
+    lastPaths = pathsFrom(layout);
     var k = key(layout);
     if (!force && root && k === lastKey) return true;
     lastKey = k;
