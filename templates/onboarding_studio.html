@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0a0a2e">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>piko</title>
+    {# The flow brings its own stylesheets. It does not load theme.css, app.css
+       or anything else from the app, so none of its classes can collide. #}
+    <script>
+      // What the flow needs to know to finish inside the app instead of
+      // offering the sign-in buttons it shows when it runs on its own.
+      window.PIKO_STUDIO = {
+        completeUrl: {{ url_for('studio.complete')|tojson }},
+        nextUrl: {{ next_url|tojson }},
+        csrfToken: {{ csrf_token()|tojson }},
+        assetBase: {{ url_for('static', filename='studio/')|tojson }},
+        name: {{ (user.name or '')|tojson }},
+        username: {{ (user.username or '')|tojson }}
+      };
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='studio/onboarding.css') }}">
+    <script type="module" src="{{ url_for('static', filename='studio/onboarding.js') }}"></script>
+</head>
+<body>
+    <div id="root"></div>
+    <noscript>
+        <p>This part needs JavaScript. Turn it on and reload.</p>
+    </noscript>
+</body>
+</html>

@@ -248,6 +248,8 @@ def index():
         return redirect(url_for("accounts.onboarding", next=url_for("dashboard.index")))
     if user.needs_questionnaire:
         return redirect(url_for("onboarding.page"))
+    if user.needs_studio_onboarding:
+        return redirect(url_for("studio.page", next=url_for("dashboard.index")))
     return render_template("dashboard.html", **_dashboard_data(user))
 
 

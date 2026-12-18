@@ -54,6 +54,10 @@ class User(db.Model):
     backup_codes = db.Column(ARRAY(db.Text), nullable=False,server_default="{}", default=list)
     preferred_language = db.Column(db.String(16))
     onboarded_at = db.Column(db.DateTime(timezone=True))
+    # The plan onboarding (server/onboarding/studio.py) is its own gate: a user
+    # can have finished the questionnaire and not this, or the other way round.
+    studio_onboarded_at = db.Column(db.DateTime(timezone=True))
+    studio_plan = db.Column(JSONB)
     identities = db.relationship(
         "OAuthIdentity", back_populates="user", cascade="all, delete-orphan"
     )
@@ -106,6 +110,10 @@ class User(db.Model):
     @property
     def needs_questionnaire(self):
         return self.onboarded_at is None
+
+    @property
+    def needs_studio_onboarding(self):
+        return self.studio_onboarded_at is None
 
     @property
     def email_verified(self):
