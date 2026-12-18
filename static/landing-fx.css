@@ -54,11 +54,31 @@ html[data-theme="light"]:has(main.landing) body {
     background: #efe6d0;
 }
 
-/* The letter section's fog layers hang ~240px past the section's own box, which
-   was what made the document taller than the footer and left a navy strip under
-   the panel. The section clips them now. */
+/* The section's fog hangs past its own box, and that overflow was what made the
+   document taller than the footer and left a strip under the panel. Clipping the
+   section fixes the page but also cuts the fog off exactly where it meets the
+   hero, so the join loses its mist. The mist is therefore painted on the other
+   side of the join as well: a bank inside the hero, at its bottom edge, which
+   the hero's own clip stops dead at the section. Two banks meeting on the line
+   read as one soft join. */
 .paper-section {
     overflow: hidden;
+}
+
+.hero-seam-fog {
+    position: absolute;
+    left: -6%;
+    right: -6%;
+    bottom: 0;
+    height: 26vh;
+    z-index: 1;
+    pointer-events: none;
+    background:
+        radial-gradient(58% 34% at 34% 100%, rgba(255, 252, 248, .58) 0%, rgba(255, 252, 248, .22) 45%, rgba(255, 252, 248, 0) 78%),
+        radial-gradient(48% 26% at 72% 96%, rgba(255, 250, 246, .5) 0%, rgba(255, 250, 246, .16) 48%, rgba(255, 250, 246, 0) 80%),
+        radial-gradient(70% 22% at 50% 104%, rgba(250, 246, 255, .42) 0%, rgba(250, 246, 255, 0) 74%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, .55) 42%, #000 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, .55) 42%, #000 100%);
 }
 
 /* The hero's gradient canvas is taller than the hero on a phone, and its
