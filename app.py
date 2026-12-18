@@ -1,4 +1,4 @@
-from flask import Flask, render_template
+from flask import Flask, render_template, send_from_directory
 import os 
 from datetime import timedelta
 from dotenv import load_dotenv
@@ -127,6 +127,12 @@ traffic_mod.install(app)
 traffic_mod.register_cli(app)
 importer.register_cli(app)
 dbgaurd.install(app)
+
+
+@app.route("/landing/<path:filename>")
+def landing_file(filename):
+    """The landing page's own scripts, served at the path its markup names."""
+    return send_from_directory(os.path.join(app.static_folder, "landing"), filename)
 
 
 @app.errorhandler(404)

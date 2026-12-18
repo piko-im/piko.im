@@ -9,6 +9,9 @@
    <link rel="stylesheet" href="{{ url_for('static', filename='landing-footer.css') }}">
    <link rel="stylesheet" href="{{ url_for('static', filename='landing-fx.css') }}">
    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+   {# The hand-off from the landing hero into the demo. #}
+   <link rel="stylesheet" href="/landing/piko-enter.css">
+   <script defer src="/landing/piko-enter.js"></script>
 {% endblock head %}
 
 {% block content %}
@@ -80,8 +83,12 @@
 </h1>
     <div class="hero-cta">
       {# The caption promises no account, so this opens the flow as a demo:
-         same screens, nothing recorded, no login. #}
-      <a class="hero-demo" href="{{ url_for('studio.page', preview=1) }}"
+         same screens, nothing recorded, no login. The script peels the hero and
+         follows data-demo-url; href is the no-JS fallback, and it lands on the
+         same screen. #}
+      <a class="hero-demo"
+         href="{{ url_for('studio.page', preview=1, step='win') }}"
+         data-demo-url="{{ url_for('studio.page', preview=1, step='win') }}"
          aria-label="Try it out">
         <span>Try it out</span>
       </a>

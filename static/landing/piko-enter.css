@@ -1,0 +1,16 @@
+/* piko landing hand-off: the ink sheet that covers the live hero before the
+   flow loads. Nothing here touches the hero's own layout. */
+.piko-enter-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  pointer-events: none;
+  z-index: 2147483000;
+}
+.piko-enter-sparks { z-index: 2147483001; }
+html[data-piko-entering='1'] { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .piko-enter-canvas { display: none !important; }
+}
