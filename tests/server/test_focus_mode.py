@@ -14,9 +14,18 @@ def focus_on(monkeypatch):
 
 
 def test_parked_page_sends_a_learner_to_the_dashboard(client, focus_on):
-    response = client.get("/problems/")
+    # Contests are parked. Practice is not: the dashboard's own buttons open
+    # it, so it was added to OPEN_BLUEPRINTS with the new dashboard, and that
+    # is what this test used to check by accident.
+    response = client.get("/contests/")
     assert response.status_code == 302
     assert response.headers["Location"].endswith("/")
+
+
+def test_pages_the_dashboard_opens_stay_reachable(client, focus_on):
+    # The dashboard's rail opens these in a panel over the path, so they have
+    # to answer a learner even with focus mode on.
+    assert client.get("/problems/").status_code == 200
 
 
 def test_parked_api_answers_404_for_json(client, focus_on):
