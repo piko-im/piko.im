@@ -18,6 +18,17 @@
 
 {# the same page props their Rails controller hands their React page #}
 <script>
+// Fallout's own links, pointed at the piko page that answers them.
+window.__PIKO_ROUTES__ = {
+  profile: "{{ url_for('profile.me') }}",
+  mail: "{{ url_for('notifications.index') }}",
+  docs: "{{ url_for('problems.index') }}",
+  projects: "{{ url_for('problems.my_submissions') }}",
+  shop: "{{ url_for('gamify.coins') }}",
+  clearing: "{{ url_for('community.index') }}"
+};
+</script>
+<script>
 // A missing prop should name itself instead of blanking the page.
 function __deep(o, path) {
   return new Proxy(o, {
@@ -62,6 +73,6 @@ window.__PIKO_PAGE__ = __deep({
   }
 }, 'page');
 </script>
-<script type="module" src="{{ url_for('static', filename='clone/entry-CYyKW9l_.js') }}"></script>
+<script type="module" src="{{ url_for('static', filename='clone/entry-CBByp3Ei.js') }}"></script>
 </body>
 </html>
