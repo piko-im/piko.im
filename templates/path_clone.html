@@ -18,7 +18,18 @@
 
 {# the same page props their Rails controller hands their React page #}
 <script>
-window.__PIKO_PAGE__ = {
+// A missing prop should name itself instead of blanking the page.
+function __deep(o, path) {
+  return new Proxy(o, {
+    get(t, k) {
+      if (typeof k === 'symbol') return t[k];
+      if (!(k in t)) { console.log('PIKO MISSING PROP: ' + path + '.' + String(k)); return __deep([], path + '.' + String(k)); }
+      var v = t[k];
+      return (v && typeof v === 'object') ? __deep(v, path + '.' + String(k)) : v;
+    }
+  });
+}
+window.__PIKO_PAGE__ = __deep({
   component: 'path/index',
   url: '/',
   props: {
@@ -45,7 +56,7 @@ window.__PIKO_PAGE__ = {
     flash: {},
     errors: {}
   }
-};
+}, 'page');
 </script>
 <script type="module" src="{{ url_for('static', filename='clone/entry-CzegPtos.js') }}"></script>
 </body>
