@@ -557,9 +557,7 @@ def _unit_open(track, user, done_ids, unit):
     return unit.id in worldmap.open_ids(worldmap.structure(track, user), done_ids)
 
 
-# The lesson player and the wood are separate pages on this same blueprint.
+# The lesson player is its own page on this same blueprint.
 from . import player as _player  # noqa: E402
-from . import wood as _wood  # noqa: E402
 
 _player.register(learn_bp)
-_wood.register(learn_bp)
