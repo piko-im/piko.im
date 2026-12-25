@@ -93,6 +93,18 @@ def _current_lesson(enrollment, rows, completed):
     return rows[0][0] if rows else None
 
 
+def finished_count(user):
+    """How many lessons the reader has finished in the track they are on.
+
+    The map draws one node per lesson, and the node the reader is up to is the
+    one after the last finished lesson, so this is the number the map needs.
+    """
+    track, _enrollment = _track_for(user)
+    if track is None:
+        return 0
+    return len(_completed_slugs(user, track))
+
+
 def _work_row(user, lesson_id):
     return db.session.execute(
         db.select(LessonWork)

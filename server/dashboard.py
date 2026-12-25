@@ -13,7 +13,7 @@ from .session import current_user, login_required
 from .validators import DAILY_GOAL_CHOICES
 from .activity import heatmap
 from . import companion, economy, mastery, potd, quests, rivals, seasons, recommend
-from .learning import worldmap
+from .learning import player as lesson_player, worldmap
 
 dashboard_bp = Blueprint("dashboard", __name__)
 
@@ -148,6 +148,7 @@ def _dashboard_data(user):
         "current": current,
         "world": _world_for(user, current["track_row"] if current else None),
         "activity": _activity(user),
+        "lessons_finished": lesson_player.finished_count(user),
         "daily_goal": {
             "target_xp": user.daily_goal_xp or 0,
             "earned_xp": today_xp,

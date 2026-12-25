@@ -55,14 +55,17 @@ window.__PIKO_PAGE__ = __deep({
       avatar: {{ (user.avatar_url or url_for('static', filename='fallout/icon/star.webp'))|tojson }},
       is_trial: false
     },
-    has_projects: false,
+    {# Fallout's map counts one node per lesson: count = journal_entry_count + 1
+       when has_projects, and the node at that index is the one the reader is up
+       to. One finished lesson must put that node on the second lesson and leave
+       exactly one behind it marked Completed, so the count is the number of
+       finished lessons, which is journal_entry_count + 1. A reader with nothing
+       finished keeps has_projects false, which is the map as it always was. #}
+    has_projects: {{ 'true' if (lessons_finished|default(0)) > 0 else 'false' }},
     unsubmitted_hours: 0,
     show_feedback_banner: false,
     projects_closed: false,
-    {# The map does not claim progress. Aryan wants the wood exactly as it is:
-       the star where Fallout draws it, Continue here on it, nothing Completed.
-       The player still advances the reader through lessons; the map is scenery. #}
-    journal_entry_count: 0,
+    journal_entry_count: {{ ((lessons_finished|default(0)) - 1) if (lessons_finished|default(0)) > 0 else 0 }},
     critter_variants: [],
     pending_dialog: null,
     mail_intro_id: null,
@@ -82,7 +85,7 @@ window.__PIKO_PAGE__ = __deep({
 }, 'page');
 </script>
 <script type="module" src="{{ url_for('static', filename='clone/entry-Dp1qXahs.js') }}"></script>
-{# A stump opens the lesson player in the panel this page already uses. #}
+{# The Continue here bubble opens the lesson; the star is decoration. #}
 <script defer src="{{ url_for('static', filename='clone/lesson-panel.js') }}"></script>
 <script defer src="{{ url_for('static', filename='clone/map-start.js') }}"></script>
 </body>
