@@ -24,7 +24,17 @@
 <div class="piko-sky" aria-hidden="true"></div>
 <canvas class="piko-handover" id="piko-handover" aria-hidden="true" hidden></canvas>
 <canvas id="sky"></canvas><canvas id="view" aria-label="Skyhold Isles, three-dimensional village. Drag to rotate and scroll to zoom."></canvas>
-<div id="marks"></div><div id="hud">
+<div id="marks"></div><style>
+  /* the way back out of the game, above the HUD and out of its way */
+  .piko-back{position:fixed;left:16px;top:92px;z-index:70;display:inline-flex;align-items:center;gap:7px;
+    padding:9px 14px;border-radius:13px;text-decoration:none;font:700 13px/1 "Safiro",system-ui,sans-serif;
+    color:#43301f;background:rgba(255,250,240,.94);border:2px solid #d9c3a4;box-shadow:0 3px 0 rgba(67,48,31,.28)}
+  .piko-back:hover{background:#fffaf0}
+  .piko-back:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(67,48,31,.28)}
+  @media (max-width:720px){.piko-back{top:78px;left:12px;padding:8px 12px;font-size:12px}}
+</style>
+<div id="hud">
+<a class="piko-back" href="{{ url_for('dashboard.index') }}">&larr; piko</a>
 <button class="player" data-do="profile" aria-label="Player profile"><span class="avatar"><img src="{{ url_for('static', filename='logo.webp') }}" alt=""></span><strong id="level"></strong><span class="info"><b id="name">{{ user.username or user.name or 'Captain' }}</b><span class="rank"><i data-icon="cup" data-size="26"></i><span id="trophies"></span></span></span></button>
 <div class="top"><a class="piko-word piko-home" href="{{ url_for('dashboard.index') }}" aria-label="Back to piko"><img src="{{ url_for('static', filename='logo-mark.png') }}" alt="piko"></a><div id="wallet"></div><button class="square blue" aria-label="Settings" data-do="settings" data-icon="gear"></button></div>
 <div class="side"><button class="square blue" data-do="quests" aria-label="Quests"><i data-icon="quests" data-size="45"></i><em id="qdot"></em><small>Quests</small></button>
