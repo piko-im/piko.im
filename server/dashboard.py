@@ -250,7 +250,11 @@ def index():
         return redirect(url_for("onboarding.page"))
     if user.needs_studio_onboarding:
         return redirect(url_for("studio.page", next=url_for("dashboard.index")))
-    return render_template("dashboard.html", **_dashboard_data(user))
+    # The dashboard is the island, and it needs nothing from the old data
+    # gatherer: the game keeps its own progress in the browser. The classic
+    # dashboard is parked in templates/dashboard_classic.html with its data
+    # behind /api/dashboard, ready for when the learning layer comes back.
+    return render_template("dashboard.html", user=user)
 
 
 @dashboard_bp.route("/api/dashboard")

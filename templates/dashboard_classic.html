@@ -1,0 +1,291 @@
+{% extends "base-dashboard.html" %}
+{% from "_heatmap.html" import heatmap as heatmap_grid %}
+
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+{% endblock head %}
+
+{% block content %}
+{% set goal_pct = (daily_goal.earned_xp / daily_goal.target_xp * 100) | round | int
+                  if daily_goal.target_xp else 0 %}
+{% set level_pct = (progress.into_level / progress.level_span * 100) | round | int
+                   if progress.level_span else 0 %}
+
+<main class="dash" data-api-url="{{ url_for('dashboard.api') }}">
+
+<img class="ribbon rb1" src="https://cdn.hackclub.com/01a12dd7-71c3-753a-a1ee-51d1217588b3/Untitled%20design%20(94).png" alt="">
+<img class="ribbon rb2" src="https://cdn.hackclub.com/01a12dd7-71c3-753a-a1ee-51d1217588b3/Untitled%20design%20(94).png" alt="">
+<img class="ribbon rb3" src="https://cdn.hackclub.com/01a12dd7-71c3-753a-a1ee-51d1217588b3/Untitled%20design%20(94).png" alt="">
+<img class="ribbon rb4" src="https://cdn.hackclub.com/01a12dd7-71c3-753a-a1ee-51d1217588b3/Untitled%20design%20(94).png" alt="">
+<img class="ribbon rb5" src="https://cdn.hackclub.com/01a12dd7-71c3-753a-a1ee-51d1217588b3/Untitled%20design%20(94).png" alt="">
+
+
+  <div class="dash__who">
+      <h1 data-aos="fade-down" class="dash__title">Welcome back, {{ user.username }}</h1>
+      <p data-aos="fade-down" data-aos-delay="150" class="dash__handle">
+        @{{ user.username }}
+        {%- set focus = user.interest_keys | interest_labels %}
+        {%- if focus %} · {{ focus | join(', ') }}{% endif %}
+      </p>
+    </div>
+  
+  <div class="dash__streak" title="Current streak">
+<img class="fire" src="https://cdn.pixabay.com/animation/2025/06/26/05/26/05-26-59-506_512.gif" alt="">
+
+      <div data-aos="fade-in" data-aos-delay="200" >
+        <span class="dash__streak-num">{{ user.streak_days or 0 }}</span>
+        <span class="dash__streak-label">day streak</span>
+        {% if user.streak_best %}
+          <span class="dash__streak-best">best {{ user.streak_best }}</span>
+        {% endif %}
+      </div>
+    </div>
+
+
+  <div class="map" >
+    <div class="lvl1" >
+      <h3 class="lvl11">{{ current.unit.title if current and current.unit else 'No active unit' }}</h3>
+    </div>
+    <div class="lvl2">
+      <h3 class="lvl22">{{ current.upcoming_unit.title if current and current.upcoming_unit else 'No upcoming unit' }}</h3>
+    </div>
+
+  </div>
+
+  <div class="dash__overview">
+    <div class="one">
+      <!-- ---------- level ---------- -->
+      <section data-aos="fade-in" data-aos-delay="200" class="dash__level" aria-labelledby="level-h">
+        <div class="card__head">
+          <h2 class="card__title" id="level-h">Level {{ progress.level }}</h2>
+          <span class="card__meta">
+            {{ progress.xp }} total XP
+            <a class="coinchip" href="{{ url_for('gamify.coins') }}"
+               aria-label="{{ coins }} coins - open your coin ledger">
+              <span class="coinchip__mark" aria-hidden="true">&#9679;</span>{{ coins }}
+            </a>
+          </span>
+        </div>
+        <div class="meter" role="img"
+             aria-label="{{ progress.into_level }} of {{ progress.level_span }} XP toward level {{ progress.level + 1 }}">
+          <span class="meter__fill" style="width: {{ [level_pct, 100] | min }}%"></span>
+        </div>
+        <p class="card__foot">
+          {{ progress.into_level }} / {{ progress.level_span }} XP to level {{ progress.level + 1 }}
+        </p>
+      </section>
+      <section data-aos="fade-in" data-aos-delay="400" class="dash__goal" aria-labelledby="goal-h">
+        <div class="card__head">
+          <h2 class="card__title" id="goal-h">Today's goal</h2>
+          <span class="card__meta">{{ daily_goal.earned_xp }} / {{ daily_goal.target_xp }} XP</span>
+        </div>
+        <div class="meter meter--goal" role="img"
+             aria-label="{{ goal_pct }} percent of today's goal">
+          <span class="meter__fill" style="width: {{ [goal_pct, 100] | min }}%"></span>
+        </div>
+        <p class="card__foot">
+          {% if daily_goal.remaining_xp %}
+            {{ daily_goal.remaining_xp }} XP to go.
+          {% else %}
+            Goal hit. Anything more is a bonus.
+          {% endif %}
+        </p>
+      </section>
+    </div>
+
+    <div class="dash__problem-grid" aria-label="Recommended problems">
+        <!-- ---------- try this next ---------- -->
+        <section data-aos="fade-in" data-aos-delay="550"
+                 class="dash__next card cardstyle" aria-labelledby="next-h">
+          <div class="card__head">
+            <h2 class="card__title" id="next-h">Try this next</h2>
+            {% if next_up and next_up.problem %}
+              <span class="card__meta pill pill-{{ next_up.problem.difficulty }}">
+                {{ next_up.problem.difficulty }}
+              </span>
+            {% endif %}
+          </div>
+          {% if next_up and next_up.problem %}
+            <p class="potd__title">
+              <a class="tito" href="{{ url_for('problems.page', slug=next_up.problem.slug) }}">
+                {{ next_up.problem.title }}</a>
+            </p>
+            <p class="potd__meta">
+              {{ next_up.problem.xp }} XP &middot; because {{ next_up.reason }}.
+            </p>
+          {% else %}
+            <p class="card__foot">No recommended problem is available right now.</p>
+          {% endif %}
+        </section>
+        <!-- ---------- problem of the day ---------- -->
+        <section data-aos="fade-in" data-aos-delay="600"
+                 class="dash__potd card cardstyle" aria-labelledby="potd-h">
+          <div class="card__head">
+            <h2 class="card__title" id="potd-h">Problem of the day</h2>
+            {% if potd %}
+              <span class="card__meta pill pill-{{ potd.problem.difficulty }}">{{ potd.problem.difficulty }}</span>
+            {% endif %}
+          </div>
+          {% if potd %}
+            <p class="potd__title">
+              <a class="tito" href="{{ url_for('problems.today') }}">{{ potd.problem.title }}</a>
+            </p>
+            <p class="potd__meta">
+              {{ potd.problem.xp }} XP{% if not potd.solved %} &middot; +{{ potd.bonus }} bonus today{% endif %}
+              &middot; {{ potd.solvers }} solved it today
+            </p>
+            {% if potd.fastest %}
+              <ol class="potd__fastest">
+                {% for s in potd.fastest %}
+                  <li>
+                    <a href="{{ url_for('profile.public_profile', username=s.username) }}">{{ s.username }}</a>
+                    <span>{{ s.seconds // 60 }}m {{ s.seconds % 60 }}s</span>
+                  </li>
+                {% endfor %}
+              </ol>
+            {% endif %}
+            <p class="card__foot">
+              {% if potd.solved %}
+                Done. A new one lands at midnight UTC.
+              {% else %}
+                <a class="btn btn--primary" href="{{ url_for('problems.today') }}">Take it on</a>
+              {% endif %}
+            </p>
+          {% else %}
+            <p class="card__foot">No problem has been published for today yet.</p>
+          {% endif %}
+        </section>
+        <!-- ---------- topics going cold ---------- -->
+        {% if rusty %}
+          <section data-aos="fade-in" data-aos-delay="650"
+                   class="dash__rusty card cardstyle" aria-labelledby="rusty-h">
+            <div class="card__head">
+              <h2 class="card__title" id="rusty-h">Going cold</h2>
+              <span class="card__meta">{{ rusty|length }} topic{{ "" if rusty|length == 1 else "s" }}</span>
+            </div>
+            <p class="rusty__lede">
+              You were stronger here once. Mastery halves every {{ half_life }}
+              days without practice.
+            </p>
+            <ul class="rusty__list">
+              {% for row in rusty %}
+                <li class="rusty__row">
+                  <span class="rusty__topic">{{ row.topic }}</span>
+                  <span class="rusty__bar" aria-hidden="true">
+                    <span class="rusty__peak" style="width: {{ (row.peak / 300 * 100)|round|int }}%"></span>
+                    <span class="rusty__now" style="width: {{ (row.fraction * 100)|round|int }}%"></span>
+                  </span>
+                  <span class="rusty__meta">{{ row.value }} / {{ row.peak }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+            <p class="card__foot">
+              <a href="{{ url_for('gamify.mastery_page') }}">See every topic</a>
+            </p>
+          </section>
+        {% endif %}
+    </div>
+  </div>
+
+
+  
+<section class="contu" data-aos="fade-in" data-aos-delay="300" aria-labelledby="continue-h">
+
+    <div class="str" >
+      <h2 id="continue-h">Continue learning</h2>
+      {% if current %}
+        <a href="{{ url_for('learn.track', track_slug=current.track.slug) }}">
+          Whole path
+        </a>
+      {% endif %}
+    </div>
+      <div class="card matflex">
+      <div class="matimg" >
+      <div class="mat">
+      {% if current %}
+        <p>{{ current.track.title }}</p>
+    </div></div>
+    
+      <div class="matext">
+        {% if current.unit %}
+          <p>{{ current.unit.title }}</p>
+        {% endif %}
+        {% if current.lesson %}
+          <article data-lesson-id="{{ current.lesson.id }}">
+            <h3>{{ current.lesson.title }}</h3>
+            <div class="flexa">
+              <p>
+                <span>{{ current.lesson.kind }}</span>
+                <span>+{{ current.lesson.xp }} XP</span>
+              </p>
+              <a class="buto" href="{{ url_for('learn.lesson',
+                                  track_slug=current.track.slug,
+                                  unit_slug=current.unit.slug,
+                                  lesson_slug=current.lesson.slug) }}">
+                Start lesson
+              </a>
+            </div>
+          </article>
+        {% else %}
+          <p>You've finished every lesson on this path.</p>
+          <a href="{{ url_for('learn.index') }}">Pick another path</a>
+        {% endif %}
+            {% else %}
+        <p>You haven't joined a learning path yet.</p>
+        <a href="{{ url_for('learn.index') }}">Choose a path</a>
+            {% endif %}
+          </div>
+      </div>
+</section>
+
+
+  
+
+</main>
+{% endblock content %}
+
+{% block js %}
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+  const galleryTrack = document.querySelector("#companies .track");
+  if (galleryTrack && galleryTrack.children.length === 2) {
+    const thirdGallerySet = galleryTrack.children[0].cloneNode(true);
+    thirdGallerySet.setAttribute("aria-hidden", "true");
+    galleryTrack.appendChild(thirdGallerySet);
+  }
+
+  if (galleryTrack && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const animationDuration = 18000;
+    let loopDistance = galleryTrack.firstElementChild.getBoundingClientRect().height;
+    let offset = 0;
+    let previousTime;
+
+    const animateGallery = (time) => {
+      if (previousTime === undefined) previousTime = time;
+
+      const elapsed = Math.min(time - previousTime, 100);
+      previousTime = time;
+      loopDistance = galleryTrack.firstElementChild.getBoundingClientRect().height;
+      offset -= elapsed * loopDistance / animationDuration;
+
+      if (offset <= -loopDistance) {
+        offset += loopDistance;
+        galleryTrack.appendChild(galleryTrack.firstElementChild);
+      }
+
+      galleryTrack.style.transform = `translate3d(0, ${offset}px, 0)`;
+      requestAnimationFrame(animateGallery);
+    };
+
+    requestAnimationFrame(animateGallery);
+  }
+
+  AOS.init({
+    once: true,
+    disable: function () {
+      return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+  });
+</script>
+{% endblock js %}
