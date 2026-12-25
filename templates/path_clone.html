@@ -8,6 +8,13 @@
 {# Fallout's own compiled stylesheet, as served by their site #}
 <link rel="stylesheet" href="{{ url_for('static', filename='fallout/app.css') }}">
 <style>
+  /* Fallout's countdown pill is fixed to the top centre. Below their xs breakpoint
+     the counters stack into a column on the right, and in the countdown's closed
+     state ("Deadline passed") the pill is wide enough to run underneath them.
+     Their stack is theirs, so keep it and move the pill clear of it. */
+  @media (max-width: 479px) {
+    #piko-countdown { left: 8px !important; right: auto !important; transform: none !important; }
+  }
   html { margin: 0; background: #c8e6d8; }
   body { margin: 0; overflow-x: hidden; }
   #path-root { min-height: 100dvh; }
@@ -75,6 +82,6 @@ window.__PIKO_PAGE__ = __deep({
   }
 }, 'page');
 </script>
-<script type="module" src="{{ url_for('static', filename='clone/entry-BUDEhJG7.js') }}"></script>
+<script type="module" src="{{ url_for('static', filename='clone/entry-qWPRqkjQ.js') }}"></script>
 </body>
 </html>
