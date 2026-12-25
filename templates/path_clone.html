@@ -18,15 +18,6 @@
 
 {# the same page props their Rails controller hands their React page #}
 <script>
-window.__PIKO_LOGS__ = [];
-(function(){
-  ['log','warn','error'].forEach(function(k){
-    var orig = console[k].bind(console);
-    console[k] = function(){ try { window.__PIKO_LOGS__.push(k + ': ' + Array.prototype.map.call(arguments, function(a){ return typeof a === 'string' ? a : JSON.stringify(a); }).join(' ')); } catch(e){}; return orig.apply(null, arguments); };
-  });
-})();
-</script>
-<script>
 // A missing prop should name itself instead of blanking the page.
 function __deep(o, path) {
   return new Proxy(o, {
@@ -51,6 +42,9 @@ window.__PIKO_PAGE__ = __deep({
       is_trial: false
     },
     has_projects: false,
+    unsubmitted_hours: 0,
+    show_feedback_banner: false,
+    projects_closed: false,
     journal_entry_count: {{ (activity|length) if activity else 0 }},
     critter_variants: [],
     pending_dialog: null,

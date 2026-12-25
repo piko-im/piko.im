@@ -260,11 +260,11 @@ def index():
         return redirect(url_for("onboarding.page"))
     if user.needs_studio_onboarding:
         return redirect(url_for("studio.page", next=url_for("dashboard.index")))
-    # The dashboard is the island, and it needs nothing from the old data
-    # gatherer: the game keeps its own progress in the browser. The classic
-    # dashboard is parked in templates/dashboard_classic.html with its data
-    # behind /api/dashboard, ready for when the learning layer comes back.
-    return render_template("dashboard.html", **_dashboard_data(user))
+    # Aryan asked for the Fallout dashboard to be the dashboard, so this is
+    # their page. The ported one it replaced is still one route away at
+    # /dashboard-old/, and /clone/ serves this same page, so a revert is a
+    # one-line change to this return.
+    return render_template("path_clone.html", **_dashboard_data(user))
 
 
 @dashboard_bp.route("/<any(clouds,grass,bgm,icon,critters,sfx,dialogueaudio,onboarding,landing,path,border):folder>/<path:name>")
@@ -299,8 +299,15 @@ def fonts(name):
 @dashboard_bp.route("/clone/")
 @login_required
 def path_clone():
-    """The ported Fallout page, kept off the dashboard until it renders."""
+    """The same page the dashboard serves, kept as the way back."""
     return render_template("path_clone.html", **_dashboard_data(current_user()))
+
+
+@dashboard_bp.route("/dashboard-old/")
+@login_required
+def dashboard_old():
+    """The ported dashboard that lived on / before the clone replaced it."""
+    return render_template("dashboard.html", **_dashboard_data(current_user()))
 
 
 @dashboard_bp.route("/island/")
