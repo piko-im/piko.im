@@ -1,4 +1,4 @@
-from flask import Flask, render_template, send_from_directory
+from flask import Flask, request, render_template, send_from_directory
 import os 
 from datetime import datetime, timedelta
 from dotenv import load_dotenv
@@ -144,6 +144,20 @@ focus.install(app)
 def landing_file(filename):
     """The landing page's own scripts, served at the path its markup names."""
     return send_from_directory(os.path.join(app.static_folder, "landing"), filename)
+
+
+@app.after_request
+def _no_store_for_sign_in(response):
+    """Sign-in and onboarding pages are never cached.
+
+    They carry a CSRF token and a `next` that belong to this request, and a
+    page kept from an earlier visit can be a form the server no longer
+    accepts - which reads to the person as "signing up does nothing".
+    """
+    blueprint = (request.endpoint or "").split(".")[0]
+    if blueprint in ("auth", "accounts", "onboarding", "studio"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @app.errorhandler(404)
