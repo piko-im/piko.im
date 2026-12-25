@@ -1,6 +1,6 @@
 from flask import Flask, render_template, send_from_directory
 import os 
-from datetime import timedelta
+from datetime import datetime, timedelta
 from dotenv import load_dotenv
 from server.auth import auth_bp
 from server.accounts import accounts_bp
@@ -117,6 +117,14 @@ register_arena_cli(app)
 register_similarity_cli(app)
 register_generation_cli(app)
 register_oauth_cli(app)
+
+
+@app.context_processor
+def _footer_year():
+    # The © line in the site footer.
+    return {"footer_year": datetime.now().year}
+
+
 app.jinja_env.globals["current_user"] = current_user
 app.jinja_env.globals["is_admin"] = is_admin
 app.jinja_env.globals["focus_mode"] = focus.enabled

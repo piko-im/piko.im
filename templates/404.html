@@ -5,6 +5,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='notfound.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='vendor/404-bits.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='curved-404.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='wordmark-footer.css') }}">
 {% endblock head %}
 
 {% block content %}
@@ -24,8 +25,8 @@
     <a class="nf-home" href="{{ url_for('dashboard.index') }}">Take me home</a>
   </div>
 
-  {% include "_footer.html" %}
 </main>
+{% include "_wordmark-footer.html" %}
 {% endblock content %}
 
 {% block js %}

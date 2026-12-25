@@ -1,0 +1,77 @@
+{#- The site footer.
+
+    Ported from "Footer with Big Wordmark" on 21st.dev (@vilqor, MIT, from the
+    Midnight Lite template) into Jinja and plain CSS: the brand, a short line
+    about the product, link columns that fold into tap-to-open rows on a phone,
+    the operator details a payment reviewer looks for, and the wordmark set
+    large and fading into the page.
+
+    Every link is a route that exists. The policy links are the ones Razorpay's
+    website review reads, so they stay on the landing page, the pricing page and
+    the policy pages. -#}
+{%- set wm_columns = [
+    ("Product", [
+        ("Pricing", url_for("billing.pricing")),
+        ("Blog", url_for("blog.index")),
+        ("For Business", url_for("billing.tell_boss")),
+    ]),
+    ("Company", [
+        ("About", url_for("legal.about")),
+        ("Contact", url_for("legal.contact")),
+        ("Help Center", url_for("legal.contact")),
+    ]),
+    ("Legal", [
+        ("Terms", url_for("legal.terms")),
+        ("Privacy", url_for("legal.privacy")),
+        ("Refunds", url_for("legal.refund")),
+        ("Shipping", url_for("legal.shipping")),
+    ]),
+] -%}
+<footer class="wm-footer" id="site-footer">
+  <div class="wm-footer__top">
+    <div class="wm-footer__brand">
+      <img class="wm-footer__mark" src="{{ url_for('static', filename='logo-mark.png') }}"
+           alt="Piko" width="360" height="199">
+      <p class="wm-footer__desc">Finally, DSA that feels gamified. Read less, build more, ship something.</p>
+    </div>
+
+    <nav class="wm-footer__cols" aria-label="Footer">
+      {% for title, links in wm_columns %}
+        <div class="wm-footer__col">
+          <p class="wm-footer__coltitle">{{ title }}</p>
+          <ul>
+            {% for label, href in links %}<li><a href="{{ href }}">{{ label }}</a></li>{% endfor %}
+          </ul>
+        </div>
+      {% endfor %}
+    </nav>
+
+    {#- phones: each column folds away, and a tap on its heading opens it -#}
+    <nav class="wm-footer__fold" aria-label="Footer">
+      {% for title, links in wm_columns %}
+        <details class="wm-fold">
+          <summary class="wm-fold__sum">
+            <span class="wm-fold__title">{{ title }}</span>
+            <svg class="wm-fold__plus" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+          </summary>
+          <ul class="wm-fold__list">
+            {% for label, href in links %}<li><a href="{{ href }}">{{ label }}</a></li>{% endfor %}
+          </ul>
+        </details>
+      {% endfor %}
+    </nav>
+  </div>
+
+  <div class="wm-footer__bottom">
+    <p class="wm-footer__copy">© {{ footer_year }} {{ company.legal_name }}</p>
+    <p class="wm-footer__addr">{{ company.address }}</p>
+    <a class="wm-footer__mail" href="mailto:{{ company.email }}">{{ company.email }}</a>
+    <a class="wm-footer__credit" href="{{ url_for('auth.login_page') }}">Log in</a>
+  </div>
+
+  {#- the name, large and quiet, running off the bottom edge of the page -#}
+  <p class="wm-footer__word" aria-hidden="true">piko.im</p>
+</footer>

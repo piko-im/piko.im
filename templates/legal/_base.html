@@ -2,6 +2,7 @@
 
 {% block head %}
   <link rel="stylesheet" href="{{ url_for('static', filename='legal.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='wordmark-footer.css') }}">
 {% endblock head %}
 
 {% block content %}
@@ -19,6 +20,6 @@
     {% block body %}{% endblock %}
   </article>
 
-  {% include "_footer.html" %}
 </main>
+{% include "_wordmark-footer.html" %}
 {% endblock content %}
