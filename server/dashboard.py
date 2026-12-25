@@ -267,6 +267,29 @@ def index():
     return render_template("dashboard.html", **_dashboard_data(user))
 
 
+@dashboard_bp.route("/<any(clouds,grass,bgm,icon,critters,sfx,dialogueaudio,onboarding,landing):folder>/<path:name>")
+def fallout_asset(folder, name):
+    """The cloned page asks for its art at the site root, the way their app serves it."""
+    return send_from_directory(os.path.join(current_app.static_folder, "fallout", folder), name)
+
+
+# Their page also asks for a handful of files at the site root. Werkzeug's any()
+# converter cannot carry a hyphen, so each of these gets a rule of its own.
+_ROOT_ASSETS = ("envelope.webp", "fire.svg", "frozen-fire.svg", "gold.webp",
+                "koifish.webp", "click.wav", "dialogbox.svg", "streakicon.svg")
+
+
+def _root_asset(name):
+    def view():
+        return send_from_directory(os.path.join(current_app.static_folder, "fallout"), name)
+    view.__name__ = "fallout_root_" + name.replace(".", "_").replace("-", "_")
+    return view
+
+
+for _name in _ROOT_ASSETS:
+    dashboard_bp.add_url_rule("/" + _name, view_func=_root_asset(_name))
+
+
 @dashboard_bp.route("/fonts/<path:name>")
 def fonts(name):
     """Fallout's stylesheet asks for /fonts/...; serve them from our copy."""
