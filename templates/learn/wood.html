@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{ wood.track.title }} - piko</title>
+<link rel="shortcut icon" href="https://user-cdn.hackclub-assets.com/01a09ef4-95a9-7c17-a846-7fdc19de52aa/Untitled%20design%20(52).png" type="image/x-icon">
+<link rel="stylesheet" href="{{ url_for('static', filename='fallout/app.css') }}">
+<style>
+  html, body { margin: 0; height: 100%; background: #d2edfa; color: #61453a;
+    font-family: "Outfit", ui-rounded, system-ui, sans-serif; }
+  body { overflow: hidden; }
+
+  .sky { position: fixed; inset: 0; background: linear-gradient(180deg, #e9f6fd 0%, #d5eefa 40%, #bfe8fb 100%); }
+  .cloud { position: absolute; pointer-events: none; opacity: .95; }
+  .c1 { width: 210px; top: 9%; left: 5%; }
+  .c2 { width: 150px; top: 21%; right: 12%; opacity: .9; }
+  .c3 { width: 108px; top: 5%; right: 33%; opacity: .8; }
+  .c4 { width: 175px; top: 33%; left: 20%; opacity: .65; }
+  .ground { position: fixed; left: -10%; width: 120%; bottom: 0; height: 66%;
+    background: linear-gradient(180deg, #c2d4a9 0%, #b2c795 38%, #9db47e 100%);
+    border-radius: 50% 50% 0 0 / 11% 11% 0 0; box-shadow: inset 0 10px 0 rgba(255,255,255,.28); }
+
+  .trail { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .stumps { position: absolute; inset: 0; }
+
+  .stump { position: absolute; width: clamp(150px, 20vw, 280px); padding: 0; border: 0;
+    background: none; cursor: pointer; transform: translate(-50%, -100%) scale(var(--s, 1));
+    transform-origin: 50% 100%; transition: transform .15s ease; }
+  .stump img { display: block; width: 100%; filter: drop-shadow(0 12px 14px rgba(97,69,58,.22)); }
+  .stump:hover, .stump:focus-visible { transform: translate(-50%, -100%) scale(calc(var(--s,1) * 1.045)); }
+  .stump:focus-visible { outline: 3px solid #ef9300; outline-offset: 8px; border-radius: 14px; }
+  .stump.locked { cursor: not-allowed; }
+  .stump.locked img { filter: grayscale(.72) brightness(.66) drop-shadow(0 8px 10px rgba(97,69,58,.18)); opacity: .9; }
+  .stump.locked:hover { transform: translate(-50%, -100%) scale(var(--s, 1)); }
+
+  .flag { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, 4px);
+    padding: 5px 11px; background: #ffebad; color: #61453a; border: 2px solid #61453a;
+    border-radius: 8px; font-size: 11px; font-weight: 700; letter-spacing: .07em;
+    text-transform: uppercase; white-space: nowrap; box-shadow: 3px 3px 0 rgba(97,69,58,.22); }
+  .flag::after { content: ''; position: absolute; left: 50%; top: 100%; transform: translateX(-50%);
+    border: 7px solid transparent; border-top-color: #61453a; }
+  .stump:hover .flag, .stump:focus-visible .flag { opacity: 0; }
+
+  .tip { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, 6px);
+    display: grid; gap: 1px; padding: 8px 14px 9px; background: #61453a; color: #edd1b0;
+    border: 2px solid #edd1b0; border-radius: 8px; font-size: 14.5px; font-weight: 700;
+    white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .12s ease;
+    box-shadow: 4px 4px 0 rgba(0,0,0,.18); }
+  .tip small { font-size: 10px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase;
+    color: rgba(237,209,176,.72); }
+  .stump:hover .tip, .stump:focus-visible .tip { opacity: 1; }
+
+  .badge { position: absolute; right: 4%; top: 8%; display: grid; place-items: center;
+    width: 28px; height: 28px; border-radius: 999px; border: 2px solid #61453a;
+    background: #37b576; color: #fcf1e5; box-shadow: 2px 2px 0 rgba(97,69,58,.22); }
+  .badge.lock { background: #ebece7; color: #61453a; }
+
+  .head { position: absolute; top: 0; left: 0; right: 0; display: flex;
+    align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px 16px; }
+  .card { background: #fcf1e5; border: 2px solid #61453a; border-radius: 10px; padding: 10px 14px;
+    box-shadow: 4px 4px 0 rgba(97,69,58,.16); }
+  .brand { display: flex; align-items: center; gap: 10px; max-width: min(560px, 64vw); }
+  .brand img { width: 34px; height: 34px; display: block; }
+  .eyebrow { margin: 0; font-size: 10px; font-weight: 700; letter-spacing: .16em;
+    text-transform: uppercase; color: rgba(97,69,58,.55); }
+  .brand h1 { margin: 1px 0 2px; font-size: 26px; line-height: 1.05; font-weight: 700; }
+  .brand p { margin: 0; font-size: 12.5px; line-height: 1.35; color: rgba(97,69,58,.78); }
+  .count { font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+    white-space: nowrap; }
+
+  .foot { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center;
+    justify-content: space-between; gap: 14px; padding: 14px 18px; }
+  .hint { margin: 0; max-width: 540px; padding: 7px 11px; font-size: 12.5px; line-height: 1.4;
+    color: rgba(97,69,58,.85); background: rgba(252,241,229,.9);
+    border: 2px solid rgba(97,69,58,.25); border-radius: 8px; }
+  .go { display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; background: #9f715d;
+    color: #edd1b0; border: 2px solid #61453a; border-radius: 4px; font: 700 13px/1 inherit;
+    letter-spacing: .05em; text-transform: uppercase; text-decoration: none; cursor: pointer; }
+
+  /* the lesson opens here, over the wood, and the reader never leaves the map */
+  .panel { position: fixed; inset: 0; z-index: 40; display: none; }
+  .panel.open { display: block; }
+  .panel-backdrop { position: absolute; inset: 0; background: rgba(65,88,97,.5); }
+  .panel-body { position: absolute; inset: clamp(10px, 3vh, 34px) clamp(10px, 4vw, 64px);
+    background: #fcf1e5; border: 2px solid #61453a; border-radius: 12px;
+    box-shadow: 8px 8px 0 rgba(97,69,58,.2); overflow: hidden; }
+  .panel-body iframe { display: block; width: 100%; height: 100%; border: 0; }
+  .panel-close { position: absolute; top: 10px; right: 10px; z-index: 2; width: 34px; height: 34px;
+    display: grid; place-items: center; background: #fcf1e5; color: #61453a;
+    border: 2px solid #61453a; border-radius: 8px; cursor: pointer; font: 700 16px/1 inherit; }
+  .panel-close:hover { background: #ffebad; }
+
+  @media (max-width: 960px) {
+    .head { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px; }
+    .brand { max-width: none; }
+    .brand h1 { font-size: 21px; }
+    .brand p, .hint { display: none; }
+    .stump { width: 44vw; }
+    .foot { justify-content: flex-end; }
+    .c1 { width: 130px; } .c2 { width: 100px; } .c4 { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="sky"></div>
+<img class="cloud c1" src="{{ url_for('static', filename='fallout/clouds/1.webp') }}" alt="">
+<img class="cloud c2" src="{{ url_for('static', filename='fallout/clouds/2.webp') }}" alt="">
+<img class="cloud c3" src="{{ url_for('static', filename='fallout/clouds/3.webp') }}" alt="">
+<img class="cloud c4" src="{{ url_for('static', filename='fallout/clouds/4.webp') }}" alt="">
+<div class="ground"></div>
+<svg class="trail" id="trail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+<div class="stumps" id="stumps"></div>
+
+<header class="head">
+  <div class="card brand">
+    <img src="{{ url_for('static', filename='fallout/icon/star.webp') }}" alt="">
+    <div>
+      <p class="eyebrow">piko</p>
+      <h1>{{ wood.track.title }}</h1>
+      <p>{{ wood.track.description }}</p>
+    </div>
+  </div>
+  <div class="card">
+    <span class="count" id="count">
+      {{ wood.units | selectattr('done') | list | length }} of {{ wood.units | length }} units done
+    </span>
+  </div>
+</header>
+
+<footer class="foot">
+  <p class="hint">Click a stump to open its unit. The ones further up the path stay locked until you finish the one before.</p>
+  {% if wood.nextLesson %}
+  <a class="go" id="continue" href="#" data-lesson="{{ wood.nextLesson }}">Continue &rarr;</a>
+  {% endif %}
+</footer>
+
+<div class="panel" id="panel" aria-hidden="true">
+  <div class="panel-backdrop" id="panel-backdrop"></div>
+  <div class="panel-body">
+    <button class="panel-close" id="panel-close" aria-label="Close">&times;</button>
+    <iframe id="panel-frame" title="Lesson"></iframe>
+  </div>
+</div>
+
+<script>
+(function () {
+  var UNITS = {{ wood.units|tojson }};
+  var CURRENT = {{ wood.current|tojson }};
+  var STUMPS = [
+    "{{ url_for('static', filename='fallout/path/1.webp') }}",
+    "{{ url_for('static', filename='fallout/path/2.webp') }}",
+    "{{ url_for('static', filename='fallout/path/3.webp') }}"
+  ];
+  var STAR = "{{ url_for('static', filename='fallout/path/star.webp') }}";
+  var PLAYER = {{ url_for('learn.player_page')|tojson }};
+
+  var svg = document.getElementById('trail');
+  var host = document.getElementById('stumps');
+  var panel = document.getElementById('panel');
+  var frame = document.getElementById('panel-frame');
+
+  // Stumps climb the hill: alternate sides, shrink with distance.
+  function positions(count) {
+    var spots = [];
+    for (var i = 0; i < count; i++) {
+      var t = count === 1 ? 0 : i / (count - 1);
+      spots.push({ x: i % 2 === 0 ? 31 : 68, y: 86 - 56 * t, s: 1 - 0.4 * t });
+    }
+    return spots;
+  }
+
+  var spots = positions(UNITS.length);
+  var points = spots.map(function (p) { return { x: p.x, y: p.y + 1 }; });
+  var withLead = [{ x: points.length ? points[0].x + 4 : 50, y: 104 }].concat(points);
+  var d = 'M ' + withLead[0].x + ' ' + withLead[0].y;
+  for (var i = 1; i < withLead.length; i++) {
+    var cur = withLead[i];
+    var next = withLead[i + 1];
+    if (!next) { d += ' L ' + cur.x + ' ' + cur.y; break; }
+    d += ' Q ' + cur.x + ' ' + cur.y + ' ' + (cur.x + next.x) / 2 + ' ' + (cur.y + next.y) / 2;
+  }
+  svg.innerHTML =
+    '<path d="' + d + '" fill="none" stroke="#e7cda6" stroke-width="52" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" opacity=".95"/>' +
+    '<path d="' + d + '" fill="none" stroke="#d3b389" stroke-width="4" stroke-linecap="round" stroke-dasharray="16 14" vector-effect="non-scaling-stroke" opacity=".85"/>';
+
+  UNITS.forEach(function (unit, index) {
+    var spot = spots[index];
+    var status = unit.done ? 'done' : unit.slug === CURRENT ? 'current' : unit.locked ? 'locked' : 'open';
+    var node = document.createElement(status === 'locked' ? 'div' : 'button');
+    node.className = 'stump ' + status;
+    node.style.left = spot.x + '%';
+    node.style.top = spot.y + '%';
+    node.style.setProperty('--s', spot.s.toFixed(3));
+    node.style.zIndex = String(20 - index);
+    node.setAttribute('aria-label', 'Unit ' + (index + 1) + ': ' + unit.title);
+    if (status === 'locked') node.setAttribute('aria-disabled', 'true');
+
+    var art = status === 'current' ? STAR : STUMPS[index % STUMPS.length];
+    var line = status === 'current' ? 'Continue here' : status === 'done' ? 'Done &middot; open again' : status === 'locked' ? 'Locked' : 'Open';
+    node.innerHTML =
+      '<img src="' + art + '" alt="">' +
+      (status === 'current' ? '<span class="flag">Continue here!</span>' : '') +
+      '<span class="tip">' + unit.title + '<small>' + line + '</small></span>' +
+      (status === 'done' ? '<span class="badge">&check;</span>' : '') +
+      (status === 'locked' ? '<span class="badge lock">&times;</span>' : '');
+
+    if (status !== 'locked') {
+      node.addEventListener('click', function () { open(unit); });
+    }
+    host.appendChild(node);
+  });
+
+  function open(unit) {
+    var lesson = null;
+    for (var i = 0; i < unit.lessons.length; i++) {
+      if (!unit.lessons[i].done) { lesson = unit.lessons[i].slug; break; }
+    }
+    if (!lesson) lesson = unit.lessons[0].slug;
+    frame.src = PLAYER + '?lesson=' + encodeURIComponent(lesson);
+    panel.classList.add('open');
+    panel.setAttribute('aria-hidden', 'false');
+    document.getElementById('panel-close').focus();
+  }
+
+  function close(reload) {
+    panel.classList.remove('open');
+    panel.setAttribute('aria-hidden', 'true');
+    frame.src = 'about:blank';
+    if (reload) window.location.reload();
+  }
+
+  document.getElementById('panel-close').addEventListener('click', function () { close(true); });
+  document.getElementById('panel-backdrop').addEventListener('click', function () { close(true); });
+  document.addEventListener('keydown', function (event) { if (event.key === 'Escape') close(true); });
+
+  // The player tells us when the reader is done; the map redraws so the star moves.
+  window.addEventListener('message', function (event) {
+    if (event.source !== frame.contentWindow || !event.data) return;
+    if (event.data.type === 'piko:lesson-complete') window.location.reload();
+    if (event.data.type === 'piko:close') close(true);
+  });
+
+  var cont = document.getElementById('continue');
+  if (cont) {
+    cont.addEventListener('click', function (event) {
+      event.preventDefault();
+      frame.src = PLAYER + '?lesson=' + encodeURIComponent(cont.dataset.lesson);
+      panel.classList.add('open');
+      panel.setAttribute('aria-hidden', 'false');
+    });
+  }
+})();
+</script>
+</body>
+</html>
