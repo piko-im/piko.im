@@ -1,0 +1,124 @@
+{
+  "generatedAt": "2026-12-25T20:44:08.493Z",
+  "course": {
+    "title": "Python for Builders",
+    "short": "PY",
+    "description": "Four short lessons that take you from print() to a working text game. Every lesson is a markdown file in this repo.",
+    "track": "python"
+  },
+  "units": [
+    {
+      "number": 1,
+      "title": "Say something",
+      "slug": "say-something",
+      "position": 1,
+      "lessons": [
+        "print-and-run"
+      ],
+      "lessonTitles": [
+        "Print, and run"
+      ]
+    },
+    {
+      "number": 2,
+      "title": "Names and input",
+      "slug": "names-and-input",
+      "position": 2,
+      "lessons": [
+        "names-and-functions"
+      ],
+      "lessonTitles": [
+        "Names, input, and a function"
+      ]
+    },
+    {
+      "number": 3,
+      "title": "Lists and loops",
+      "slug": "lists-and-loops",
+      "position": 3,
+      "lessons": [
+        "lists-and-loops"
+      ],
+      "lessonTitles": [
+        "Lists and loops"
+      ]
+    },
+    {
+      "number": 4,
+      "title": "Decisions",
+      "slug": "decisions",
+      "position": 4,
+      "lessons": [
+        "decisions"
+      ],
+      "lessonTitles": [
+        "Decisions, and a fight"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "slug": "print-and-run",
+      "file": "01-print-and-run.md",
+      "title": "Print, and run",
+      "number": 1,
+      "order": 1,
+      "unit": 1,
+      "unitSlug": "say-something",
+      "track": null,
+      "problem": null,
+      "minutes": 5,
+      "tags": [
+        "basics"
+      ]
+    },
+    {
+      "slug": "names-and-functions",
+      "file": "02-names-and-functions.md",
+      "title": "Names, input, and a function",
+      "number": 2,
+      "order": 2,
+      "unit": 2,
+      "unitSlug": "names-and-input",
+      "track": null,
+      "problem": null,
+      "minutes": 10,
+      "tags": [
+        "basics",
+        "functions"
+      ]
+    },
+    {
+      "slug": "lists-and-loops",
+      "file": "03-lists-and-loops.md",
+      "title": "Lists and loops",
+      "number": 3,
+      "order": 3,
+      "unit": 3,
+      "unitSlug": "lists-and-loops",
+      "track": null,
+      "problem": null,
+      "minutes": 10,
+      "tags": [
+        "basics",
+        "loops"
+      ]
+    },
+    {
+      "slug": "decisions",
+      "file": "04-decisions.md",
+      "title": "Decisions, and a fight",
+      "number": 4,
+      "order": 4,
+      "unit": 4,
+      "unitSlug": "decisions",
+      "track": null,
+      "problem": null,
+      "minutes": 15,
+      "tags": [
+        "functions",
+        "conditionals"
+      ]
+    }
+  ]
+}

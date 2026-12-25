@@ -555,3 +555,9 @@ def _unit_open(track, user, done_ids, unit):
     if unit is None or _may_preview(unit):
         return True
     return unit.id in worldmap.open_ids(worldmap.structure(track, user), done_ids)
+
+
+# The lesson player is its own page on this same blueprint.
+from . import player as _player  # noqa: E402
+
+_player.register(learn_bp)
