@@ -8,13 +8,6 @@
 {# Fallout's own compiled stylesheet, as served by their site #}
 <link rel="stylesheet" href="{{ url_for('static', filename='fallout/app.css') }}">
 <style>
-  /* Fallout's countdown pill is fixed to the top centre. Below their xs breakpoint
-     the counters stack into a column on the right, and in the countdown's closed
-     state ("Deadline passed") the pill is wide enough to run underneath them.
-     Their stack is theirs, so keep it and move the pill clear of it. */
-  @media (max-width: 479px) {
-    #piko-countdown { left: calc(50% - 30px) !important; }
-  }
   /* piko's own pointer: the native cursor is hidden and this image follows it. */
   @media (hover: hover) and (pointer: fine) {
     html, body, html body * { cursor: none !important; }
@@ -92,7 +85,7 @@ window.__PIKO_PAGE__ = __deep({
   }
 }, 'page');
 </script>
-<script type="module" src="{{ url_for('static', filename='clone/entry-ujJQrPqv.js') }}"></script>
+<script type="module" src="{{ url_for('static', filename='clone/entry-CaBM6H-9.js') }}"></script>
 <script defer src="{{ url_for('static', filename='cursor.js') }}"></script>
 </body>
 </html>
