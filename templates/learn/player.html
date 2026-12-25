@@ -20,6 +20,46 @@
   var frame = document.getElementById('piko-player');
   var origin = window.location.origin;
 
+  // The player is its own bundle one frame deeper than a panel page usually is,
+  // so the pointer reports the dashboard listens for stop here unless this page
+  // passes them on, offset by where the player sits inside it. Without this the
+  // dashboard's cursor freezes at the panel's edge while the pointer moves.
+  var CLICKABLE = "a, button, input[type='submit'], input[type='button'], select, [role='button']";
+
+  function appDocument() {
+    try {
+      var doc = frame.contentDocument;
+      if (!doc || !doc.documentElement) return null;
+      return /\/learn\/player\/app\//.test(doc.location.href) ? doc : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function relayPointer() {
+    var doc = appDocument();
+    if (!doc || doc.__pikoPointerRelay) return !!doc;
+    doc.__pikoPointerRelay = true;
+    doc.addEventListener('mousemove', function (event) {
+      var box = frame.getBoundingClientRect();
+      var target = event.target;
+      parent.postMessage({
+        pikoCursor: {
+          x: box.left + event.clientX,
+          y: box.top + event.clientY,
+          interactive: !!(target && target.closest && target.closest(CLICKABLE))
+        }
+      }, origin);
+    }, { passive: true });
+    return true;
+  }
+
+  (function untilAppLoads(tries) {
+    if (relayPointer() || tries > 180) return;
+    requestAnimationFrame(function () { untilAppLoads(tries + 1); });
+  })(0);
+  frame.addEventListener('load', relayPointer);
+
   window.addEventListener('message', function (event) {
     if (!frame || event.source !== frame.contentWindow) return;
     var data = event.data || {};
