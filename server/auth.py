@@ -11,6 +11,7 @@ from .profile import fetch_profile
 from .models import upsert_user, mark_welcome_sent, link_identity, touch_login
 from .webauthn_keys import KeyError_ as WebAuthnError
 from .webauthn_keys import begin_authentication, configured as webauthn_configured
+from .webauthn_keys import usable_for
 from .webauthn_keys import finish_authentication
 from .mailer import send_welcome_email
 from .session import current_user, is_safe_next, login_required
@@ -25,6 +26,7 @@ def login_page():
     return render_template(
         "login.html",
         providers=enabled_providers(),
+        passkeys_ready=usable_for(request.host),
         next=request.args.get("next", url_for("dashboard.index")),
     )
 

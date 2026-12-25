@@ -12,6 +12,7 @@ from .oauthserver import connected_apps as oauth_connected_apps
 from .oauthserver import disconnect as oauth_disconnect
 from .webauthn_keys import KeyError_ as WebAuthnError
 from .webauthn_keys import begin_registration, configured as webauthn_configured
+from .webauthn_keys import usable_for
 from .webauthn_keys import finish_registration
 from .activity import heatmap
 
@@ -248,7 +249,7 @@ def _render_settings(errors=None, form=None, status=200):
         can_unlink=bool(user.password_hash) or len(identities) > 1,
         pending_deletion = pending_deletion_request(user),
         security_keys=credentials_for(user),
-        webauthn_on=webauthn_configured(),
+        webauthn_on=webauthn_configured() and usable_for(request.host),
         api_keys=user_keys(user),
         api_scopes=API_SCOPES,
         connected_apps=oauth_connected_apps(user),

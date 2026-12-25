@@ -40,6 +40,26 @@ def configured():
                 and os.environ.get("WEBAUTHN_ORIGIN"))
 
 
+def rp_id_matches(host):
+    """Whether the configured RP ID can serve this host at all.
+
+    The browser refuses a ceremony whose RP ID is not the origin's host or a
+    registrable suffix of it, and it refuses before the server ever hears
+    about it. A deploy left pointing at localhost therefore shows every
+    visitor a browser error, so the controls are only offered when this holds.
+    """
+    rp_id = (os.environ.get("WEBAUTHN_RP_ID") or "").strip().lower()
+    host = (host or "").split(":")[0].strip().lower()
+    if not rp_id or not host:
+        return False
+    return host == rp_id or host.endswith("." + rp_id)
+
+
+def usable_for(host):
+    """Configured, and the RP ID belongs to this host."""
+    return configured() and rp_id_matches(host)
+
+
 def _stash(key, challenge):
     session[key] = base64.b64encode(challenge).decode()
 

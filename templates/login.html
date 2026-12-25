@@ -69,9 +69,11 @@
 </a>
   {% endfor %}
 
+  {% if passkeys_ready %}
   <button type="button" class="oauth-btn curve" id="passkey-btn" hidden>
     Sign in with a passkey
   </button>
+  {% endif %}
 
   <p class="auth-alt">
     New here? <a class="green" href="{{ url_for('accounts.signup', next=next) }}">Create an account</a>
@@ -91,9 +93,10 @@
 <script>
 var btn = document.getElementById('passkey-btn');
 
-if (window.webauthnSupported()) {
-  btn.hidden = false;
-}
+if (btn) {
+  if (window.webauthnSupported()) {
+    btn.hidden = false;
+  }
 
   btn.addEventListener('click', async function () {
     btn.disabled = true;
@@ -111,5 +114,6 @@ if (window.webauthnSupported()) {
       }
     }
   });
+}
 </script>
 {% endblock js %}
