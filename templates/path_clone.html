@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>piko</title>
+<link rel="shortcut icon" href="https://user-cdn.hackclub-assets.com/01a09ef4-95a9-7c17-a846-7fdc19de52aa/Untitled%20design%20(52).png" type="image/x-icon">
+{# Fallout's own compiled stylesheet, as served by their site #}
+<link rel="stylesheet" href="{{ url_for('static', filename='fallout/app.css') }}">
+<style>
+  html, body { margin: 0; height: 100%; background: #c8e6d8; }
+  body { overflow-x: hidden; }
+  #path-root { min-height: 100dvh; }
+</style>
+</head>
+<body>
+<div id="path-root"></div>
+
+{# the same page props their Rails controller hands their React page #}
+<script>
+window.__PIKO_PAGE__ = {
+  component: 'path/index',
+  url: '/',
+  props: {
+    user: {
+      id: {{ user.id }},
+      display_name: {{ (user.username or user.name or 'you')|tojson }},
+      koi: {{ coins|default(0) }},
+      gold: {{ progress.xp|default(0) }},
+      avatar: {{ (user.avatar_url or url_for('static', filename='fallout/icon/star.webp'))|tojson }},
+      is_trial: false
+    },
+    has_projects: false,
+    journal_entry_count: {{ (activity|length) if activity else 0 }},
+    critter_variants: [],
+    pending_dialog: null,
+    mail_intro_id: null,
+    current_streak: {{ user.streak_days or 0 }},
+    streak_freezes: {{ (freeze_uses|length) if freeze_uses else 0 }},
+    has_unread_mail: {{ 'true' if unread else 'false' }},
+    features: { shop: true },
+    sign_in_path: {{ url_for('auth.login_page')|tojson }},
+    sign_out_path: {{ url_for('auth.logout')|tojson }},
+    auth: { user: { id: {{ user.id }}, is_trial: false } },
+    flash: {},
+    errors: {}
+  }
+};
+</script>
+<script type="module" src="{{ url_for('static', filename='clone/entry-CzegPtos.js') }}"></script>
+</body>
+</html>

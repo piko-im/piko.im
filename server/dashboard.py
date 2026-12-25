@@ -296,6 +296,13 @@ def fonts(name):
     return send_from_directory(os.path.join(current_app.static_folder, "fallout", "fonts"), name)
 
 
+@dashboard_bp.route("/clone/")
+@login_required
+def path_clone():
+    """The ported Fallout page, kept off the dashboard until it renders."""
+    return render_template("path_clone.html", **_dashboard_data(current_user()))
+
+
 @dashboard_bp.route("/island/")
 @login_required
 def island():

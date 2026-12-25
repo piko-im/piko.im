@@ -5,48 +5,215 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>piko</title>
 <link rel="shortcut icon" href="https://user-cdn.hackclub-assets.com/01a09ef4-95a9-7c17-a846-7fdc19de52aa/Untitled%20design%20(52).png" type="image/x-icon">
-{# Fallout's own compiled stylesheet, as served by their site #}
 <link rel="stylesheet" href="{{ url_for('static', filename='fallout/app.css') }}">
 <style>
-  html, body { margin: 0; height: 100%; background: #c8e6d8; }
-  body { overflow-x: hidden; }
-  #path-root { min-height: 100dvh; }
+  :root{ --sky:#fcf1e5; --ground:#c8e6d8; }
+  html,body{margin:0;min-height:100%}
+  body{background:var(--sky);color:#61453a;font-family:"Outfit",ui-rounded,system-ui,sans-serif;overflow-x:hidden}
+  .sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .sky img{position:absolute;opacity:.9;image-rendering:auto}
+  .c1{width:220px;left:6%;top:8%;animation:drift 90s linear infinite}
+  .c2{width:170px;right:12%;top:4%;animation:drift 120s linear infinite reverse}
+  .c3{width:130px;left:32%;top:20%;animation:drift 140s linear infinite}
+  .c4{width:150px;right:30%;top:26%;animation:drift 110s linear infinite reverse}
+  @keyframes drift{0%{transform:translateX(-14px)}50%{transform:translateX(14px)}100%{transform:translateX(-14px)}}
+  .ground{position:fixed;left:-10%;right:-10%;bottom:0;height:56%;z-index:0;
+    background:var(--ground);border-radius:50% 50% 0 0 / 14% 14% 0 0}
+  .grassline{position:fixed;left:0;right:0;bottom:0;height:120px;z-index:0;pointer-events:none;
+    background-repeat:repeat-x;background-position:bottom center;background-size:auto 100%;
+    background-image:url("{{ url_for('static', filename='fallout/grass/3.svg') }}")}
+  .wrap{position:relative;z-index:2;min-height:100dvh;display:flex;flex-direction:column}
+  .hud{display:flex;justify-content:space-between;align-items:flex-start;padding:18px clamp(14px,3vw,40px) 0}
+  .pfp{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+  .face{width:clamp(56px,7vw,84px);height:clamp(56px,7vw,84px);object-fit:cover;border-radius:10px;
+    background:#61453a;border:2px solid #61453a;display:grid;place-items:center}
+  .face-fallback{display:grid;place-items:center;color:#fcf1e5;font-weight:700;font-size:26px}
+  .mail{position:relative;display:inline-block;background:none;border:0;padding:0;cursor:pointer}
+  .mail img{height:clamp(38px,4.6vw,58px);display:block}
+  .dot{position:absolute;top:0;right:0;width:12px;height:12px;border-radius:50%;background:#ff7d70}
+  .counts{display:flex;flex-direction:row;align-items:center;gap:clamp(12px,2.4vw,34px)}
+  .count{display:flex;align-items:center;gap:6px;position:relative;text-decoration:none}
+  .count img{height:clamp(26px,3vw,40px)}
+  .count b{font-size:clamp(22px,3.2vw,44px);font-weight:700;line-height:1}
+  .count .tip{position:absolute;bottom:-26px;left:50%;translate:-50% 0;white-space:nowrap;border-radius:4px;
+    background:#61453a;color:#edd1b0;padding:3px 8px;font-size:11px;opacity:0;transition:opacity .15s}
+  .count:hover .tip{opacity:1}
+  .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2vw,26px);
+    padding:clamp(6px,1.4vw,16px) 14px clamp(110px,14vh,150px);position:relative}
+  .board{width:min(460px,80vw);display:block}
+  .board img{width:100%;display:block;filter:drop-shadow(0 10px 0 rgba(97,69,58,.18))}
+  .nodes{display:flex;align-items:flex-end;justify-content:center;gap:clamp(10px,4vw,60px);width:min(900px,94vw)}
+  .node{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:inherit}
+  .node img{width:clamp(80px,13vw,150px);display:block;transition:transform .15s ease}
+  .node:hover img{transform:translateY(-4px)}
+  .node span{background:#61453a;color:#fcf1e5;border-radius:999px;padding:4px 12px;font-size:clamp(10px,.95vw,13px);font-weight:600;white-space:nowrap}
+  .node.locked img{opacity:.55;filter:grayscale(.35)}
+  .player{position:fixed;right:clamp(12px,2.5vw,28px);bottom:clamp(12px,2.5vw,26px);z-index:5;
+    background:#fcf1e5;border:3px solid #61453a;border-radius:14px;box-shadow:0 6px 0 rgba(97,69,58,.25);
+    width:min(240px,72vw);padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+  .player p{margin:0;text-align:center}
+  .t-title{font-size:15px;font-weight:600;color:#61453a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .t-artist{font-size:12px;color:#9f715d;margin-top:-2px}
+  .player input[type=range]{width:100%;height:8px;border-radius:2px;-webkit-appearance:none;appearance:none;background:#edd1b0;outline:none}
+  .player input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#61453a;cursor:pointer}
+  .row{display:flex;align-items:center;justify-content:center;gap:10px}
+  .row button{background:none;border:0;padding:0;cursor:pointer;color:#61453a;opacity:.75;display:grid;place-items:center}
+  .row button:hover{opacity:1}
+  .row svg{width:18px;height:18px;fill:currentColor}
+  .times{display:flex;justify-content:space-between;font-size:10px;color:#9f715d}
+  .vol{display:flex;align-items:center;gap:6px;margin-top:2px}
+  .vol input{flex:1}
+  @media (max-width:640px){
+    .hud{padding:12px 12px 0}
+    .counts{gap:10px}
+    .stage{padding-bottom:120px;gap:8px}
+    .player{left:12px;right:12px;bottom:10px;width:auto}
+  }
 </style>
 </head>
 <body>
-<div id="path-root"></div>
+<div class="sky" aria-hidden="true">
+  <img class="c1" src="{{ url_for('static', filename='fallout/clouds/1.webp') }}" alt="">
+  <img class="c2" src="{{ url_for('static', filename='fallout/clouds/2.webp') }}" alt="">
+  <img class="c3" src="{{ url_for('static', filename='fallout/clouds/3.webp') }}" alt="">
+  <img class="c4" src="{{ url_for('static', filename='fallout/clouds/4.webp') }}" alt="">
+</div>
+<div class="ground" aria-hidden="true"></div>
+<div class="grassline" aria-hidden="true"></div>
 
-{# the same page props their Rails controller hands their React page #}
+<div class="wrap">
+  <header class="hud">
+    <div class="pfp">
+      <a href="{{ url_for('profile.me') }}" aria-label="Your profile">
+        {% if user.avatar_url %}
+          <img class="face" src="{{ user.avatar_url }}" alt="{{ user.username or user.name or 'you' }}">
+        {% else %}
+          <span class="face face-fallback">{{ (user.username or user.name or 'p')[0]|upper }}</span>
+        {% endif %}
+      </a>
+      <a class="mail" href="{{ url_for('notifications.index') }}" aria-label="Mail">
+        <img src="{{ url_for('static', filename='fallout/envelope.webp') }}" alt="mail">
+        {% if unread %}<span class="dot"></span><span class="dot" style="animation:ping 1.6s cubic-bezier(0,0,.2,1) infinite"></span>{% endif %}
+      </a>
+    </div>
+
+    <div class="counts">
+      <a class="count" href="{{ url_for('gamify.records') }}" aria-label="Streak">
+        <img src="{{ url_for('static', filename='fallout/fire.svg') }}" alt="">
+        <b style="color:#ff7d70">{{ user.streak_days or 0 }}</b>
+        <span class="tip">Streak</span>
+      </a>
+      <a class="count" href="{{ url_for('gamify.records') }}" aria-label="Streak freezes">
+        <img src="{{ url_for('static', filename='fallout/frozen-fire.svg') }}" alt="">
+        <b style="color:#00a2ff">{{ freeze_uses|length if freeze_uses else 0 }}</b>
+        <span class="tip">Streak Freezes</span>
+      </a>
+      <a class="count" href="{{ url_for('gamify.coins') }}" aria-label="Koi">
+        <img src="{{ url_for('static', filename='fallout/koifish.webp') }}" alt="">
+        <b style="color:#ff7d70">{{ coins|default(0) }}</b>
+        <span class="tip">Koi Balance</span>
+      </a>
+      <a class="count" href="{{ url_for('gamify.records') }}" aria-label="Level">
+        <img src="{{ url_for('static', filename='fallout/gold.webp') }}" alt="">
+        <b style="color:#ef9300">Lv {{ progress.level|default(1) }}</b>
+        <span class="tip">{{ progress.xp|default(0) }} xp</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="stage">
+    <a class="board" href="{{ url_for('problems.index') }}" aria-label="Explore problems">
+      <img src="{{ url_for('static', filename='fallout/path/board.svg') }}" alt="Explore">
+    </a>
+    <div class="nodes">
+      <a class="node" href="{{ url_for('problems.index') }}">
+        <img src="{{ url_for('static', filename='fallout/path/1.webp') }}" alt="">
+        <span>{% if potd and potd.problem %}{{ potd.problem.title }}{% else %}Today's problem{% endif %}</span>
+      </a>
+      <a class="node" href="{{ url_for('learn.index') }}">
+        <img src="{{ url_for('static', filename='fallout/path/2.webp') }}" alt="">
+        <span>{% if next_up and next_up.problem %}{{ next_up.problem.title }}{% else %}Course paths{% endif %}</span>
+      </a>
+      <a class="node" href="{{ url_for('dashboard.island') }}">
+        <img src="{{ url_for('static', filename='fallout/path/3.webp') }}" alt="">
+        <span>Your island</span>
+      </a>
+    </div>
+  </main>
+</div>
+
+<div class="player" id="player">
+  <p class="t-title" id="t-title">an object at rest</p>
+  <p class="t-artist" id="t-artist">jocy lau</p>
+  <input type="range" id="seek" min="0" max="100" value="0" step="0.1" aria-label="Seek">
+  <div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+  <div class="row">
+    <button id="mute" type="button" aria-label="Mute">
+      <svg viewBox="0 0 24 24"><path d="M13.5 4.06c0-1.336-1.616-2.005-2.56-1.06l-4.5 4.5H4.508c-1.141 0-2.318.664-2.66 1.905A9.76 9.76 0 0 0 1.5 12c0 .898.121 1.768.35 2.595.341 1.24 1.518 1.905 2.659 1.905h1.93l4.5 4.5c.945.945 2.561.276 2.561-1.06V4.06Zm3.08 1.05a.75.75 0 0 1 1.06 0c3.808 3.807 3.808 9.98 0 13.788a.75.75 0 0 1-1.06-1.06 8.25 8.25 0 0 0 0-11.668.75.75 0 0 1 0-1.06Z"/></svg>
+    </button>
+    <button id="play" type="button" aria-label="Play">
+      <svg id="play-icon" viewBox="0 0 24 24"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.9l11-6.86a1.05 1.05 0 0 0 0-1.8l-11-6.86A1.05 1.05 0 0 0 8 5.14Z"/></svg>
+    </button>
+    <button id="next" type="button" aria-label="Next track">
+      <svg viewBox="0 0 24 24"><path d="M5 5.14v13.72c0 .8.87 1.3 1.56.9l9-5.6V18a1 1 0 0 0 2 0V6a1 1 0 0 0-2 0v4.84l-9-5.6A1.05 1.05 0 0 0 5 5.14Z"/></svg>
+    </button>
+  </div>
+  <div class="vol">
+    <button id="vol-ico" type="button" aria-label="Volume" style="background:none;border:0;padding:0;cursor:pointer;color:#61453a">
+      <svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:currentColor"><path d="M13.5 4.06c0-1.336-1.616-2.005-2.56-1.06l-4.5 4.5H4.508c-1.141 0-2.318.664-2.66 1.905A9.76 9.76 0 0 0 1.5 12c0 .898.121 1.768.35 2.595.341 1.24 1.518 1.905 2.659 1.905h1.93l4.5 4.5c.945.945 2.561.276 2.561-1.06V4.06Z"/></svg>
+    </button>
+    <input type="range" id="vol" min="0" max="1" step="0.02" value="0.5" aria-label="Volume">
+  </div>
+</div>
+
 <script>
-window.__PIKO_PAGE__ = {
-  component: 'path/index',
-  url: '/',
-  props: {
-    user: {
-      id: {{ user.id }},
-      display_name: {{ (user.username or user.name or 'you')|tojson }},
-      koi: {{ coins|default(0) }},
-      gold: {{ progress.xp|default(0) }},
-      avatar: {{ (user.avatar_url or url_for('static', filename='fallout/icon/star.webp'))|tojson }},
-      is_trial: false
-    },
-    has_projects: false,
-    journal_entry_count: {{ (activity|length) if activity else 0 }},
-    critter_variants: [],
-    pending_dialog: null,
-    mail_intro_id: null,
-    current_streak: {{ user.streak_days or 0 }},
-    streak_freezes: {{ (freeze_uses|length) if freeze_uses else 0 }},
-    has_unread_mail: {{ 'true' if unread else 'false' }},
-    features: { shop: true },
-    sign_in_path: {{ url_for('auth.login_page')|tojson }},
-    sign_out_path: {{ url_for('auth.logout')|tojson }},
-    auth: { user: { id: {{ user.id }}, is_trial: false } },
-    flash: {},
-    errors: {}
+(function () {
+  var TRACKS = [
+    { title: 'an object at rest', artist: 'jocy lau', src: "{{ url_for('static', filename='fallout/bgm/an_object_at_rest_jocy_lau.mp3') }}" },
+    { title: 'falling into the sky', artist: 'kale wu', src: "{{ url_for('static', filename='fallout/bgm/falling_into_the_sky__kale_wu.mp3') }}" },
+    { title: 'lights go off', artist: 'cisco', src: "{{ url_for('static', filename='fallout/bgm/lights_go_off_cisco.mp3') }}" }
+  ];
+  var i = 0, audio = new Audio(), playing = false;
+  var title = document.getElementById('t-title'), artist = document.getElementById('t-artist');
+  var seek = document.getElementById('seek'), cur = document.getElementById('cur'), dur = document.getElementById('dur');
+  var playIcon = document.getElementById('play-icon'), playBtn = document.getElementById('play');
+  var vol = document.getElementById('vol');
+  audio.volume = 0.35; audio.loop = false;
+  function fmt(s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+  function load(n) {
+    i = (n + TRACKS.length) % TRACKS.length;
+    title.textContent = TRACKS[i].title; artist.textContent = TRACKS[i].artist;
+    audio.src = TRACKS[i].src;
   }
-};
+  function paint() {
+    playIcon.innerHTML = playing
+      ? '<path d="M7 4h3.5v16H7Zm6.5 0H17v16h-3.5Z"/>'
+      : '<path d="M8 5.14v13.72c0 .8.87 1.3 1.56.9l11-6.86a1.05 1.05 0 0 0 0-1.8l-11-6.86A1.05 1.05 0 0 0 8 5.14Z"/>';
+    playBtn.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+  }
+  playBtn.addEventListener('click', function () {
+    if (!audio.src) load(i);
+    if (playing) { audio.pause(); playing = false; }
+    else { audio.play().then(function () { playing = true; paint(); }).catch(function () {}); }
+    paint();
+  });
+  document.getElementById('next').addEventListener('click', function () {
+    var was = playing; load(i + 1);
+    if (was) audio.play().then(function () { playing = true; paint(); }).catch(function () {});
+    paint();
+  });
+  audio.addEventListener('ended', function () { load(i + 1); audio.play().catch(function () {}); });
+  audio.addEventListener('timeupdate', function () {
+    cur.textContent = fmt(audio.currentTime);
+    seek.value = audio.currentTime;
+    if (audio.duration) seek.max = audio.duration;
+  });
+  audio.addEventListener('loadedmetadata', function () { dur.textContent = fmt(audio.duration); seek.max = audio.duration; });
+  seek.addEventListener('input', function () { audio.currentTime = parseFloat(seek.value); });
+  vol.addEventListener('input', function () { audio.volume = parseFloat(vol.value); });
+  document.getElementById('mute').addEventListener('click', function () { audio.muted = !audio.muted; });
+  load(0);
+})();
 </script>
-<script type="module" src="{{ url_for('static', filename='clone/entry-CzegPtos.js') }}"></script>
 </body>
 </html>
