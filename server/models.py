@@ -589,31 +589,6 @@ class LessonProgress(db.Model):
     lesson = db.relationship("Lesson")
 
 
-class LessonWork(db.Model):
-    """The reader's working state for a lesson: the code they have in the editor.
-
-    Completion is not here. That stays in LessonProgress, one row per finished
-    lesson, and the reader's position stays in Enrollment.current_lesson_id, so
-    nothing that already reads those tables changes meaning.
-    """
-
-    __tablename__ = "lesson_work"
-    __table_args__ = (
-        UniqueConstraint("user_id", "lesson_id", name="uq_lesson_work"),
-    )
-
-    id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"),
-                        nullable=False, index=True)
-    lesson_id = db.Column(db.Integer, db.ForeignKey("lessons.id", ondelete="CASCADE"),
-                          nullable=False)
-    code = db.Column(db.Text, nullable=False, default="")
-    updated_at = db.Column(db.DateTime(timezone=True), default=_utcnow, nullable=False)
-
-    user = db.relationship("User")
-    lesson = db.relationship("Lesson")
-
-
 class XpEvent(db.Model):
     """Ledger of every XP award. The unique constraint is what makes awards idempotent."""
 

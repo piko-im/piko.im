@@ -233,10 +233,6 @@ function waitForHostState(timeout) {
 
 function applyHostState(host) {
   state.host = host;
-  // piko keeps the code the reader has typed, so it hands the saved copy in
-  // with everything else. Used once, for the lesson it belongs to.
-  state.hostCode = typeof host.code === 'string' ? host.code : '';
-  state.hostLesson = host.currentLesson || null;
   const completed = Array.isArray(host.completedLessons)
     ? Object.fromEntries(host.completedLessons.map((slug) => [slug, true]))
     : host.completed || {};
@@ -477,9 +473,7 @@ function renderLesson() {
   el.lessonBody.innerHTML = renderMarkdown(lesson.body || '');
 
   const draft = store.drafts[lesson.slug];
-  const hosted = state.hostCode && state.hostLesson === lesson.slug ? state.hostCode : null;
-  if (hosted !== null) state.hostCode = null;
-  el.editor.value = typeof draft === 'string' ? draft : hosted || lesson.starter || '';
+  el.editor.value = typeof draft === 'string' ? draft : lesson.starter || '';
   syncEditor();
 
   el.lessonScroll.scrollTop = 0;
@@ -543,11 +537,6 @@ function scheduleSave() {
     if (!state.lesson) return;
     store.drafts[state.lesson.slug] = el.editor.value;
     saveStore();
-    // The browser copy is for this browser; this is the copy that follows the
-    // reader to another machine.
-    if (state.embed) {
-      postToHost({ type: 'piko:code', lesson: state.lesson.slug, code: el.editor.value });
-    }
   }, 400);
 }
 

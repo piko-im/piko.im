@@ -6,59 +6,35 @@
 <title>Lesson player - piko</title>
 <style>
   html, body { margin: 0; height: 100%; background: #fcf1e5; }
-  body { display: flex; flex-direction: column; }
-  .back-bar {
-    flex: 0 0 auto;
-    display: flex; align-items: center; gap: 10px;
-    padding: 8px 14px;
-    background: #edd1b0;
-    border-bottom: 2px solid #61453a;
-    font-family: "Google Sans", system-ui, sans-serif;
-  }
-  .back-bar a {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 5px 12px;
-    border: 2px solid #61453a;
-    background: #fcf1e5;
-    color: #61453a;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: .04em;
-    font-size: 12px;
-    text-decoration: none;
-  }
-  .back-bar a:hover { background: #ffebad; }
-  .back-bar .where { font-size: 12px; color: #61453a; opacity: .75; }
-  #piko-player { flex: 1 1 auto; width: 100%; border: 0; display: block; }
+  iframe { display: block; width: 100%; height: 100%; border: 0; }
 </style>
+{% if embed_mode() %}
+<style>
+  /* Inside a dashboard panel the dashboard draws the one cursor and the system
+     one steps aside, the same rule the site's own panel pages carry. Standalone
+     the page keeps the system pointer, because nothing else would draw one. */
+  @media (hover: hover) and (pointer: fine) {
+    html, body, html body * { cursor: none !important; }
+  }
+</style>
+{% endif %}
 </head>
 <body>
-{#- The lesson is its own page now, so it needs one way out that is not the
-    browser's back button: this link returns to the map where the reader left it,
-    because the map remembers the position it was scrolled to. -#}
-<div class="back-bar">
-  <a href="{{ back_href }}" id="back-to-map">&larr; Back to the map</a>
-  <span class="where" id="where">{% if state.lesson %}{{ state.lesson.title }}{% endif %}</span>
-</div>
+{#- The player is its own bundle: markdown lessons, an editor, Python in the
+    browser. It runs in an iframe so its styles cannot leak into the dashboard
+    and the dashboard's cannot leak into it. -#}
 <iframe id="piko-player" src="{{ url_for('learn.player_app') }}?embed=1" title="Lesson player"></iframe>
 <script>
 (function () {
   var state = {{ state|tojson }};
   var frame = document.getElementById('piko-player');
   var origin = window.location.origin;
-  var codeTimer = null;
-  var lastCode = state.code || '';
 
-  function saveCode(lesson, code) {
-    if (!lesson || code === lastCode) return;
-    lastCode = code;
-    fetch('{{ url_for("learn.player_code") }}', {
-      method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': state.csrfToken },
-      body: JSON.stringify({ lesson: lesson, code: code })
-    }).catch(function () { /* the next keystroke tries again */ });
-  }
+  // The player is its own bundle one frame deeper than a panel page usually is,
+  // so the pointer reports the dashboard listens for stop here unless this page
+  // passes them on, offset by where the player sits inside it. Without this the
+  // dashboard's cursor freezes at the panel's edge while the pointer moves.
+  var CLICKABLE = "a, button, input[type='submit'], input[type='button'], select, [role='button']";
 
   function appDocument() {
     try {
@@ -70,26 +46,52 @@
     }
   }
 
+  function relayPointer() {
+    var doc = appDocument();
+    if (!doc || doc.__pikoPointerRelay) return !!doc;
+    doc.__pikoPointerRelay = true;
+    // The rule below stops at a frame's edge, so the player's own document
+    // carries it too: without this the system pointer is still drawn inside the
+    // lesson while the dashboard draws its own on top of it.
+    if (window.self !== window.top && !doc.getElementById('piko-cursor-none')) {
+      var style = doc.createElement('style');
+      style.id = 'piko-cursor-none';
+      style.textContent = 'html, body, html body * { cursor: none !important; }';
+      doc.head.appendChild(style);
+    }
+    doc.addEventListener('mousemove', function (event) {
+      var box = frame.getBoundingClientRect();
+      var target = event.target;
+      parent.postMessage({
+        pikoCursor: {
+          x: box.left + event.clientX,
+          y: box.top + event.clientY,
+          interactive: !!(target && target.closest && target.closest(CLICKABLE))
+        }
+      }, origin);
+    }, { passive: true });
+    return true;
+  }
+
+  (function untilAppLoads(tries) {
+    if (relayPointer() || tries > 180) return;
+    requestAnimationFrame(function () { untilAppLoads(tries + 1); });
+  })(0);
+  frame.addEventListener('load', relayPointer);
+
   window.addEventListener('message', function (event) {
     if (!frame || event.source !== frame.contentWindow) return;
     var data = event.data || {};
 
+    // The player says it is ready, so we know it can hear us.
     if (data.type === 'piko:ready') {
       frame.contentWindow.postMessage({ type: 'piko:init', state: state }, origin);
       return;
     }
 
-    if (data.type === 'piko:code') {
-      clearTimeout(codeTimer);
-      var lesson = data.lesson;
-      var code = data.code;
-      codeTimer = setTimeout(function () { saveCode(lesson, code); }, 700);
-      return;
-    }
-
-    if (data.type === 'piko:lesson-complete') {
-      if (data.event && data.event.ok === false) return;
-      setTimeout(function () { window.location.href = window.location.pathname; }, 400);
+    // It asked to be closed: the reader finished, so go back to the wood.
+    if (data.type === 'piko:close') {
+      window.location.href = {{ url_for('dashboard.index')|tojson }};
     }
   });
 })();

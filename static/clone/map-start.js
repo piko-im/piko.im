@@ -17,11 +17,8 @@
   var GRACE_MS = 15000; // the page's own scroll lands inside this
   var TICK_MS = 100;
 
-  var SCROLL_KEY = 'piko:map-scroll'; // written when a stump opens a lesson
-
   var started = Date.now();
   var graceUntil = started + GRACE_MS;
-  var restoreY = null;
   var locked = false;
   var readerMoved = false;
   var ours = false;
@@ -63,23 +60,6 @@
 
   function holdStar() {
     if (locked || readerMoved) return;
-
-    // A reader coming back from a lesson gets their own position, not ours.
-    if (restoreY !== null) {
-      var reach = document.documentElement.scrollHeight - window.innerHeight;
-      if (reach >= restoreY - 2) {
-        var rootR = document.documentElement;
-        var previousR = rootR.style.scrollBehavior;
-        rootR.style.scrollBehavior = 'auto';
-        window.scrollTo(0, restoreY);
-        rootR.style.scrollBehavior = previousR;
-        restoreY = null;
-        locked = true;
-        if (timer) clearInterval(timer);
-      }
-      return;
-    }
-
     var box = findStar();
     if (!box) return;
 
@@ -122,19 +102,6 @@
     if (document.getElementById('piko-panel-root')) return;
     // The position the browser would restore is not the one we want; the star is.
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-
-    // Coming back from a lesson: stand the reader where they left the wood,
-    // rather than in the middle of it. The key is spent once used.
-    try {
-      var saved = sessionStorage.getItem(SCROLL_KEY);
-      if (saved !== null) {
-        sessionStorage.removeItem(SCROLL_KEY);
-        var value = parseInt(saved, 10);
-        if (!isNaN(value)) restoreY = value;
-      }
-    } catch (err) {
-      /* private mode: nothing was saved, so nothing to restore */
-    }
 
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('wheel', readerScrolled, { passive: true, once: true });
