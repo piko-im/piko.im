@@ -55,6 +55,22 @@
     start();
   }
 
+  /* Coming back to this page from Profile or Settings is usually a back
+     button, and Chrome serves that from its cache with the WebGL context
+     already gone, so the island comes back as an empty sky. A reload is the
+     one thing that reliably gives it a live canvas again. */
+  window.addEventListener("pageshow", function (event) {
+    if (event.persisted) window.location.reload();
+  });
+
+  var view = document.getElementById("view");
+  if (view) {
+    view.addEventListener("webglcontextlost", function (event) {
+      event.preventDefault();
+      window.location.reload();
+    });
+  }
+
   /* The theme switch lives in the Settings dialog, next to the account rows.
      The dialog is rebuilt on every open, so its label is set there; this only
      has to flip the theme and remember the choice. */
