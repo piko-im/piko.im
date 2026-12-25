@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>your island - piko</title>
+<link rel="shortcut icon" href="https://user-cdn.hackclub-assets.com/01a09ef4-95a9-7c17-a846-7fdc19de52aa/Untitled%20design%20(52).png" type="image/x-icon">
+<script>
+  // Same key and the same before-paint timing as the rest of the app, so the
+  // dashboard never flashes the other theme.
+  try {
+    var saved = localStorage.getItem("piko-theme");
+    var dark = saved ? saved === "dark"
+                     : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "light");
+  }
+</script>
+<link rel="stylesheet" href="{{ url_for('static', filename='skyhold/game.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='skyhold/piko.css') }}">
+</head>
+<body>
+<div class="piko-sky" aria-hidden="true"></div>
+<canvas class="piko-handover" id="piko-handover" aria-hidden="true" hidden></canvas>
+<canvas id="sky"></canvas><canvas id="view" aria-label="Skyhold Isles, three-dimensional village. Drag to rotate and scroll to zoom."></canvas>
+<div id="marks"></div><div id="hud">
+<button class="player" data-do="profile" aria-label="Player profile"><span class="avatar"><img src="{{ url_for('static', filename='logo.webp') }}" alt=""></span><strong id="level"></strong><span class="info"><b id="name">{{ user.username or user.name or 'Captain' }}</b><span class="rank"><i data-icon="cup" data-size="26"></i><span id="trophies"></span></span></span></button>
+<div class="top"><a class="piko-word piko-home" href="{{ url_for('dashboard.index') }}" aria-label="Back to piko"><img src="{{ url_for('static', filename='logo-mark.png') }}" alt="piko"></a><div id="wallet"></div><button class="square blue" aria-label="Settings" data-do="settings" data-icon="gear"></button></div>
+<div class="side"><button class="square blue" data-do="quests" aria-label="Quests"><i data-icon="quests" data-size="45"></i><em id="qdot"></em><small>Quests</small></button>
+<button class="square blue" data-do="gifts" aria-label="Treasure"><i data-icon="chest" data-size="45"></i><em id="gdot"></em><small>Treasure</small></button></div>
+<button class="big orange" id="attack" data-do="battle"><i data-icon="battle" data-size="62"></i>Battle</button>
+<div class="right"><button class="big blue" id="army" data-do="army"><i data-icon="helm" data-size="48"></i>Army</button><button class="big lime" data-do="build"><i data-icon="hammer" data-size="57"></i>Build</button></div></div>
+<div class="camera"><button aria-label="Rotate left" data-do="left" data-icon="rotate"></button><button aria-label="Zoom out" data-do="minus" data-icon="minus"></button><button aria-label="Center village" data-do="home" data-icon="home"></button><button aria-label="Zoom in" data-do="plus" data-icon="plus"></button><button aria-label="Rotate right" data-do="right" data-icon="rotate"></button><button class="full" aria-label="Enter fullscreen" data-do="full" data-icon="expand"></button></div>
+<div id="combat" hidden></div><div id="toast" role="status"></div>
+<dialog id="panel"></dialog>
+
+<script>
+  window.PIKO = {
+    id: {{ user.id | tojson }},
+    name: {{ (user.username or user.name or 'Captain') | tojson }},
+    handle: {{ (user.username or 'you') | tojson }},
+    email: {{ (user.email or '') | tojson }},
+    profile: {{ url_for('profile.me') | tojson }},
+    settings: {{ url_for('profile.settings') | tojson }},
+    logout: {{ url_for('auth.logout') | tojson }},
+    csrf: {{ csrf_token() | tojson }}
+  };
+</script>
+<script src="{{ url_for('static', filename='skyhold/game.js') }}"></script>
+<script src="{{ url_for('static', filename='skyhold/boot.js') }}"></script>
+</body>
+</html>

@@ -254,7 +254,14 @@ def index():
     # gatherer: the game keeps its own progress in the browser. The classic
     # dashboard is parked in templates/dashboard_classic.html with its data
     # behind /api/dashboard, ready for when the learning layer comes back.
-    return render_template("dashboard.html", user=user)
+    return render_template("dashboard.html", **_dashboard_data(user))
+
+
+@dashboard_bp.route("/island/")
+@login_required
+def island():
+    """The game, kept whole and one button away from the dashboard."""
+    return render_template("island.html", user=current_user())
 
 
 @dashboard_bp.route("/api/dashboard")

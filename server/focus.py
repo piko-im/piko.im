@@ -33,6 +33,12 @@ OPEN_BLUEPRINTS = frozenset({
     "health",
     "legal",
     "blog",
+    # The dashboard's own buttons open these, so they are reachable again:
+    # practice, the paths, the wallet, notifications.
+    "problems",
+    "learn",
+    "gamify",
+    "notifications",
 })
 
 # Endpoints outside any blueprint (the landing assets, the error handler) and

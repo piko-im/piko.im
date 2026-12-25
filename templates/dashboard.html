@@ -2,12 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>piko</title>
 <link rel="shortcut icon" href="https://user-cdn.hackclub-assets.com/01a09ef4-95a9-7c17-a846-7fdc19de52aa/Untitled%20design%20(52).png" type="image/x-icon">
 <script>
-  // Same key and the same before-paint timing as the rest of the app, so the
-  // dashboard never flashes the other theme.
   try {
     var saved = localStorage.getItem("piko-theme");
     var dark = saved ? saved === "dark"
@@ -17,37 +15,114 @@
     document.documentElement.setAttribute("data-theme", "light");
   }
 </script>
-<link rel="stylesheet" href="{{ url_for('static', filename='skyhold/game.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='skyhold/piko.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='skyhold/home.css') }}">
 </head>
 <body>
-<div class="piko-sky" aria-hidden="true"></div>
-<canvas class="piko-handover" id="piko-handover" aria-hidden="true" hidden></canvas>
-<canvas id="sky"></canvas><canvas id="view" aria-label="Skyhold Isles, three-dimensional village. Drag to rotate and scroll to zoom."></canvas>
-<div id="marks"></div><div id="hud">
-<button class="player" data-do="profile" aria-label="Player profile"><span class="avatar"><img src="{{ url_for('static', filename='logo.webp') }}" alt=""></span><strong id="level"></strong><span class="info"><b id="name">{{ user.username or user.name or 'Captain' }}</b><span class="rank"><i data-icon="cup" data-size="26"></i><span id="trophies"></span></span></span></button>
-<div class="top"><img class="piko-word" src="{{ url_for('static', filename='logo-mark.png') }}" alt="piko"><div id="wallet"></div><button class="square blue" aria-label="Settings" data-do="settings" data-icon="gear"></button></div>
-<div class="side"><button class="square blue" data-do="quests" aria-label="Quests"><i data-icon="quests" data-size="45"></i><em id="qdot"></em><small>Quests</small></button>
-<button class="square blue" data-do="gifts" aria-label="Treasure"><i data-icon="chest" data-size="45"></i><em id="gdot"></em><small>Treasure</small></button></div>
-<button class="big orange" id="attack" data-do="battle"><i data-icon="battle" data-size="62"></i>Battle</button>
-<div class="right"><button class="big blue" id="army" data-do="army"><i data-icon="helm" data-size="48"></i>Army</button><button class="big lime" data-do="build"><i data-icon="hammer" data-size="57"></i>Build</button></div></div>
-<div class="camera"><button aria-label="Rotate left" data-do="left" data-icon="rotate"></button><button aria-label="Zoom out" data-do="minus" data-icon="minus"></button><button aria-label="Center village" data-do="home" data-icon="home"></button><button aria-label="Zoom in" data-do="plus" data-icon="plus"></button><button aria-label="Rotate right" data-do="right" data-icon="rotate"></button><button class="full" aria-label="Enter fullscreen" data-do="full" data-icon="expand"></button></div>
-<div id="combat" hidden></div><div id="toast" role="status"></div>
-<dialog id="panel"></dialog>
+<svg class="hm-sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-bag" viewBox="0 0 48 48"><path d="M10 18h28a3 3 0 0 1 3 3l2 18a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3l2-18a3 3 0 0 1 3-3Z"/><path d="M17 18v-3a7 7 0 0 1 14 0v3" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M16 27h16" fill="none" stroke="currentColor" stroke-width="3" opacity=".45"/></symbol>
+  <symbol id="i-book" viewBox="0 0 48 48"><path d="M24 13C20 9 13 8 6 9v26c7-1 14 0 18 4 4-4 11-5 18-4V9c-7-1-14 0-18 4Z"/><path d="M24 13v26" fill="none" stroke="currentColor" stroke-width="3" opacity=".45"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 48 48"><circle cx="24" cy="24" r="17"/><path d="M24 14v20M19 19h7a4 4 0 0 1 0 8h-4a4 4 0 0 0 0 8h7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 48 48"><rect x="6" y="12" width="36" height="24" rx="4"/><path d="M7 15l17 12 17-12" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 48 48"><circle cx="24" cy="24" r="8"/><path d="M24 5v6M24 37v6M5 24h6M37 24h6M11 11l4 4M33 33l4 4M37 11l-4 4M15 33l-4 4" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+  <symbol id="i-island" viewBox="0 0 48 48"><path d="M4 36c5-3 10-3 15 0s10 3 15 0 8-2 10 0" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M27 34c-1-9 2-14 8-16" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M35 17c-4-3-8-2-10 1 4 1 7 2 10-1Zm0 0c3-4 2-8-1-10-1 4-2 7 1 10Z"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 48 48"><path d="M24 5c2 8 12 12 12 24a12 12 0 0 1-24 0c0-6 3-9 5-13 2 3 3 5 3 7 3-5 4-11 4-18Z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 48 48"><path d="M8 40V24M20 40V12M32 40V20M44 40V8" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 2a6 6 0 0 1 6 6c0 4-6 14-6 14S6 12 6 8a6 6 0 0 1 6-6Z"/><circle cx="12" cy="8" r="2.2" fill="#fff" opacity=".8"/></symbol>
+</svg>
 
-<script>
-  window.PIKO = {
-    id: {{ user.id | tojson }},
-    name: {{ (user.username or user.name or 'Captain') | tojson }},
-    handle: {{ (user.username or 'you') | tojson }},
-    email: {{ (user.email or '') | tojson }},
-    profile: {{ url_for('profile.me') | tojson }},
-    settings: {{ url_for('profile.settings') | tojson }},
-    logout: {{ url_for('auth.logout') | tojson }},
-    csrf: {{ csrf_token() | tojson }}
-  };
-</script>
-<script src="{{ url_for('static', filename='skyhold/game.js') }}"></script>
-<script src="{{ url_for('static', filename='skyhold/boot.js') }}"></script>
+<div class="hm">
+  <header class="hm-top">
+    <div class="hm-id">
+      <a class="hm-avatar" href="{{ url_for('profile.me') }}" aria-label="Your profile">
+        {% if user.avatar_url %}<img src="{{ user.avatar_url }}" alt="">
+        {% else %}<span>{{ (user.username or user.name or 'p')[0]|upper }}</span>{% endif %}
+      </a>
+      <a class="hm-mail" href="{{ url_for('notifications.index') }}" aria-label="Notifications">
+        <svg><use href="#i-mail"/></svg>
+        {% if unread %}<em>{{ unread }}</em>{% endif %}
+      </a>
+    </div>
+
+    <div class="hm-counters">
+      <span class="hm-chip" title="Day streak"><svg class="hot"><use href="#i-flame"/></svg>{{ user.streak_days or 0 }}</span>
+      <span class="hm-chip" title="Level and experience"><b>Lv {{ progress.level|default(1) }}</b>{{ progress.xp|default(0) }} xp</span>
+      <span class="hm-chip" title="Coins"><svg><use href="#i-coin"/></svg>{{ coins|default(0) }}</span>
+    </div>
+  </header>
+
+  <nav class="hm-rail" aria-label="Your things">
+    <a href="{{ url_for('problems.index') }}"><svg><use href="#i-bag"/></svg><span>Practice</span></a>
+    <a href="{{ url_for('learn.index') }}"><svg><use href="#i-book"/></svg><span>Paths</span></a>
+    <a href="{{ url_for('gamify.coins') }}"><svg><use href="#i-coin"/></svg><span>Wallet</span></a>
+    <a href="{{ url_for('gamify.records') }}"><svg><use href="#i-chart"/></svg><span>Records</span></a>
+    <a href="{{ url_for('profile.settings') }}"><svg><use href="#i-gear"/></svg><span>Settings</span></a>
+  </nav>
+
+  <main class="hm-board">
+    <div class="hm-board-head">
+      <h1>explore</h1>
+      <p>{% if daily_goal and daily_goal.target_xp %}{{ daily_goal.earned_xp }} of {{ daily_goal.target_xp }} xp today{% else %}pick a card and go{% endif %}</p>
+    </div>
+
+    <div class="hm-pins">
+      <article class="hm-pin tilt-a">
+        <svg class="hm-pin-head"><use href="#i-pin"/></svg>
+        <h2>Today's problem</h2>
+        {% if potd and potd.problem %}
+          <p class="hm-big">{{ potd.problem.title }}</p>
+          <p class="hm-meta">{{ potd.problem.difficulty|default('') }} &middot; {{ potd.problem.xp|default(0) }} xp{% if potd.solved %} &middot; solved{% endif %}</p>
+          <a class="hm-go" href="{{ url_for('problems.page', slug=potd.problem.slug) }}">Solve it</a>
+        {% else %}
+          <p class="hm-big">Nothing pinned yet</p>
+          <p class="hm-meta">The day's problem lands here.</p>
+          <a class="hm-go" href="{{ url_for('problems.index') }}">Browse problems</a>
+        {% endif %}
+      </article>
+
+      <article class="hm-pin tilt-b">
+        <svg class="hm-pin-head"><use href="#i-pin"/></svg>
+        <h2>Next up</h2>
+        {% if next_up and next_up.problem %}
+          <p class="hm-big">{{ next_up.problem.title }}</p>
+          <p class="hm-meta">{{ next_up.reason|default('chosen for you') }}</p>
+          <a class="hm-go" href="{{ url_for('problems.page', slug=next_up.problem.slug) }}">Start</a>
+        {% elif current and current.lesson %}
+          <p class="hm-big">{{ current.lesson.title|default(current.lesson) }}</p>
+          <p class="hm-meta">Back into your path</p>
+          <a class="hm-go" href="{{ url_for('learn.index') }}">Continue</a>
+        {% else %}
+          <p class="hm-big">Start a path</p>
+          <p class="hm-meta">Guided lessons, one after another.</p>
+          <a class="hm-go" href="{{ url_for('learn.paths') }}">See paths</a>
+        {% endif %}
+      </article>
+
+      <article class="hm-pin tilt-c">
+        <svg class="hm-pin-head"><use href="#i-pin"/></svg>
+        <h2>Your island</h2>
+        <p class="hm-big">Skyhold Isles</p>
+        <p class="hm-meta">Every problem you solve builds it.</p>
+        <a class="hm-go" href="{{ url_for('dashboard.island') }}">Visit</a>
+      </article>
+    </div>
+
+    <section class="hm-recent">
+      <h2>Latest xp</h2>
+      {% if activity %}
+      <ul>
+        {% for a in activity[:5] %}
+        <li><span>{{ a.label }}</span><b>+{{ a.amount }}</b></li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="hm-empty">Nothing yet. Solve one problem and this fills up.</p>
+      {% endif %}
+    </section>
+  </main>
+
+  <a class="hm-island" href="{{ url_for('dashboard.island') }}" aria-label="Visit your island">
+    <svg><use href="#i-island"/></svg><span>Island</span>
+  </a>
+</div>
 </body>
 </html>
