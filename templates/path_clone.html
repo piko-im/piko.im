@@ -55,7 +55,7 @@ window.__PIKO_PAGE__ = __deep({
       avatar: {{ (user.avatar_url or url_for('static', filename='fallout/icon/star.webp'))|tojson }},
       is_trial: false
     },
-    has_projects: {{ 'true' if completed_lessons else 'false' }},
+    has_projects: {{ 'true' if completed_lessons|default(0) else 'false' }},
     unsubmitted_hours: 0,
     show_feedback_banner: false,
     projects_closed: false,
@@ -63,7 +63,7 @@ window.__PIKO_PAGE__ = __deep({
        Continue here bubble on the step at the count. It is the reader's real
        finished-lesson count and nothing else, so the bubble stands on the lesson
        they are up to and a step only reads Completed once they have finished it. #}
-    journal_entry_count: {{ completed_lessons }},
+    journal_entry_count: {{ completed_lessons|default(0) }},
     critter_variants: [],
     pending_dialog: null,
     mail_intro_id: null,
