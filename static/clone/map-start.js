@@ -16,12 +16,18 @@
   var STAR = '/path/star.webp';
   var GRACE_MS = 15000; // the page's own scroll lands inside this
   var TICK_MS = 100;
+  var RESTORE_HOLD_MS = 4000; // how long the reader's own position is defended
 
   var SCROLL_KEY = 'piko:map-scroll'; // written when a stump opens a lesson
 
   var started = Date.now();
   var graceUntil = started + GRACE_MS;
   var restoreY = null;
+  // Where the reader was standing, held for a moment after the map lands: the
+  // page scrolls itself to the current node once its art arrives, which would
+  // otherwise drag them off their own position straight after coming back.
+  var restoreTarget = null;
+  var restoreUntil = 0;
   var locked = false;
   var readerMoved = false;
   var ours = false;
@@ -33,7 +39,18 @@
 
   function readerScrolled() {
     readerMoved = true;
+    restoreTarget = null;
     lock();
+  }
+
+  function scrollHard(y) {
+    var root = document.documentElement;
+    var previous = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    ours = true;
+    window.scrollTo(0, y);
+    root.style.scrollBehavior = previous;
+    setTimeout(function () { ours = false; }, 150);
   }
 
   function findStar() {
@@ -68,15 +85,22 @@
     if (restoreY !== null) {
       var reach = document.documentElement.scrollHeight - window.innerHeight;
       if (reach >= restoreY - 2) {
-        var rootR = document.documentElement;
-        var previousR = rootR.style.scrollBehavior;
-        rootR.style.scrollBehavior = 'auto';
-        window.scrollTo(0, restoreY);
-        rootR.style.scrollBehavior = previousR;
+        restoreTarget = restoreY;
         restoreY = null;
-        locked = true;
-        if (timer) clearInterval(timer);
+        restoreUntil = Date.now() + RESTORE_HOLD_MS;
+        scrollHard(restoreTarget);
       }
+      return;
+    }
+
+    // Hold that position while the page settles, then let go for good.
+    if (restoreTarget !== null) {
+      if (Date.now() < restoreUntil) {
+        if (Math.abs(window.scrollY - restoreTarget) > 2) scrollHard(restoreTarget);
+        return;
+      }
+      restoreTarget = null;
+      lock();
       return;
     }
 
