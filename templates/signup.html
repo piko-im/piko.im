@@ -49,12 +49,12 @@
     <input type="hidden" name="next" value="{{ next }}">
 
     <label for="name">Name</label>
-    <input class="curve bold" id="identifier" name="identifier" type="text" autocomplete="name"
+    <input class="curve bold" id="name" name="name" type="text" autocomplete="name"
            value="{{ form.get('name', '') }}" required>
     {% if errors.name %}<p class="field-error">{{ errors.name }}</p>{% endif %}
 
     <label for="email">Email</label>
-    <input class="curve bold" id="identifier" name="identifier" type="text" autocomplete="email"
+    <input class="curve bold" id="email" name="email" type="email" autocomplete="email"
            value="{{ form.get('email', '') }}" required>
     {% if errors.email %}<p class="field-error">{{ errors.email }}</p>{% endif %}
 
