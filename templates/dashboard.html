@@ -5,281 +5,214 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>piko</title>
 <link rel="shortcut icon" href="https://user-cdn.hackclub-assets.com/01a09ef4-95a9-7c17-a846-7fdc19de52aa/Untitled%20design%20(52).png" type="image/x-icon">
-<script>
-  try {
-    var saved = localStorage.getItem("piko-theme");
-    var dark = saved ? saved === "dark"
-                     : window.matchMedia("(prefers-color-scheme: dark)").matches;
-    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
-  } catch (e) {
-    document.documentElement.setAttribute("data-theme", "light");
+<link rel="stylesheet" href="{{ url_for('static', filename='fallout/app.css') }}">
+<style>
+  :root{ --sky:#fcf1e5; --ground:#c8e6d8; }
+  html,body{margin:0;min-height:100%}
+  body{background:var(--sky);color:#61453a;font-family:"Outfit",ui-rounded,system-ui,sans-serif;overflow-x:hidden}
+  .sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .sky img{position:absolute;opacity:.9;image-rendering:auto}
+  .c1{width:220px;left:6%;top:8%;animation:drift 90s linear infinite}
+  .c2{width:170px;right:12%;top:4%;animation:drift 120s linear infinite reverse}
+  .c3{width:130px;left:32%;top:20%;animation:drift 140s linear infinite}
+  .c4{width:150px;right:30%;top:26%;animation:drift 110s linear infinite reverse}
+  @keyframes drift{0%{transform:translateX(-14px)}50%{transform:translateX(14px)}100%{transform:translateX(-14px)}}
+  .ground{position:fixed;left:-10%;right:-10%;bottom:0;height:56%;z-index:0;
+    background:var(--ground);border-radius:50% 50% 0 0 / 14% 14% 0 0}
+  .grassline{position:fixed;left:0;right:0;bottom:0;height:120px;z-index:0;pointer-events:none;
+    background-repeat:repeat-x;background-position:bottom center;background-size:auto 100%;
+    background-image:url("{{ url_for('static', filename='fallout/grass/3.svg') }}")}
+  .wrap{position:relative;z-index:2;min-height:100dvh;display:flex;flex-direction:column}
+  .hud{display:flex;justify-content:space-between;align-items:flex-start;padding:18px clamp(14px,3vw,40px) 0}
+  .pfp{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+  .face{width:clamp(56px,7vw,84px);height:clamp(56px,7vw,84px);object-fit:cover;border-radius:10px;
+    background:#61453a;border:2px solid #61453a;display:grid;place-items:center}
+  .face-fallback{display:grid;place-items:center;color:#fcf1e5;font-weight:700;font-size:26px}
+  .mail{position:relative;display:inline-block;background:none;border:0;padding:0;cursor:pointer}
+  .mail img{height:clamp(38px,4.6vw,58px);display:block}
+  .dot{position:absolute;top:0;right:0;width:12px;height:12px;border-radius:50%;background:#ff7d70}
+  .counts{display:flex;flex-direction:row;align-items:center;gap:clamp(12px,2.4vw,34px)}
+  .count{display:flex;align-items:center;gap:6px;position:relative;text-decoration:none}
+  .count img{height:clamp(26px,3vw,40px)}
+  .count b{font-size:clamp(22px,3.2vw,44px);font-weight:700;line-height:1}
+  .count .tip{position:absolute;bottom:-26px;left:50%;translate:-50% 0;white-space:nowrap;border-radius:4px;
+    background:#61453a;color:#edd1b0;padding:3px 8px;font-size:11px;opacity:0;transition:opacity .15s}
+  .count:hover .tip{opacity:1}
+  .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:clamp(10px,2vw,26px);
+    padding:clamp(6px,1.4vw,16px) 14px clamp(110px,14vh,150px);position:relative}
+  .board{width:min(560px,88vw);display:block}
+  .board img{width:100%;display:block;filter:drop-shadow(0 10px 0 rgba(97,69,58,.18))}
+  .nodes{display:flex;align-items:flex-end;justify-content:center;gap:clamp(10px,4vw,60px);width:min(900px,94vw)}
+  .node{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:inherit}
+  .node img{width:clamp(80px,13vw,150px);display:block;transition:transform .15s ease}
+  .node:hover img{transform:translateY(-4px)}
+  .node span{background:#61453a;color:#fcf1e5;border-radius:999px;padding:4px 12px;font-size:clamp(10px,.95vw,13px);font-weight:600;white-space:nowrap}
+  .node.locked img{opacity:.55;filter:grayscale(.35)}
+  .player{position:fixed;right:clamp(12px,2.5vw,28px);bottom:clamp(12px,2.5vw,26px);z-index:5;
+    background:#fcf1e5;border:3px solid #61453a;border-radius:14px;box-shadow:0 6px 0 rgba(97,69,58,.25);
+    width:min(240px,72vw);padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+  .player p{margin:0;text-align:center}
+  .t-title{font-size:15px;font-weight:600;color:#61453a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .t-artist{font-size:12px;color:#9f715d;margin-top:-2px}
+  .player input[type=range]{width:100%;height:8px;border-radius:2px;-webkit-appearance:none;appearance:none;background:#edd1b0;outline:none}
+  .player input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#61453a;cursor:pointer}
+  .row{display:flex;align-items:center;justify-content:center;gap:10px}
+  .row button{background:none;border:0;padding:0;cursor:pointer;color:#61453a;opacity:.75;display:grid;place-items:center}
+  .row button:hover{opacity:1}
+  .row svg{width:18px;height:18px;fill:currentColor}
+  .times{display:flex;justify-content:space-between;font-size:10px;color:#9f715d}
+  .vol{display:flex;align-items:center;gap:6px;margin-top:2px}
+  .vol input{flex:1}
+  @media (max-width:640px){
+    .hud{padding:12px 12px 0}
+    .counts{gap:10px}
+    .stage{padding-bottom:120px;gap:8px}
+    .player{left:12px;right:12px;bottom:10px;width:auto}
   }
-</script>
-<link rel="stylesheet" href="{{ url_for('static', filename='skyhold/home.css') }}">
+</style>
 </head>
 <body>
+<div class="sky" aria-hidden="true">
+  <img class="c1" src="{{ url_for('static', filename='fallout/clouds/1.webp') }}" alt="">
+  <img class="c2" src="{{ url_for('static', filename='fallout/clouds/2.webp') }}" alt="">
+  <img class="c3" src="{{ url_for('static', filename='fallout/clouds/3.webp') }}" alt="">
+  <img class="c4" src="{{ url_for('static', filename='fallout/clouds/4.webp') }}" alt="">
+</div>
+<div class="ground" aria-hidden="true"></div>
+<div class="grassline" aria-hidden="true"></div>
 
-
-<div class="scene">
-<svg class="stage" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-  <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#fbf2df"/><stop offset=".62" stop-color="#f6e7cb"/><stop offset="1" stop-color="#f2ddbb"/>
-    </linearGradient>
-    <linearGradient id="meadow" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#d6d8a8"/><stop offset="1" stop-color="#c3c790"/>
-    </linearGradient>
-    <linearGradient id="soil" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#c9a273"/><stop offset="1" stop-color="#b98d5d"/>
-    </linearGradient>
-    <linearGradient id="trunk" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#b07c46"/><stop offset="1" stop-color="#8d5f34"/>
-    </linearGradient>
-    <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.021" numOctaves="2" seed="7" result="n"/>
-      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
-    <g id="cloud">
-      <ellipse cx="0" cy="0" rx="58" ry="26" fill="#fdf8ec"/>
-      <ellipse cx="44" cy="6" rx="40" ry="20" fill="#fdf8ec"/>
-      <ellipse cx="-44" cy="8" rx="36" ry="18" fill="#fdf8ec"/>
-    </g>
-    <g id="pine">
-      <rect x="-6" y="-18" width="12" height="22" rx="3" fill="url(#trunk)"/>
-      <path d="M0-116 L38-58 H16 L48-8 H-48 L-16-58 H-38 Z" fill="#8fa06a" stroke="#5f7043" stroke-width="4" stroke-linejoin="round"/>
-      <path d="M0-116 L38-58 H16 L48-8 H-48 L-16-58 H-38 Z" fill="none" stroke="#5f7043" stroke-width="4" stroke-linejoin="round"/>
-    </g>
-    <g id="bush">
-      <ellipse cx="0" cy="0" rx="34" ry="24" fill="#9aab72" stroke="#5f7043" stroke-width="4"/>
-      <ellipse cx="-18" cy="4" rx="20" ry="16" fill="#a7b77e"/>
-    </g>
-  </defs>
-
-  <rect width="1600" height="900" fill="url(#sky)"/>
-  <use href="#cloud" x="210" y="150" opacity=".95"/>
-  <use href="#cloud" x="1180" y="110" opacity=".85" transform="scale(.85)"/>
-  <use href="#cloud" x="760" y="88" opacity=".7" transform="scale(.7)"/>
-
-  <!-- floating island: the way into the game -->
-  <g class="island" transform="translate(1330 205)">
-    <path d="M-96-6 C-70-16 -30-20 0-20 C40-20 78-14 96-4 C86 46 46 92 0 92 C-46 92 -86 44 -96-6 Z" fill="#b98d5d" stroke="#8d5f34" stroke-width="4"/>
-    <path d="M-100-6 C-70-20 -30-24 0-24 C40-24 80-18 100-4 C80-14 40-20 0-20 C-30-20 -70-16 -100-6 Z" fill="#cdd3a4" stroke="#5f7043" stroke-width="4"/>
-    <g transform="translate(-14 -30)">
-      <rect x="-16" y="-26" width="34" height="30" rx="3" fill="#f4e9d4" stroke="#8d5f34" stroke-width="4"/>
-      <path d="M-22-26 L0-48 L24-26 Z" fill="#c8703c" stroke="#8d5f34" stroke-width="4" stroke-linejoin="round"/>
-      <rect x="-5" y="-12" width="12" height="16" rx="2" fill="#8d5f34"/>
-    </g>
-    <use href="#pine" transform="translate(46 -34) scale(.62)"/>
-    <path d="M-30 92 L-24 118 M4 92 L2 122 M34 90 L40 112" stroke="#8d5f34" stroke-width="5" stroke-linecap="round" fill="none"/>
-  </g>
-
-  <!-- hills, then the meadow you stand in -->
-  <path d="M0 520 C220 470 360 512 560 486 C760 460 900 500 1120 470 C1300 446 1480 492 1600 470 L1600 900 L0 900 Z" fill="#e7d6b6"/>
-  <path d="M0 556 C180 520 320 552 520 534 C740 514 880 546 1100 524 C1300 504 1480 540 1600 522 L1600 900 L0 900 Z" fill="url(#meadow)"/>
-  <path d="M0 556 C180 520 320 552 520 534 C740 514 880 546 1100 524 C1300 504 1480 540 1600 522" fill="none" stroke="#5f7043" stroke-width="4" opacity=".5"/>
-
-  <!-- the dirt path up to the board -->
-  <path d="M690 900 C660 820 690 764 764 716 C820 680 828 640 800 604 L856 604 C884 646 890 692 842 736 C782 792 800 850 828 900 Z" fill="#e8d3ac"/>
-  <g fill="#c9a273" opacity=".7">
-    <ellipse cx="742" cy="836" rx="9" ry="5"/><ellipse cx="800" cy="772" rx="7" ry="4"/>
-    <ellipse cx="826" cy="690" rx="8" ry="4"/><ellipse cx="700" cy="880" rx="6" ry="4"/>
-  </g>
-
-  <use href="#pine" x="88" y="600" transform="scale(.95)"/>
-  <use href="#pine" x="1500" y="620" transform="scale(.8)"/>
-  <use href="#pine" x="1570" y="660" transform="scale(.62)"/>
-  <use href="#bush" x="330" y="600"/>
-  <use href="#bush" x="1230" y="596"/>
-  <use href="#bush" x="980" y="620" transform="scale(.8)"/>
-  <g stroke="#5f7043" stroke-width="4" stroke-linecap="round" opacity=".55" fill="none">
-    <path d="M420 640 l-6 -18 M420 640 l4 -20 M420 640 l12 -14"/>
-    <path d="M1120 660 l-6 -18 M1120 660 l4 -20 M1120 660 l12 -14"/>
-    <path d="M240 700 l-6 -18 M240 700 l4 -20 M240 700 l12 -14"/>
-    <path d="M1340 720 l-6 -18 M1340 720 l4 -20 M1340 720 l12 -14"/>
-  </g>
-
-  <!-- a fence to stand behind -->
-  <g stroke="#a3713f" stroke-width="7" stroke-linecap="round" fill="none">
-    <path d="M1200 660 L1520 640"/><path d="M1200 700 L1520 680"/>
-  </g>
-  <g fill="#c99357" stroke="#8d5f34" stroke-width="4">
-    <rect x="1196" y="622" width="18" height="100" rx="5"/>
-    <rect x="1320" y="616" width="18" height="100" rx="5"/>
-    <rect x="1444" y="612" width="18" height="100" rx="5"/>
-  </g>
-
-  <!-- the stump the sound sits on -->
-  <g transform="translate(1408 792)">
-    <ellipse cx="0" cy="0" rx="86" ry="30" fill="#8d5f34"/>
-    <path d="M-86 0 L-78 62 C-40 82 40 82 78 62 L86 0 Z" fill="url(#trunk)" stroke="#8d5f34" stroke-width="4"/>
-    <ellipse cx="0" cy="0" rx="86" ry="30" fill="#d9a86b" stroke="#8d5f34" stroke-width="4"/>
-    <ellipse cx="0" cy="0" rx="58" ry="18" fill="none" stroke="#b07c46" stroke-width="4"/>
-    <ellipse cx="0" cy="0" rx="30" ry="9" fill="none" stroke="#b07c46" stroke-width="4"/>
-  </g>
-  <g transform="translate(1408 762)" stroke="#8d5f34" stroke-width="4" fill="none">
-    <path d="M-30 0 L-46-58 C-20-74 20-74 44-58 L30 0" fill="#c8703c" stroke-linejoin="round"/>
-    <path d="M-30 0 L30 0" />
-    <path d="M44-58 C70-70 78-40 58-34" />
-  </g>
-</svg>
-
-
-  <a class="me" href="{{ url_for('profile.me') }}" aria-label="Your profile">
-    <span class="me-frame">
-      {% if user.avatar_url %}<img src="{{ user.avatar_url }}" alt="">
-      {% else %}<span class="me-letter">{{ (user.username or user.name or 'p')[0]|upper }}</span>{% endif %}
-    </span>
-    <span class="me-name">{{ user.username or user.name or 'you' }}</span>
-  </a>
-
-  <a class="mailbox" href="{{ url_for('notifications.index') }}" aria-label="Notifications{% if unread %}, {{ unread }} unread{% endif %}">
-    <svg viewBox="0 0 80 96" aria-hidden="true">
-      <rect x="36" y="46" width="10" height="46" rx="4" fill="#a3713f" stroke="#8d5f34" stroke-width="3"/>
-      <path d="M8 46 h52 a12 12 0 0 1 12 12 v18 a6 6 0 0 1-6 6 H8 a6 6 0 0 1-6-6 V58 a12 12 0 0 1 12-12 Z" fill="#c8703c" stroke="#8d5f34" stroke-width="3.5"/>
-      <path d="M4 62 h68" stroke="#8d5f34" stroke-width="3"/>
-      <rect x="60" y="16" width="5" height="34" rx="2" fill="#8d5f34"/>
-      <path d="M65 16 h14 v12 h-14 Z" fill="#d9a86b" stroke="#8d5f34" stroke-width="3"/>
-    </svg>
-    {% if unread %}<em>{{ unread }}</em>{% endif %}
-  </a>
-
-  <div class="plaques">
-    <span class="plaque" title="Day streak"><b>{{ user.streak_days or 0 }}</b><i>day streak</i></span>
-    <span class="plaque" title="Level and experience"><b>Lv {{ progress.level|default(1) }}</b><i>{{ progress.xp|default(0) }} xp</i></span>
-    <span class="plaque" title="Coins"><b>{{ coins|default(0) }}</b><i>coins</i></span>
-  </div>
-
-  <nav class="signs" aria-label="Your things">
-    <a href="{{ url_for('problems.index') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14a1.6 1.6 0 0 1 1.6 1.6L21.6 19a1.6 1.6 0 0 1-1.6 1.6H4A1.6 1.6 0 0 1 2.4 19l1-8.4A1.6 1.6 0 0 1 5 9Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M8.5 9V7.4a3.5 3.5 0 0 1 7 0V9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span>Practice</span></a>
-    <a href="{{ url_for('learn.index') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.4C10 4.4 6.6 4 3 4.4v13.2c3.6-.4 7 0 9 2 2-2 5.4-2.4 9-2V4.4c-3.6-.4-7 0-9 2Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M12 6.4v13.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Paths</span></a>
-    <a href="{{ url_for('gamify.coins') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 7v10M9.6 9.6h3.2a1.9 1.9 0 0 1 0 3.8h-1.6a1.9 1.9 0 0 0 0 3.8h3.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Wallet</span></a>
-    <a href="{{ url_for('gamify.records') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V12M9.3 20V6M14.7 20V10M20 20V3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Records</span></a>
-    <a href="{{ url_for('profile.settings') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 3.4v2.6M12 18v2.6M3.4 12h2.6M18 12h2.6M6 6l1.9 1.9M16.1 16.1L18 18M18 6l-1.9 1.9M7.9 16.1L6 18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span>Settings</span></a>
-  </nav>
-
-  <section class="board" aria-label="Explore">
-    <span class="board-post post-l" aria-hidden="true"></span>
-    <span class="board-post post-r" aria-hidden="true"></span>
-    <div class="board-face">
-      <h1>explore</h1>
-      <p class="board-note">{% if daily_goal and daily_goal.target_xp %}{{ daily_goal.earned_xp }} of {{ daily_goal.target_xp }} xp today{% else %}pick a note and go{% endif %}</p>
-      <div class="notes">
-        <article class="note tilt-a">
-          <span class="pin" aria-hidden="true"></span>
-          <h2>Today's problem</h2>
-          {% if potd and potd.problem %}
-            <p class="note-title">{{ potd.problem.title }}</p>
-            <p class="note-meta">{{ potd.problem.difficulty|default('') }} &middot; {{ potd.problem.xp|default(0) }} xp{% if potd.solved %} &middot; solved{% endif %}</p>
-            <a class="note-go" href="{{ url_for('problems.page', slug=potd.problem.slug) }}">Solve it</a>
-          {% else %}
-            <p class="note-title">Nothing pinned yet</p>
-            <p class="note-meta">The day's problem lands here.</p>
-            <a class="note-go" href="{{ url_for('problems.index') }}">Browse problems</a>
-          {% endif %}
-        </article>
-        <article class="note tilt-b">
-          <span class="pin" aria-hidden="true"></span>
-          <h2>Next up</h2>
-          {% if next_up and next_up.problem %}
-            <p class="note-title">{{ next_up.problem.title }}</p>
-            <p class="note-meta">{{ next_up.reason|default('chosen for you') }}</p>
-            <a class="note-go" href="{{ url_for('problems.page', slug=next_up.problem.slug) }}">Start</a>
-          {% elif current and current.lesson %}
-            <p class="note-title">{{ current.lesson.title|default(current.lesson) }}</p>
-            <p class="note-meta">Back into your path</p>
-            <a class="note-go" href="{{ url_for('learn.index') }}">Continue</a>
-          {% else %}
-            <p class="note-title">Start a path</p>
-            <p class="note-meta">Guided lessons, one after another.</p>
-            <a class="note-go" href="{{ url_for('learn.paths') }}">See paths</a>
-          {% endif %}
-        </article>
-        <article class="note tilt-c">
-          <span class="pin" aria-hidden="true"></span>
-          <h2>Your island</h2>
-          <p class="note-title">Skyhold Isles</p>
-          <p class="note-meta">Every problem you solve builds it.</p>
-          <a class="note-go" href="{{ url_for('dashboard.island') }}">Visit</a>
-        </article>
-      </div>
+<div class="wrap">
+  <header class="hud">
+    <div class="pfp">
+      <a href="{{ url_for('profile.me') }}" aria-label="Your profile">
+        {% if user.avatar_url %}
+          <img class="face" src="{{ user.avatar_url }}" alt="{{ user.username or user.name or 'you' }}">
+        {% else %}
+          <span class="face face-fallback">{{ (user.username or user.name or 'p')[0]|upper }}</span>
+        {% endif %}
+      </a>
+      <a class="mail" href="{{ url_for('notifications.index') }}" aria-label="Mail">
+        <img src="{{ url_for('static', filename='fallout/envelope.webp') }}" alt="mail">
+        {% if unread %}<span class="dot"></span><span class="dot" style="animation:ping 1.6s cubic-bezier(0,0,.2,1) infinite"></span>{% endif %}
+      </a>
     </div>
-  </section>
 
-  <section class="receipt" aria-label="Latest xp">
-    <h2>latest xp</h2>
-    {% if activity %}
-    <ul>
-      {% for a in activity[:4] %}<li><span>{{ a.label }}</span><b>+{{ a.amount }}</b></li>{% endfor %}
-    </ul>
-    {% else %}<p class="receipt-empty">Nothing yet. Solve one problem and this fills up.</p>{% endif %}
-  </section>
+    <div class="counts">
+      <a class="count" href="{{ url_for('gamify.records') }}" aria-label="Streak">
+        <img src="{{ url_for('static', filename='fallout/fire.svg') }}" alt="">
+        <b style="color:#ff7d70">{{ user.streak_days or 0 }}</b>
+        <span class="tip">Streak</span>
+      </a>
+      <a class="count" href="{{ url_for('gamify.records') }}" aria-label="Streak freezes">
+        <img src="{{ url_for('static', filename='fallout/frozen-fire.svg') }}" alt="">
+        <b style="color:#00a2ff">{{ freeze_uses|default(0) }}</b>
+        <span class="tip">Streak Freezes</span>
+      </a>
+      <a class="count" href="{{ url_for('gamify.coins') }}" aria-label="Koi">
+        <img src="{{ url_for('static', filename='fallout/koifish.webp') }}" alt="">
+        <b style="color:#ff7d70">{{ coins|default(0) }}</b>
+        <span class="tip">Koi Balance</span>
+      </a>
+      <a class="count" href="{{ url_for('gamify.records') }}" aria-label="Level">
+        <img src="{{ url_for('static', filename='fallout/gold.webp') }}" alt="">
+        <b style="color:#ef9300">Lv {{ progress.level|default(1) }}</b>
+        <span class="tip">{{ progress.xp|default(0) }} xp</span>
+      </a>
+    </div>
+  </header>
 
-  <a class="island-sign" href="{{ url_for('dashboard.island') }}">
-    <svg viewBox="0 0 120 44" aria-hidden="true"><path d="M4 6h96l16 16-16 16H4a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4Z" fill="#d9a86b" stroke="#8d5f34" stroke-width="3.5"/></svg>
-    <span>Your island</span>
-  </a>
+  <main class="stage">
+    <a class="board" href="{{ url_for('problems.index') }}" aria-label="Explore problems">
+      <img src="{{ url_for('static', filename='fallout/path/board.svg') }}" alt="Explore">
+    </a>
+    <div class="nodes">
+      <a class="node" href="{{ url_for('problems.index') }}">
+        <img src="{{ url_for('static', filename='fallout/path/1.webp') }}" alt="">
+        <span>{% if potd and potd.problem %}{{ potd.problem.title }}{% else %}Today's problem{% endif %}</span>
+      </a>
+      <a class="node" href="{{ url_for('learn.index') }}">
+        <img src="{{ url_for('static', filename='fallout/path/2.webp') }}" alt="">
+        <span>{% if next_up and next_up.problem %}{{ next_up.problem.title }}{% else %}Course paths{% endif %}</span>
+      </a>
+      <a class="node" href="{{ url_for('dashboard.island') }}">
+        <img src="{{ url_for('static', filename='fallout/path/3.webp') }}" alt="">
+        <span>Your island</span>
+      </a>
+    </div>
+  </main>
+</div>
 
-  <button class="gramo" id="gramo" type="button" aria-pressed="false" aria-label="Sound off, click to turn on">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.4v13.2L7.5 14.5H4Z" fill="currentColor"/><path d="M16 8.4a5 5 0 0 1 0 7.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path class="mute-line" d="M16.5 9.5l4 5M20.5 9.5l-4 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
-    <span>sound</span>
-  </button>
+<div class="player" id="player">
+  <p class="t-title" id="t-title">an object at rest</p>
+  <p class="t-artist" id="t-artist">jocy lau</p>
+  <input type="range" id="seek" min="0" max="100" value="0" step="0.1" aria-label="Seek">
+  <div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+  <div class="row">
+    <button id="mute" type="button" aria-label="Mute">
+      <svg viewBox="0 0 24 24"><path d="M13.5 4.06c0-1.336-1.616-2.005-2.56-1.06l-4.5 4.5H4.508c-1.141 0-2.318.664-2.66 1.905A9.76 9.76 0 0 0 1.5 12c0 .898.121 1.768.35 2.595.341 1.24 1.518 1.905 2.659 1.905h1.93l4.5 4.5c.945.945 2.561.276 2.561-1.06V4.06Zm3.08 1.05a.75.75 0 0 1 1.06 0c3.808 3.807 3.808 9.98 0 13.788a.75.75 0 0 1-1.06-1.06 8.25 8.25 0 0 0 0-11.668.75.75 0 0 1 0-1.06Z"/></svg>
+    </button>
+    <button id="play" type="button" aria-label="Play">
+      <svg id="play-icon" viewBox="0 0 24 24"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.9l11-6.86a1.05 1.05 0 0 0 0-1.8l-11-6.86A1.05 1.05 0 0 0 8 5.14Z"/></svg>
+    </button>
+    <button id="next" type="button" aria-label="Next track">
+      <svg viewBox="0 0 24 24"><path d="M5 5.14v13.72c0 .8.87 1.3 1.56.9l9-5.6V18a1 1 0 0 0 2 0V6a1 1 0 0 0-2 0v4.84l-9-5.6A1.05 1.05 0 0 0 5 5.14Z"/></svg>
+    </button>
+  </div>
+  <div class="vol">
+    <button id="vol-ico" type="button" aria-label="Volume" style="background:none;border:0;padding:0;cursor:pointer;color:#61453a">
+      <svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:currentColor"><path d="M13.5 4.06c0-1.336-1.616-2.005-2.56-1.06l-4.5 4.5H4.508c-1.141 0-2.318.664-2.66 1.905A9.76 9.76 0 0 0 1.5 12c0 .898.121 1.768.35 2.595.341 1.24 1.518 1.905 2.659 1.905h1.93l4.5 4.5c.945.945 2.561.276 2.561-1.06V4.06Z"/></svg>
+    </button>
+    <input type="range" id="vol" min="0" max="1" step="0.02" value="0.5" aria-label="Volume">
+  </div>
 </div>
 
 <script>
 (function () {
-  // The gramophone on the stump: a quiet ambient bed, off until you ask for it.
-  var btn = document.getElementById("gramo");
-  if (!btn) return;
-  var ctx = null, nodes = [], playing = false;
-  function start() {
-    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-    if (ctx.state === "suspended") ctx.resume();
-    var master = ctx.createGain();
-    master.gain.value = 0.0001;
-    master.connect(ctx.destination);
-    // a slow two-note chime, one every few seconds, plus a soft air bed
-    var air = ctx.createBufferSource(), buf = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate), d = buf.getChannelData(0);
-    for (var i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.35;
-    air.buffer = buf; air.loop = true;
-    var airGain = ctx.createGain(); airGain.gain.value = 0.012;
-    var lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 700;
-    air.connect(lp); lp.connect(airGain); airGain.connect(master); air.start();
-    var notes = [392, 523.25], n = 0;
-    var timer = setInterval(function () {
-      var o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = "sine"; o.frequency.value = notes[n++ % notes.length];
-      var t = ctx.currentTime;
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.09, t + 0.05);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 2.4);
-      o.connect(g); g.connect(master); o.start(t); o.stop(t + 2.6);
-    }, 4200);
-    master.gain.exponentialRampToValueAtTime(0.5, ctx.currentTime + 1.2);
-    nodes = [master, air, timer];
-  }
-  function stop() {
-    if (!ctx) return;
-    var master = nodes[0], air = nodes[1], timer = nodes[2];
-    clearInterval(timer);
-    master.gain.cancelScheduledValues(ctx.currentTime);
-    master.gain.setValueAtTime(master.gain.value, ctx.currentTime);
-    master.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.5);
-    setTimeout(function () { try { air.stop(); } catch (e) {} }, 700);
-    nodes = [];
+  var TRACKS = [
+    { title: 'an object at rest', artist: 'jocy lau', src: "{{ url_for('static', filename='fallout/bgm/an_object_at_rest_jocy_lau.mp3') }}" },
+    { title: 'falling into the sky', artist: 'kale wu', src: "{{ url_for('static', filename='fallout/bgm/falling_into_the_sky__kale_wu.mp3') }}" },
+    { title: 'lights go off', artist: 'cisco', src: "{{ url_for('static', filename='fallout/bgm/lights_go_off_cisco.mp3') }}" }
+  ];
+  var i = 0, audio = new Audio(), playing = false;
+  var title = document.getElementById('t-title'), artist = document.getElementById('t-artist');
+  var seek = document.getElementById('seek'), cur = document.getElementById('cur'), dur = document.getElementById('dur');
+  var playIcon = document.getElementById('play-icon'), playBtn = document.getElementById('play');
+  var vol = document.getElementById('vol');
+  audio.volume = 0.35; audio.loop = false;
+  function fmt(s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+  function load(n) {
+    i = (n + TRACKS.length) % TRACKS.length;
+    title.textContent = TRACKS[i].title; artist.textContent = TRACKS[i].artist;
+    audio.src = TRACKS[i].src;
   }
   function paint() {
-    btn.setAttribute("aria-pressed", playing ? "true" : "false");
-    btn.setAttribute("aria-label", playing ? "Sound on, click to turn off" : "Sound off, click to turn on");
-    btn.classList.toggle("on", playing);
-    try { localStorage.setItem("piko-sound", playing ? "on" : "off"); } catch (e) {}
+    playIcon.innerHTML = playing
+      ? '<path d="M7 4h3.5v16H7Zm6.5 0H17v16h-3.5Z"/>'
+      : '<path d="M8 5.14v13.72c0 .8.87 1.3 1.56.9l11-6.86a1.05 1.05 0 0 0 0-1.8l-11-6.86A1.05 1.05 0 0 0 8 5.14Z"/>';
+    playBtn.setAttribute('aria-label', playing ? 'Pause' : 'Play');
   }
-  btn.addEventListener("click", function () {
-    playing = !playing;
-    if (playing) start(); else stop();
+  playBtn.addEventListener('click', function () {
+    if (!audio.src) load(i);
+    if (playing) { audio.pause(); playing = false; }
+    else { audio.play().then(function () { playing = true; paint(); }).catch(function () {}); }
     paint();
   });
-  var saved = null;
-  try { saved = localStorage.getItem("piko-sound"); } catch (e) {}
-  if (saved === "on") { playing = true; start(); }
-  paint();
+  document.getElementById('next').addEventListener('click', function () {
+    var was = playing; load(i + 1);
+    if (was) audio.play().then(function () { playing = true; paint(); }).catch(function () {});
+    paint();
+  });
+  audio.addEventListener('ended', function () { load(i + 1); audio.play().catch(function () {}); });
+  audio.addEventListener('timeupdate', function () {
+    cur.textContent = fmt(audio.currentTime);
+    seek.value = audio.currentTime;
+    if (audio.duration) seek.max = audio.duration;
+  });
+  audio.addEventListener('loadedmetadata', function () { dur.textContent = fmt(audio.duration); seek.max = audio.duration; });
+  seek.addEventListener('input', function () { audio.currentTime = parseFloat(seek.value); });
+  vol.addEventListener('input', function () { audio.volume = parseFloat(vol.value); });
+  document.getElementById('mute').addEventListener('click', function () { audio.muted = !audio.muted; });
+  load(0);
 })();
 </script>
 </body>

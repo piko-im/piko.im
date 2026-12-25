@@ -1,4 +1,7 @@
-from flask import Blueprint, jsonify, redirect, render_template, url_for
+import os
+
+from flask import (Blueprint, current_app, jsonify, redirect, render_template,
+                   send_from_directory, url_for)
 from .achievements import describe
 from sqlalchemy.orm import joinedload, selectinload
 
@@ -262,6 +265,12 @@ def index():
     # dashboard is parked in templates/dashboard_classic.html with its data
     # behind /api/dashboard, ready for when the learning layer comes back.
     return render_template("dashboard.html", **_dashboard_data(user))
+
+
+@dashboard_bp.route("/fonts/<path:name>")
+def fonts(name):
+    """Fallout's stylesheet asks for /fonts/...; serve them from our copy."""
+    return send_from_directory(os.path.join(current_app.static_folder, "fallout", "fonts"), name)
 
 
 @dashboard_bp.route("/island/")
