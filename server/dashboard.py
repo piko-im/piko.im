@@ -94,11 +94,18 @@ def _activity(user, limit=8):
         .order_by(XpEvent.created_at.desc())
         .limit(limit)
     ).scalars().all()
-    labels = {"lesson": "Lesson", "problem": "Problem", "streak": "Streak bonus"}
+    labels = {
+        "lesson": "Lesson",
+        "problem": "Problem",
+        "streak": "Streak bonus",
+        "admin": "Bonus",
+        "quiz": "Quiz",
+    }
     return [
         {
             "amount": event.amount,
-            "label": labels.get(event.reason, event.reason),
+            "label": labels.get(event.reason)
+            or (event.reason or "xp").replace("_", " ").capitalize(),
             "reason": event.reason,
             "ref": event.ref,
             "at": event.created_at,
