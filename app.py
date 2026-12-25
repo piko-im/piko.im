@@ -57,6 +57,7 @@ from server import adminapi
 from server.playground import playground_bp
 from server import importer
 from server import dbgaurd
+from server import focus
 
 
 load_dotenv()
@@ -127,6 +128,7 @@ traffic_mod.install(app)
 traffic_mod.register_cli(app)
 importer.register_cli(app)
 dbgaurd.install(app)
+focus.install(app)
 
 
 @app.route("/landing/<path:filename>")
