@@ -1,153 +1,203 @@
-/* piko dashboard: a flat illustrated desk. Cream paper, hard shadows, no blur. */
+/* piko home: a flat illustrated clearing. Cream sky, sage meadow, wooden things
+   standing in it. Hard shadows, wobbly outlines, nothing blurred. */
 :root{
-  --paper:#f6ecda; --paper-2:#fdf7ec; --card:#fffaf0;
-  --ink:#43301f; --ink-soft:#7a6350; --line:#e0cdb1;
-  --accent:#c8703c; --accent-2:#3f6f5a; --hot:#d0552f;
-  --edge:#d9c3a4; --shadow:#cbb392;
-  --rail:#f1e3cd;
+  --ink:#43301f; --ink-soft:#7a6350;
+  --wood:#d3a066; --wood-d:#8d5f34; --wood-l:#e0b57e; --wood-edge:#a3713f;
+  --paper:#fdf6e6; --paper-edge:#e0cdb1;
+  --pin:#c0392b; --go:#c8703c; --go-d:#a3552a; --good:#3f6f5a;
+  --shadow:rgba(67,48,31,.26);
+  --sign-text:#3a2a1c;
 }
 [data-theme="dark"]{
-  --paper:#241d17; --paper-2:#2c231b; --card:#332a21;
-  --ink:#f4e8d6; --ink-soft:#c0a98f; --line:#4a3b2d;
-  --accent:#e08a52; --accent-2:#7fb79b; --hot:#f0764a;
-  --edge:#4a3b2d; --shadow:#100c08;
-  --rail:#2a221a;
+  --ink:#f4e8d6; --ink-soft:#c0a98f;
+  --wood:#8a6440; --wood-d:#5b3f28; --wood-l:#9c744b; --wood-edge:#6b4a2e;
+  --paper:#2f261d; --paper-edge:#5b4732;
+  --pin:#e0603f; --go:#c8703c; --go-d:#8f4a24; --good:#7fb79b;
+  --shadow:rgba(0,0,0,.45);
+  --sign-text:#f4e8d6;
 }
 *{box-sizing:border-box}
-html,body{height:100%}
+html,body{margin:0;min-height:100%}
 body{
-  margin:0; background:var(--paper); color:var(--ink);
+  background:#c3c790; color:var(--ink);
   font-family:"Safiro",ui-rounded,"Segoe UI",system-ui,sans-serif;
   -webkit-font-smoothing:antialiased;
 }
-.hm-sprite{position:absolute;width:0;height:0;overflow:hidden}
-svg{fill:currentColor;stroke:none}
-/* the rail and counter icons are line drawings, not solid shapes */
-.hm-rail svg,.hm-chip svg,.hm-mail svg,.hm-island svg{
-  fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;
-}
-.hm-island svg,.hm-rail a:nth-child(5) svg{stroke-width:3.6}
+[data-theme="dark"] body{background:#2b3126}
 
-.hm{
-  min-height:100dvh; padding:22px clamp(16px,4vw,44px) 40px;
-  display:grid; gap:18px;
-  grid-template-columns:auto 1fr;
-  grid-template-areas:"top top" "rail board";
+/* ---------- the clearing ---------- */
+.stage{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none}
+[data-theme="dark"] .stage{filter:brightness(.42) saturate(.75) contrast(1.05)}
+.scene{
+  position:relative;z-index:1;max-width:1600px;margin:0 auto;overflow:hidden;
+  aspect-ratio:16/9;min-height:520px;
+}
+.scene a,.scene button{text-decoration:none;color:inherit}
+
+/* rough hand-drawn edges on anything built from wood or paper */
+.board,.signs a,.plaque,.note,.receipt,.island-sign,.gramo{filter:url(#rough)}
+
+/* ---------- you ---------- */
+.me{position:absolute;left:3.4%;top:4.5%;display:grid;justify-items:center;gap:6px;z-index:3}
+.me-frame{
+  width:clamp(54px,5.4vw,88px);aspect-ratio:1;border-radius:50%;overflow:hidden;
+  display:grid;place-items:center;background:var(--go);color:#fff8ee;
+  border:4px solid var(--wood-l);box-shadow:0 6px 0 var(--shadow),0 0 0 3px var(--wood-d);
+  font-size:clamp(20px,2.2vw,34px);font-weight:800;
+}
+.me-frame img{width:100%;height:100%;object-fit:cover}
+.me-name{
+  font-size:clamp(11px,.9vw,14px);font-weight:800;letter-spacing:.02em;
+  background:var(--wood-l);border:2px solid var(--wood-d);border-radius:8px;
+  padding:2px 8px;box-shadow:0 3px 0 var(--shadow);color:var(--sign-text);
+}
+
+/* ---------- the mailbox ---------- */
+.mailbox{position:absolute;left:4.2%;top:22%;width:clamp(40px,4vw,62px);z-index:3}
+.mailbox svg{width:100%;height:auto;display:block;filter:drop-shadow(4px 5px 0 var(--shadow))}
+.mailbox em{
+  position:absolute;top:-2px;right:-4px;min-width:20px;height:20px;border-radius:10px;
+  background:var(--pin);color:#fff;font-style:normal;font-size:11px;font-weight:800;
+  display:grid;place-items:center;padding:0 4px;box-shadow:0 2px 0 var(--shadow);
+}
+
+/* ---------- counters, carved into hanging plaques ---------- */
+.plaques{position:absolute;right:3%;top:4.5%;display:flex;gap:clamp(6px,.8vw,12px);z-index:3}
+.plaque{
+  display:grid;justify-items:center;gap:1px;padding:6px 12px 7px;border-radius:10px;
+  background:var(--wood-l);border:3px solid var(--wood-d);
+  box-shadow:0 5px 0 var(--shadow),inset 0 -3px 0 rgba(67,48,31,.14);
+}
+.plaque b{font-size:clamp(13px,1.15vw,19px);line-height:1;color:var(--sign-text)}
+.plaque i{font-style:normal;font-size:clamp(9px,.72vw,11px);letter-spacing:.06em;text-transform:uppercase;color:#6b4a2e;font-weight:800}
+[data-theme="dark"] .plaque i{color:#d8bfa2}
+
+/* ---------- the rail, as signs screwed to a post ---------- */
+.signs{position:absolute;left:2.4%;top:36%;display:flex;flex-direction:column;gap:clamp(7px,.85vw,13px);z-index:3}
+.signs a{
+  position:relative;display:flex;align-items:center;gap:8px;
+  padding:8px 14px 8px 10px;border-radius:7px;
+  background:var(--wood);border:3px solid var(--wood-d);
+  box-shadow:0 5px 0 var(--shadow);
+  font-size:clamp(11px,.92vw,15px);font-weight:800;color:var(--sign-text);
+  transition:transform .12s ease,box-shadow .12s ease;
+}
+.signs a:nth-child(odd){rotate:-1.1deg}
+.signs a:nth-child(even){rotate:.8deg}
+.signs a::before{
+  content:"";position:absolute;top:5px;left:50%;translate:-50% 0;
+  width:6px;height:6px;border-radius:50%;background:var(--wood-d);opacity:.65;
+}
+.signs a:hover{transform:translateY(-2px);box-shadow:0 7px 0 var(--shadow)}
+.signs a:active{transform:translateY(2px);box-shadow:0 2px 0 var(--shadow)}
+.signs svg{width:clamp(16px,1.5vw,24px);height:auto;color:var(--wood-d);flex:0 0 auto}
+[data-theme="dark"] .signs svg{color:#2a1d12}
+
+/* ---------- the board ---------- */
+.board{position:absolute;left:22%;top:13%;width:50%;z-index:2}
+.board-post{
+  position:absolute;bottom:-96px;width:clamp(14px,1.4vw,22px);height:clamp(76px,9vw,136px);
+  background:linear-gradient(90deg,var(--wood-d),var(--wood));
+  border:3px solid var(--wood-d);border-radius:4px;z-index:-1;
+  box-shadow:0 8px 0 var(--shadow);
+}
+.post-l{left:9%}.post-r{right:9%}
+.board-face{
+  position:relative;border:5px solid var(--wood-d);border-radius:10px;padding:clamp(14px,1.6vw,26px);
   background:
-    radial-gradient(circle at 82% 8%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 55%),
-    radial-gradient(circle at 10% 92%, color-mix(in srgb, var(--accent-2) 12%, transparent), transparent 60%);
+    repeating-linear-gradient(180deg,rgba(141,95,52,.16) 0 2px,transparent 2px clamp(40px,4.2vw,66px)),
+    repeating-linear-gradient(90deg,var(--wood) 0 clamp(90px,9vw,150px),var(--wood-edge) clamp(90px,9vw,150px) calc(clamp(90px,9vw,150px) + 3px));
+  box-shadow:0 14px 0 var(--shadow),inset 0 2px 0 rgba(255,255,255,.25),inset 0 -4px 0 rgba(67,48,31,.16);
 }
+.board-face h1{
+  margin:0;font-size:clamp(19px,2.5vw,40px);letter-spacing:.14em;font-weight:800;
+  color:#3a2a1c;text-shadow:0 2px 0 rgba(255,255,255,.28);
+}
+[data-theme="dark"] .board-face h1{color:#f7ead6;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.board-note{margin:2px 0 clamp(10px,1.2vw,18px);font-size:clamp(11px,.9vw,14px);font-weight:700;color:#5d4128}
+[data-theme="dark"] .board-note{color:#cbb094}
 
-/* ---- top: avatar, mail, counters ---- */
-.hm-top{grid-area:top;display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
-.hm-id{display:flex;flex-direction:column;align-items:center;gap:8px}
-.hm-avatar{
-  width:64px;height:64px;border-radius:50%;overflow:hidden;
-  display:grid;place-items:center;text-decoration:none;
-  background:var(--accent);color:#fff8ee;font-size:26px;font-weight:700;
-  border:3px solid var(--card); box-shadow:0 4px 0 var(--shadow);
+.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,1.3vw,22px)}
+.note{
+  position:relative;background:var(--paper);border:2px solid var(--paper-edge);border-radius:3px;
+  padding:clamp(14px,1.5vw,22px) clamp(12px,1.3vw,18px) clamp(12px,1.3vw,18px);
+  box-shadow:5px 6px 0 var(--shadow);
 }
-.hm-avatar img{width:100%;height:100%;object-fit:cover}
-.hm-mail{
-  position:relative;width:40px;height:32px;border-radius:9px;
-  display:grid;place-items:center;background:var(--card);
-  border:2px solid var(--edge); box-shadow:0 3px 0 var(--shadow); color:var(--ink-soft);
+.tilt-a{rotate:-1.3deg}.tilt-b{rotate:.9deg}.tilt-c{rotate:-.5deg}
+.pin{
+  position:absolute;top:-8px;left:50%;translate:-50% 0;width:15px;height:15px;border-radius:50%;
+  background:var(--pin);box-shadow:0 3px 0 rgba(67,48,31,.35),inset -2px -2px 0 rgba(0,0,0,.18);
 }
-.hm-mail svg{width:20px;height:20px}
-.hm-mail em{
-  position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;border-radius:9px;
-  background:var(--hot);color:#fff;font-size:11px;font-style:normal;font-weight:700;
-  display:grid;place-items:center;padding:0 4px;
+.pin::after{content:"";position:absolute;top:3px;left:3px;width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.75)}
+.note h2{margin:0 0 8px;font-size:clamp(9px,.72vw,11px);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);font-weight:800}
+.note-title{margin:0 0 3px;font-size:clamp(14px,1.25vw,21px);font-weight:800;line-height:1.2;color:var(--ink)}
+.note-meta{margin:0 0 clamp(9px,1vw,14px);font-size:clamp(11px,.85vw,13px);color:var(--ink-soft);font-weight:600}
+.note-go{
+  display:inline-block;font-weight:800;font-size:clamp(11px,.92vw,14px);color:#fff8ee;
+  background:var(--go);border:2px solid var(--go-d);border-radius:7px;padding:7px 15px;
+  box-shadow:0 3px 0 var(--go-d);
 }
-.hm-counters{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
-.hm-chip{
-  display:inline-flex;align-items:center;gap:7px;
-  background:var(--card);border:2px solid var(--edge);border-radius:12px;
-  padding:7px 13px;font-size:14px;font-weight:600;box-shadow:0 3px 0 var(--shadow);
-}
-.hm-chip svg{width:17px;height:17px;color:var(--accent)}
-.hm-chip .hot{color:var(--hot)}
-.hm-chip b{font-weight:800}
+.note-go:active{transform:translateY(2px);box-shadow:0 1px 0 var(--go-d)}
 
-/* ---- left rail ---- */
-.hm-rail{grid-area:rail;display:flex;flex-direction:column;gap:10px;align-self:start}
-.hm-rail a{
-  width:82px;padding:11px 6px 9px;border-radius:16px;text-decoration:none;
-  display:grid;justify-items:center;gap:5px;
-  background:var(--rail);color:var(--ink);border:2px solid var(--edge);
-  box-shadow:0 4px 0 var(--shadow);font-size:12px;font-weight:700;
-  transition:transform .12s ease, box-shadow .12s ease;
+/* ---------- the xp receipt, pinned under the board ---------- */
+.receipt{
+  position:absolute;left:23%;top:74%;width:26%;z-index:2;
+  background:var(--paper);border:2px solid var(--paper-edge);border-radius:3px;
+  padding:clamp(12px,1.2vw,18px);rotate:.5deg;box-shadow:5px 6px 0 var(--shadow);
 }
-.hm-rail a:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--shadow)}
-.hm-rail a:active{transform:translateY(2px);box-shadow:0 1px 0 var(--shadow)}
-.hm-rail svg{width:30px;height:30px;color:var(--accent)}
-.hm-rail a:nth-child(2) svg{color:var(--accent-2)}
+.receipt h2{margin:0 0 8px;font-size:clamp(9px,.72vw,11px);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);font-weight:800}
+.receipt ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.receipt li{display:flex;justify-content:space-between;gap:10px;font-size:clamp(11px,.9vw,14px);font-weight:700;border-bottom:1px dashed var(--paper-edge);padding-bottom:3px}
+.receipt li b{color:var(--good)}
+.receipt-empty{margin:0;font-size:clamp(11px,.85vw,13px);color:var(--ink-soft);font-weight:600}
 
-/* ---- the board ---- */
-.hm-board{
-  grid-area:board;background:var(--paper-2);border:3px solid var(--edge);
-  border-radius:22px;padding:clamp(18px,3vw,30px);box-shadow:0 8px 0 var(--shadow);
-  align-self:start;
+/* ---------- the way to the island ---------- */
+.island-sign{
+  position:absolute;left:73%;top:33%;z-index:3;display:flex;align-items:center;justify-content:center;
+  width:clamp(96px,10vw,170px);padding:8px 6px;
 }
-.hm-board-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:20px}
-.hm-board-head h1{
-  margin:0;font-size:clamp(22px,3vw,30px);letter-spacing:.16em;text-transform:lowercase;font-weight:800;
+.island-sign svg{position:absolute;inset:0;width:100%;height:100%}
+.island-sign span{
+  position:relative;font-size:clamp(10px,.86vw,14px);font-weight:800;color:var(--sign-text);
+  letter-spacing:.02em;padding-left:6px;
 }
-.hm-board-head p{margin:0;color:var(--ink-soft);font-size:14px}
+.island-sign:hover span{text-decoration:underline}
 
-.hm-pins{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
-.hm-pin{
-  position:relative;background:var(--card);border:2px solid var(--edge);border-radius:14px;
-  padding:22px 18px 18px;box-shadow:0 5px 0 var(--shadow);
+/* ---------- the gramophone on the stump ---------- */
+.gramo{
+  position:absolute;left:84.6%;top:83%;z-index:3;display:flex;align-items:center;gap:6px;
+  padding:6px 12px;border-radius:20px;cursor:pointer;
+  background:var(--wood-l);border:3px solid var(--wood-d);color:var(--sign-text);
+  font:800 clamp(10px,.8vw,13px)/1 "Safiro",system-ui,sans-serif;
+  box-shadow:0 4px 0 var(--shadow);
 }
-.tilt-a{rotate:-.7deg}.tilt-b{rotate:.5deg}.tilt-c{rotate:-.35deg}
-.hm-pin-head{position:absolute;top:-11px;left:50%;translate:-50% 0;width:22px;height:22px;color:var(--hot)}
-.hm-pin h2{
-  margin:0 0 10px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
-  color:var(--ink-soft);font-weight:800;
-}
-.hm-big{margin:0 0 4px;font-size:19px;font-weight:700;line-height:1.25}
-.hm-meta{margin:0 0 14px;font-size:13px;color:var(--ink-soft)}
-.hm-go{
-  display:inline-block;text-decoration:none;font-weight:800;font-size:14px;
-  color:#fff8ee;background:var(--accent);border-radius:10px;padding:9px 16px;
-  box-shadow:0 3px 0 color-mix(in srgb, var(--accent) 60%, #000);
-}
-.hm-go:active{transform:translateY(2px);box-shadow:0 1px 0 color-mix(in srgb, var(--accent) 60%, #000)}
+.gramo svg{width:clamp(15px,1.3vw,20px);height:auto}
+.gramo.on{background:var(--good);color:#f7fff9;border-color:#2c5142}
+.gramo .mute-line{opacity:1}
+.gramo.on .mute-line{opacity:0}
+.gramo:active{transform:translateY(2px);box-shadow:0 2px 0 var(--shadow)}
 
-/* ---- latest xp strip ---- */
-.hm-recent{margin-top:26px;border-top:2px dashed var(--line);padding-top:18px}
-.hm-recent h2{margin:0 0 12px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);font-weight:800}
-.hm-recent ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
-.hm-recent li{
-  display:flex;justify-content:space-between;align-items:center;gap:12px;
-  background:var(--rail);border:2px solid var(--edge);border-radius:11px;padding:9px 14px;font-size:14px;
-}
-.hm-recent li b{color:var(--accent-2);font-weight:800}
-.hm-empty{margin:0;color:var(--ink-soft);font-size:14px}
-
-/* ---- island shortcut ---- */
-.hm-island{
-  position:fixed;right:clamp(14px,3vw,30px);bottom:clamp(14px,3vw,26px);
-  display:flex;align-items:center;gap:8px;text-decoration:none;
-  background:var(--accent-2);color:#f7fff9;font-weight:800;font-size:14px;
-  padding:11px 17px;border-radius:14px;border:2px solid color-mix(in srgb, var(--accent-2) 60%, #000);
-  box-shadow:0 5px 0 color-mix(in srgb, var(--accent-2) 55%, #000);
-}
-.hm-island svg{width:22px;height:22px}
-.hm-island:active{transform:translateY(2px);box-shadow:0 2px 0 color-mix(in srgb, var(--accent-2) 55%, #000)}
-
-/* ---- phone ---- */
-@media (max-width:720px){
-  .hm{padding:16px 14px 92px;grid-template-columns:1fr;grid-template-areas:"top" "rail" "board"}
-  .hm-top{gap:10px}
-  .hm-avatar{width:52px;height:52px;font-size:21px}
-  .hm-counters{gap:7px}
-  .hm-chip{padding:6px 10px;font-size:12.5px}
-  .hm-rail{flex-direction:row;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
-  .hm-rail::-webkit-scrollbar{display:none}
-  .hm-rail a{flex:0 0 auto;width:62px;font-size:11px}
-  .hm-rail svg{width:26px;height:26px}
-  .hm-pins{grid-template-columns:1fr}
-  .hm-island{right:14px;bottom:16px;padding:10px 15px}
+/* ---------- phones: everything stacks, the clearing stays behind ---------- */
+@media (max-width:760px){
+  .stage{position:fixed;inset:0;width:100%;height:100%}
+  .scene{aspect-ratio:auto;min-height:100dvh;display:flex;flex-direction:column;gap:10px;padding:14px 14px 96px;max-width:none}
+  .me,.mailbox,.plaques,.signs,.board,.receipt,.gramo,.island-sign{position:static;width:auto}
+  .me{order:1;display:flex;align-items:center;gap:10px;justify-self:start}
+  .me-frame{width:52px;border-width:3px;font-size:20px}
+  .mailbox{order:2;position:relative;width:42px;align-self:flex-start;margin-left:6px}
+  .plaques{order:3;justify-content:flex-start;flex-wrap:wrap}
+  .signs{order:4;flex-direction:row;flex-wrap:wrap;gap:8px;margin:2px 0}
+  .signs a{padding:7px 10px;font-size:11.5px}
+  .signs a::before{display:none}
+  .board{order:5;margin-top:4px}
+  .board-post{display:none}
+  .board-face{padding:14px}
+  .board-face h1{font-size:24px}
+  .notes{grid-template-columns:1fr;gap:14px}
+  .note{padding:16px 14px 14px}
+  .receipt{order:6;margin-top:14px}
+  .island-sign{order:7;position:relative;width:150px;margin-top:6px}
+  .gramo{order:8;margin-top:4px}
+  .tilt-a,.tilt-b,.tilt-c{rotate:0deg}
+  .board,.signs a,.plaque,.note,.receipt,.island-sign,.gramo{filter:none}
 }
