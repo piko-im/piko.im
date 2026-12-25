@@ -9,8 +9,10 @@
     top: -14rem;
     pointer-events: none;
 }
+/* The page scrolls now: the sign-in scene is one screen tall and the site
+   footer sits under it, so it has to be reachable. */
 body{
-    overflow: hidden;
+    overflow-x: hidden;
 }
 
 .curve {
@@ -76,8 +78,17 @@ body{
     cursor: wait;
 }
 
+/* The stage is one screen tall, so the scene is centred in the first screen
+   exactly as it was, and the footer starts below the fold. The card stays
+   absolutely positioned inside it, which keeps the leaves and the letter
+   placed against the card's own box rather than the page. */
+.auth-stage {
+    position: relative;
+    min-height: 100svh;
+}
+
 .auth {
-    position: fixed;
+    position: absolute;
     top: 53%;
     left: 50%;
     transform: translateY(-50%) translateX(-50%);
@@ -152,9 +163,11 @@ label{
 
 
 
+/* In the document, not stuck to the viewport: the page scrolls now, and a
+   sticky back arrow follows the reader down over the footer. */
 #back {
     width: 2.5rem;
-    position: sticky;
+    position: absolute;
     top: 4vh;
     left: 4rem;
     transition: 0.2s;
