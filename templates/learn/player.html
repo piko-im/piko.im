@@ -8,6 +8,16 @@
   html, body { margin: 0; height: 100%; background: #fcf1e5; }
   iframe { display: block; width: 100%; height: 100%; border: 0; }
 </style>
+{% if embed_mode() %}
+<style>
+  /* Inside a dashboard panel the dashboard draws the one cursor and the system
+     one steps aside, the same rule the site's own panel pages carry. Standalone
+     the page keeps the system pointer, because nothing else would draw one. */
+  @media (hover: hover) and (pointer: fine) {
+    html, body, html body * { cursor: none !important; }
+  }
+</style>
+{% endif %}
 </head>
 <body>
 {#- The player is its own bundle: markdown lessons, an editor, Python in the
