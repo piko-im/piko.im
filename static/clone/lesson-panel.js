@@ -6,11 +6,13 @@
 // Closing the panel is the bundle's own close: it restores the map's scroll
 // position, so the reader lands back where they were standing.
 (function () {
+  // The art is served at the site root, the way their app serves it: the
+  // stumps are /path/1.webp and friends, not /fallout/path/1.webp.
   var STUMP_IMAGES = [
-    '/fallout/path/1.webp',
-    '/fallout/path/2.webp',
-    '/fallout/path/3.webp',
-    '/fallout/path/star.webp',
+    '/path/1.webp',
+    '/path/2.webp',
+    '/path/3.webp',
+    '/path/star.webp',
   ];
   var PLAYER = '/learn/player/';
 
