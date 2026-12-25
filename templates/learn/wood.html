@@ -70,13 +70,21 @@
     white-space: nowrap; }
 
   .foot { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center;
-    justify-content: space-between; gap: 14px; padding: 14px 18px; }
+    justify-content: flex-end; gap: 14px; padding: 14px 18px; }
   .hint { margin: 0; max-width: 540px; padding: 7px 11px; font-size: 12.5px; line-height: 1.4;
     color: rgba(97,69,58,.85); background: rgba(252,241,229,.9);
     border: 2px solid rgba(97,69,58,.25); border-radius: 8px; }
   .go { display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; background: #9f715d;
     color: #edd1b0; border: 2px solid #61453a; border-radius: 4px; font: 700 13px/1 inherit;
     letter-spacing: .05em; text-transform: uppercase; text-decoration: none; cursor: pointer; }
+
+  /* the sign at the start of the path */
+  .entry { position: absolute; transform: translate(-50%, -100%); z-index: 30; padding: 6px 12px;
+    background: #ffebad; color: #61453a; border: 2px solid #61453a; border-radius: 8px;
+    font-size: 11.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase;
+    white-space: nowrap; box-shadow: 3px 3px 0 rgba(97,69,58,.22); pointer-events: none; }
+  .entry::after { content: ''; position: absolute; left: 50%; top: 100%; width: 3px; height: 26px;
+    background: #61453a; transform: translateX(-50%); }
 
   /* the lesson opens here, over the wood, and the reader never leaves the map */
   .panel { position: fixed; inset: 0; z-index: 40; display: none; }
@@ -111,6 +119,7 @@
 <div class="ground"></div>
 <svg class="trail" id="trail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
 <div class="stumps" id="stumps"></div>
+<div class="entry" id="entry"><span id="entry-label">Continue here!</span></div>
 
 <header class="head">
   <div class="card brand">
@@ -129,7 +138,6 @@
 </header>
 
 <footer class="foot">
-  <p class="hint">Click a stump to open its unit. The ones further up the path stay locked until you finish the one before.</p>
   {% if wood.nextLesson %}
   <a class="go" id="continue" href="#" data-lesson="{{ wood.nextLesson }}">Continue &rarr;</a>
   {% endif %}
@@ -160,19 +168,23 @@
   var panel = document.getElementById('panel');
   var frame = document.getElementById('panel-frame');
 
-  // Stumps climb the hill: alternate sides, shrink with distance.
+  // The path starts at the left edge of the wood and runs forward, one unit
+  // after another, so the scene reads left to right: begin here, this is how far
+  // you have come, this is what is next.
   function positions(count) {
     var spots = [];
+    var startX = 12;
+    var endX = 88;
     for (var i = 0; i < count; i++) {
       var t = count === 1 ? 0 : i / (count - 1);
-      spots.push({ x: i % 2 === 0 ? 31 : 68, y: 86 - 56 * t, s: 1 - 0.4 * t });
+      spots.push({ x: startX + (endX - startX) * t, y: 84 - 22 * t + 3 * Math.sin(t * Math.PI * 2), s: 1 - 0.38 * t });
     }
     return spots;
   }
 
   var spots = positions(UNITS.length);
   var points = spots.map(function (p) { return { x: p.x, y: p.y + 1 }; });
-  var withLead = [{ x: points.length ? points[0].x + 4 : 50, y: 104 }].concat(points);
+  var withLead = [{ x: -6, y: points.length ? points[0].y + 7 : 91 }].concat(points);
   var d = 'M ' + withLead[0].x + ' ' + withLead[0].y;
   for (var i = 1; i < withLead.length; i++) {
     var cur = withLead[i];
@@ -200,7 +212,6 @@
     var line = status === 'current' ? 'Continue here' : status === 'done' ? 'Done &middot; open again' : status === 'locked' ? 'Locked' : 'Open';
     node.innerHTML =
       '<img src="' + art + '" alt="">' +
-      (status === 'current' ? '<span class="flag">Continue here!</span>' : '') +
       '<span class="tip">' + unit.title + '<small>' + line + '</small></span>' +
       (status === 'done' ? '<span class="badge">&check;</span>' : '') +
       (status === 'locked' ? '<span class="badge lock">&times;</span>' : '');
@@ -240,6 +251,14 @@
     if (event.data.type === 'piko:lesson-complete') window.location.reload();
     if (event.data.type === 'piko:close') close(true);
   });
+
+  var entry = document.getElementById('entry');
+  if (entry && spots.length) {
+    entry.style.left = spots[0].x + '%';
+    entry.style.top = (spots[0].y + 3) + '%';
+    document.getElementById('entry-label').textContent =
+      CURRENT && UNITS[0] && CURRENT === UNITS[0].slug ? 'Continue here!' : 'Start here!';
+  }
 
   var cont = document.getElementById('continue');
   if (cont) {

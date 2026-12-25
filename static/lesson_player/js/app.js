@@ -30,6 +30,8 @@ const el = {
   woodPath: $('woodPath'),
   woodGrass: $('woodGrass'),
   woodContinue: $('woodContinue'),
+  woodEntry: $('woodEntry'),
+  woodEntryLabel: $('woodEntryLabel'),
   woodContinueLabel: $('woodContinueLabel'),
   app: $('app'),
   crumb: $('crumb'),
@@ -299,13 +301,18 @@ function showPlayer() {
 
 // ---------------------------------------------------------------- the wood
 
+// The path starts at the left edge of the wood and runs forward, one unit after
+// another, so the scene reads left to right: begin here, this is how far you have
+// come, this is what is next.
 function stumpPositions(count) {
   const spots = [];
+  const startX = 12;
+  const endX = 88;
   for (let i = 0; i < count; i++) {
     const t = count === 1 ? 0 : i / (count - 1);
-    const y = 86 - 56 * t;
-    const x = i % 2 === 0 ? 31 : 68;
-    const scale = 1 - 0.4 * t;
+    const x = startX + (endX - startX) * t;
+    const y = 84 - 22 * t + 3 * Math.sin(t * Math.PI * 2);
+    const scale = 1 - 0.38 * t;
     spots.push({ x, y, scale });
   }
   return spots;
@@ -325,7 +332,7 @@ function renderWood() {
 
   // path through the nodes, starting below the first one
   const points = positions.map((spot) => ({ x: spot.x, y: spot.y + 1 }));
-  const withLead = [{ x: points[0].x + 4, y: 104 }, ...points];
+  const withLead = [{ x: -6, y: points[0].y + 7 }, ...points];
   let d = 'M ' + withLead[0].x + ' ' + withLead[0].y;
   for (let i = 1; i < withLead.length; i++) {
     const cur = withLead[i];
@@ -367,7 +374,6 @@ function renderWood() {
     );
     node.innerHTML =
       '<img src="' + art + '" alt="">' +
-      (status === 'current' ? '<span class="stump-flag">Continue here!</span>' : '') +
       '<span class="stump-tip">' + escapeHtml(unit.title) + '<small>' + statusLine + '</small></span>' +
       (status === 'done'
         ? '<span class="stump-badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5 11-11"/></svg></span>'
@@ -386,6 +392,13 @@ function renderWood() {
     });
     el.woodStumps.appendChild(node);
   });
+
+  const entry = el.woodEntry;
+  if (entry) {
+    entry.style.left = positions[0].x + '%';
+    entry.style.top = positions[0].y + 3 + '%';
+    el.woodEntryLabel.textContent = current === 0 ? 'Continue here!' : 'Start here!';
+  }
 
   const activeUnit = units[current];
   const finished = units.every(unitDone);
