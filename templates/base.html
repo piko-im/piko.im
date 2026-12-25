@@ -28,12 +28,24 @@
     {% if embed_mode() %}
     <style>
       /* Inside a dashboard panel: the page's own content, no site chrome. */
-      /* The custom cursor stays: piko hides the native pointer, so hiding the
-         cursor art too would leave a panel with no pointer at all. */
       .topnav, .skiplink, .verify-banner, .site-footer { display: none !important; }
       body { padding-top: 0 !important; }
       #main { padding-top: 0 !important; }
+      /* Inside a panel the dashboard draws the pointer, above the panel, so it is
+         never clipped by the panel's edge and never hides under its button. This
+         page reports where the pointer is and hides its own copy. */
+      #custom-cursor { display: none !important; }
     </style>
+    <script>
+      document.addEventListener('mousemove', function (e) {
+        try {
+          parent.postMessage({ pikoCursor: { x: e.clientX, y: e.clientY } }, window.location.origin);
+        } catch (err) { /* not in a frame */ }
+      });
+      document.addEventListener('mouseleave', function () {
+        try { parent.postMessage({ pikoCursor: null }, window.location.origin); } catch (err) {}
+      });
+    </script>
     {% endif %}
 </head>
 <body data-search-api="{{ url_for('search.api') }}">
