@@ -5,8 +5,8 @@ from flask import (Blueprint, current_app, jsonify, redirect, render_template,
 from .achievements import describe
 from sqlalchemy.orm import joinedload, selectinload
 
-from .models import (Enrollment, Lesson, LessonProgress, Submission, Track, Unit,
-                     XpEvent, db, earned_rows, recent_freeze_uses)
+from .models import (Enrollment, Lesson, LessonProgress, Submission, Track, XpEvent,
+                     db, earned_rows, recent_freeze_uses)
 from .content import may_see
 from .progress import level_progress, user_today, MAX_FREEZES, streak_state
 from .session import current_user, login_required
@@ -141,21 +141,7 @@ def _dashboard_data(user):
     progress = level_progress(user.xp_total or 0)
     topics = mastery.for_user(user)
     current = _primary_enrollment(user)
-    # How many of the reader's track lessons they have actually finished. The
-    # map marks a stump Completed from this number and nothing else, so a reader
-    # who has finished nothing sees nothing finished.
-    finished = 0
-    if current is not None:
-        finished = db.session.execute(
-            db.select(db.func.count(db.distinct(LessonProgress.lesson_id)))
-            .select_from(LessonProgress)
-            .join(Lesson, Lesson.id == LessonProgress.lesson_id)
-            .join(Unit, Unit.id == Lesson.unit_id)
-            .where(LessonProgress.user_id == user.id,
-                   Unit.track_id == current["track_row"].id)
-        ).scalar() or 0
     return {
-        "completed_lessons": int(finished or 0),
         "user": user,
         "progress": progress,
         "stats": _stats(user),
