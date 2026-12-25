@@ -119,6 +119,7 @@ register_generation_cli(app)
 register_oauth_cli(app)
 app.jinja_env.globals["current_user"] = current_user
 app.jinja_env.globals["is_admin"] = is_admin
+app.jinja_env.globals["focus_mode"] = focus.enabled
 app.jinja_env.filters["interest_labels"] = interest_labels
 app.jinja_env.globals["is_pro"] = lambda: _is_pro(current_user())
 app.jinja_env.globals["billing_state"] = lambda: _sub_state(current_user())

@@ -35,11 +35,13 @@
         <nav class="topnav">
             <img draggable="false" class="logo" src="https://user-cdn.hackclub-assets.com/01a09f65-157b-791c-98f3-368a2b495e60/Untitled%20design%20(53).avif" alt="">
 
+          {% if not focus_mode() %}
           <button type="button" class="navtoggle" data-nav-toggle
                   aria-expanded="false" aria-controls="topnav-links"
                   aria-label="Menu">
             <span></span><span></span><span></span>
           </button>
+          {% endif %}
           
           {% set nav_sections = [
   ("Learn", [
@@ -69,6 +71,7 @@
   <a class="navlink" href="{{ url_for('dashboard.index') }}"
      {% if request.endpoint == 'dashboard.index' %}aria-current="page"{% endif %}>Dashboard</a>
 
+  {% if not focus_mode() %}
   {% for label, items in nav_sections %}
     {% set here = namespace(hit=false) %}
     {% for endpoint, title, blurb in items %}
@@ -93,6 +96,7 @@
       </div>
     </details>
   {% endfor %}
+  {% endif %}
 
   {% if viewer.is_author %}
     <a class="navlink navlink--staff" href="{{ url_for('authors.index') }}"
@@ -105,12 +109,15 @@
 </div>
 
 <div class="topnav__tools">
+  {% if not focus_mode() %}
   <form class="topnav__search" method="get" action="{{ url_for('search.page') }}">
     <input id="search" autocomplete="off" type="search" name="q" placeholder="Search"
            aria-label="Search" data-pal-open value="{{ request.args.get('q', '') }}">
     <kbd class="topnav__kbd">&#8984;K</kbd>
   </form>
 
+  {% endif %}
+  {% if not focus_mode() %}
   {% set unread = unread_notifications() %}
   <details class="navalerts" data-navgroup data-alerts
            data-alerts-url="{{ url_for('notifications.recent') }}">
@@ -136,6 +143,7 @@
       </a>
     </div>
   </details>
+  {% endif %}
 
   <button type="button" class="theme-toggle" data-theme-toggle role="switch"
           aria-label="Dark mode" aria-checked="false">
@@ -175,7 +183,9 @@
         <span>{{ viewer.xp_total or 0 }} XP</span>
       </p>
       <a href="{{ url_for('profile.me') }}">Profile</a>
-      <a href="{{ url_for('problems.my_submissions') }}">Submissions</a>
+      {% if not focus_mode() %}
+        <a href="{{ url_for('problems.my_submissions') }}">Submissions</a>
+      {% endif %}
       <a href="{{ url_for('profile.settings') }}">Settings</a>
       <hr class="accountmenu__rule">
       <form method="post" action="{{ url_for('auth.logout') }}">
