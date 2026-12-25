@@ -28,7 +28,9 @@
     {% if embed_mode() %}
     <style>
       /* Inside a dashboard panel: the page's own content, no site chrome. */
-      .topnav, .skiplink, #custom-cursor, .verify-banner, .site-footer { display: none !important; }
+      /* The custom cursor stays: piko hides the native pointer, so hiding the
+         cursor art too would leave a panel with no pointer at all. */
+      .topnav, .skiplink, .verify-banner, .site-footer { display: none !important; }
       body { padding-top: 0 !important; }
       #main { padding-top: 0 !important; }
     </style>

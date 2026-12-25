@@ -15,12 +15,22 @@
   @media (max-width: 479px) {
     #piko-countdown { left: calc(50% - 30px) !important; }
   }
+  /* piko's own pointer: the native cursor is hidden and this image follows it. */
+  @media (hover: hover) and (pointer: fine) {
+    html, body, html body * { cursor: none !important; }
+  }
+  #custom-cursor {
+    position: fixed; top: 0; left: 0; z-index: 2147483647;
+    width: 64px; height: 64px; pointer-events: none; user-select: none;
+    transform: translate3d(-100px, -100px, 0);
+  }
   html { margin: 0; background: #c8e6d8; }
   body { margin: 0; overflow-x: hidden; }
   #path-root { min-height: 100dvh; }
 </style>
 </head>
 <body>
+<img id="custom-cursor" src="https://cdn.hackclub.com/01a0b45b-38fa-7ae4-b0a0-f903879286aa/Untitled%20design%20(70).png" alt="" aria-hidden="true">
 <div id="path-root"></div>
 
 {# the same page props their Rails controller hands their React page #}
@@ -82,6 +92,7 @@ window.__PIKO_PAGE__ = __deep({
   }
 }, 'page');
 </script>
-<script type="module" src="{{ url_for('static', filename='clone/entry-qWPRqkjQ.js') }}"></script>
+<script type="module" src="{{ url_for('static', filename='clone/entry-CvUVMwcd.js') }}"></script>
+<script defer src="{{ url_for('static', filename='cursor.js') }}"></script>
 </body>
 </html>
