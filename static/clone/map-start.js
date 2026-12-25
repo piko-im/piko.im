@@ -1,29 +1,36 @@
 // The wood opens on the node the reader is up to.
 //
 // The map is a very tall page and the current node, the star, sits wherever the
-// reader's progress put it. The page brings the current unit's section to the
-// top of the screen, which leaves the star up near the edge, so this keeps the
-// star in the middle of the viewport while the page settles instead: on every
-// frame of that settling it puts the star back in the middle, which also cancels
-// the page's own smooth scroll rather than racing it. It is clamped to the map's
-// own bounds, so a screen too small to scroll that far gets the closest position
-// the page allows.
+// reader's progress put it. The page also scrolls itself, once, to bring the
+// current unit's section to the top of the screen, which leaves the star up near
+// the edge. That scroll lands whenever the map's art has finished arriving, so
+// this keeps putting the star back in the middle of the viewport until the page
+// stops moving: a timer for the settling, and a scroll listener for the page's
+// own scroll whenever it happens to land.
 //
-// It stops after a few seconds, or the moment the reader scrolls, and closing a
-// panel is the panel's own business: it restores the position it saved.
+// It is clamped to the map's own bounds, so a screen too small to scroll that far
+// gets the closest position the page allows. It gives up the moment the reader
+// scrolls, and after a while any scroll that is not ours counts as the reader's.
+// Closing a panel is the panel's own business: it restores the position it saved.
 (function () {
   var STAR = '/path/star.webp';
-  var SETTLE_MS = 15000; // the map's art arrives late and moves the star under us
-  var QUIET_MS = 800; // this long at the target and we are done
+  var GRACE_MS = 15000; // the page's own scroll lands inside this
+  var TICK_MS = 100;
 
   var started = Date.now();
+  var graceUntil = started + GRACE_MS;
   var locked = false;
   var readerMoved = false;
-  var atTargetSince = 0;
+  var ours = false;
+
+  function lock() {
+    locked = true;
+    if (timer) clearInterval(timer);
+  }
 
   function readerScrolled() {
     readerMoved = true;
-    locked = true;
+    lock();
   }
 
   function findStar() {
@@ -57,31 +64,32 @@
     if (!box) return;
 
     var target = targetFor(box);
-    var dx = Math.abs(window.scrollX - target.x);
-    var dy = Math.abs(window.scrollY - target.y);
-
-    if (dx <= 1 && dy <= 1) {
-      if (!atTargetSince) atTargetSince = Date.now();
-      if (Date.now() - atTargetSince >= QUIET_MS) locked = true;
-      return;
-    }
-    atTargetSince = 0;
+    if (Math.abs(window.scrollX - target.x) <= 1 && Math.abs(window.scrollY - target.y) <= 1) return;
 
     // The map scrolls smoothly, so an ordinary scrollTo would glide there over a
-    // second and leave the wood drifting into place. Put it there.
+    // second. Put it there, and remember that this scroll was ours.
     var root = document.documentElement;
     var previous = root.style.scrollBehavior;
     root.style.scrollBehavior = 'auto';
+    ours = true;
     window.scrollTo(target.x, target.y);
     root.style.scrollBehavior = previous;
+    setTimeout(function () { ours = false; }, 150);
   }
 
-  // A timer rather than a frame callback: the correction has to keep happening
-  // in a tab the reader is not looking at, where frames stop.
+  function onScroll() {
+    if (locked || ours || readerMoved) return;
+    // Late enough that this is the reader moving, not the page settling.
+    if (Date.now() > graceUntil) {
+      lock();
+      return;
+    }
+    holdStar();
+  }
+
   function tick() {
-    if (locked || Date.now() - started >= SETTLE_MS) {
-      locked = true;
-      clearInterval(timer);
+    if (locked || Date.now() > graceUntil) {
+      lock();
       return;
     }
     holdStar();
@@ -95,11 +103,12 @@
     // The position the browser would restore is not the one we want; the star is.
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
+    window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('wheel', readerScrolled, { passive: true, once: true });
     window.addEventListener('touchstart', readerScrolled, { passive: true, once: true });
     window.addEventListener('keydown', readerScrolled, { once: true });
 
-    timer = setInterval(tick, 50);
+    timer = setInterval(tick, TICK_MS);
   }
 
   if (document.readyState === 'loading') {
