@@ -55,16 +55,15 @@ window.__PIKO_PAGE__ = __deep({
       avatar: {{ (user.avatar_url or url_for('static', filename='fallout/icon/star.webp'))|tojson }},
       is_trial: false
     },
-    has_projects: false,
+    has_projects: {{ 'true' if completed_lessons|default(0) else 'false' }},
     unsubmitted_hours: 0,
     show_feedback_banner: false,
     projects_closed: false,
-    {# Fallout counts the reader's finished steps here and marks every step
-       below the count as Completed. piko has no finished steps on this map, and
-       the activity feed is not one: feeding it that marked six stumps Completed
-       for a reader who has finished nothing. Nothing finished reads as nothing
-       finished until there is real progress to show. #}
-    journal_entry_count: 0,
+    {# Fallout marks every step below this count as Completed and puts the
+       Continue here bubble on the step at the count. It is the reader's real
+       finished-lesson count and nothing else, so the bubble stands on the lesson
+       they are up to and a step only reads Completed once they have finished it. #}
+    journal_entry_count: {{ completed_lessons|default(0) }},
     critter_variants: [],
     pending_dialog: null,
     mail_intro_id: null,
