@@ -267,6 +267,17 @@ def index():
     return render_template("dashboard.html", **_dashboard_data(user))
 
 
+@dashboard_bp.route("/<any(clouds,grass,bgm,icon,critters,sfx,dialogueaudio,onboarding,landing):folder>/<path:name>")
+def fallout_asset(folder, name):
+    """The cloned page asks for its art at the site root, the way their app serves it."""
+    return send_from_directory(os.path.join(current_app.static_folder, "fallout", folder), name)
+
+
+@dashboard_bp.route("/<any(envelope.webp,fire.svg,frozen-fire.svg,gold.webp,koifish.webp,click.wav,dialogbox.svg,streakicon.svg):name>")
+def fallout_file(name):
+    return send_from_directory(os.path.join(current_app.static_folder, "fallout"), name)
+
+
 @dashboard_bp.route("/fonts/<path:name>")
 def fonts(name):
     """Fallout's stylesheet asks for /fonts/...; serve them from our copy."""
