@@ -119,6 +119,15 @@ register_generation_cli(app)
 register_oauth_cli(app)
 
 
+def _embed_mode():
+    """Pages opened inside a dashboard panel ask for their body without the site
+    chrome: the same route, one flag, no separate templates."""
+    return request.args.get("embed") in ("1", "true", "yes")
+
+
+app.jinja_env.globals["embed_mode"] = _embed_mode
+
+
 @app.context_processor
 def _footer_year():
     # The © line in the site footer.
