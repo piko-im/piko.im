@@ -50,6 +50,15 @@
     var doc = appDocument();
     if (!doc || doc.__pikoPointerRelay) return !!doc;
     doc.__pikoPointerRelay = true;
+    // The rule below stops at a frame's edge, so the player's own document
+    // carries it too: without this the system pointer is still drawn inside the
+    // lesson while the dashboard draws its own on top of it.
+    if (window.self !== window.top && !doc.getElementById('piko-cursor-none')) {
+      var style = doc.createElement('style');
+      style.id = 'piko-cursor-none';
+      style.textContent = 'html, body, html body * { cursor: none !important; }';
+      doc.head.appendChild(style);
+    }
     doc.addEventListener('mousemove', function (event) {
       var box = frame.getBoundingClientRect();
       var target = event.target;
