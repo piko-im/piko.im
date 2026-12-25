@@ -307,7 +307,10 @@ def user_delete(user_id):
     if user.id == current_user().id:
         flash("Delete your own account from your settings page, not here.", "error")
         return redirect(url_for("admin.user_detail", user_id=user.id))
-    if (request.form.get("confirm") or "").strip().lower() != (user.username or ""):
+    # A signup that never picked a username has none, and the field cannot be
+    # left empty, so their email is the thing to type.
+    expected = (user.username or user.email or "").strip().lower()
+    if (request.form.get("confirm") or "").strip().lower() != expected:
         flash("Type their username exactly to confirm.", "error")
         return redirect(url_for("admin.user_detail", user_id=user.id))
 

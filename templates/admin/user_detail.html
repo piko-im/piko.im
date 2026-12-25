@@ -99,7 +99,7 @@
     <form class="admin-inline" method="post"
           action="{{ url_for('admin.user_delete', user_id=u.id) }}">
       {{ csrf_field() }}
-      <input name="confirm" placeholder="type {{ u.username }}" autocomplete="off" required>
+      <input name="confirm" placeholder="type {{ u.username or u.email }}" autocomplete="off" required>
       <button class="settings-danger-btn" type="submit">Delete</button>
     </form>
   </section>
