@@ -128,6 +128,19 @@ def _embed_mode():
 app.jinja_env.globals["embed_mode"] = _embed_mode
 
 
+@app.after_request
+def _keep_embed_flag(resp):
+    """A page opened in a panel can redirect (/me/ goes to the public profile).
+    Carry the flag through so the page it lands on is still chrome-free."""
+    if _embed_mode() and resp.status_code in (301, 302, 303, 307, 308):
+        loc = resp.headers.get("Location", "")
+        if loc and "embed=" not in loc:
+            same_host = loc.startswith("/") or loc.startswith(request.host_url)
+            if same_host:
+                resp.headers["Location"] = loc + ("&" if "?" in loc else "?") + "embed=1"
+    return resp
+
+
 @app.context_processor
 def _footer_year():
     # The © line in the site footer.
