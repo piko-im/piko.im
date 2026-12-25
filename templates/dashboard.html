@@ -105,7 +105,7 @@
       </a>
       <a class="count" href="{{ url_for('gamify.records') }}" aria-label="Streak freezes">
         <img src="{{ url_for('static', filename='fallout/frozen-fire.svg') }}" alt="">
-        <b style="color:#00a2ff">{{ freeze_uses|default(0) }}</b>
+        <b style="color:#00a2ff">{{ freeze_uses|length if freeze_uses else 0 }}</b>
         <span class="tip">Streak Freezes</span>
       </a>
       <a class="count" href="{{ url_for('gamify.coins') }}" aria-label="Koi">
