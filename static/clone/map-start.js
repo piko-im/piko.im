@@ -13,8 +13,8 @@
 // panel is the panel's own business: it restores the position it saved.
 (function () {
   var STAR = '/path/star.webp';
-  var SETTLE_MS = 3000; // the page finishes moving well inside this
-  var QUIET_MS = 500; // this long at the target and we are done
+  var SETTLE_MS = 15000; // the map's art arrives late and moves the star under us
+  var QUIET_MS = 800; // this long at the target and we are done
 
   var started = Date.now();
   var locked = false;
