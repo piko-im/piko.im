@@ -9,7 +9,7 @@ from .oauth import enabled_providers, PROVIDERS
 from .mailer import send_verification_email
 from .models import (
     complete_profile, create_email_user, db, find_by_email, find_by_login,
-    find_by_username, has_security_key, load_user, mark_email_verified,
+    _utcnow, find_by_username, has_security_key, load_user, mark_email_verified,
     mark_welcome_sent, touch_login, touch_verification_sent,
 )
 from .webauthn_keys import KeyError_ as WebAuthnError
@@ -74,6 +74,11 @@ def signup():
     form = request.form
     errors = validate_signup(form, _email_taken)
 
+    username = (form.get("username") or "").strip().lower()
+    taken = validate_username(username, lambda u: find_by_username(u) is not None)
+    if taken:
+        errors["username"] = taken
+
     # An OAuth user setting a password for the first time isn't a duplicate.
     if errors.get("email"):
         existing = find_by_email((form.get("email") or "").strip().lower())
@@ -95,14 +100,29 @@ def signup():
         name=form["name"].strip(),
         password=form["password"],
     )
+    user.username = username
+
+    # A run of the flow before the account existed left its plan in the
+    # session. It belongs to this account now, and it stands in for the
+    # questions the flow already asked, so there is nothing left to ask.
+    plan = session.pop("guest_plan", None)
+    if plan:
+        user.studio_plan = plan
+        user.studio_onboarded_at = _utcnow()
+        user.onboarded_at = _utcnow()
+    db.session.commit()
 
     _send_verification(user, welcome=True)      # welcome and confirm in one email
     start_session(user)
 
     after = nxt if is_safe_next(nxt) else url_for("dashboard.index")
-    response = make_response(
-        redirect(url_for("accounts.onboarding", next=after))
-    )
+    if plan:
+        # Straight into the app, behind the pixel handover.
+        response = make_response(redirect(url_for("dashboard.index", welcome=1)))
+    else:
+        response = make_response(
+            redirect(url_for("accounts.onboarding", next=after))
+        )
     remember_device(response, user)             # signing up isn't a sign-in worth warning about
     return response
 

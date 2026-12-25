@@ -15,7 +15,11 @@
       // offering the sign-in buttons it shows when it runs on its own.
       window.PIKO_STUDIO = {
         assetBase: {{ url_for('static', filename='studio/')|tojson }},
-        {%- if not preview %}
+        {%- if guest %}
+        completeUrl: {{ url_for('studio.guest_complete')|tojson }},
+        nextUrl: {{ next_url|tojson }},
+        csrfToken: {{ csrf_token()|tojson }},
+        {%- elif not preview %}
         completeUrl: {{ url_for('studio.complete')|tojson }},
         nextUrl: {{ next_url|tojson }},
         csrfToken: {{ csrf_token()|tojson }},

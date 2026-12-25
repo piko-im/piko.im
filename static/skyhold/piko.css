@@ -72,6 +72,17 @@ body {
   color: var(--p-ink);
 }
 
+/* The handover the flow ends on: a pixel grid in piko's own colours that
+   clears off the dashboard, so arriving there reads as one motion. */
+.piko-handover {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 9;
+  pointer-events: none;
+}
+
 #sky { opacity: var(--p-cloud); }
 #view { filter: var(--p-scene); }
 

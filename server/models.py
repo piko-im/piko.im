@@ -105,7 +105,9 @@ class User(db.Model):
 
     @property
     def needs_onboarding(self):
-        return not self.username or not self.interest_keys
+        # A handle is required; what they want to focus on is a preference
+        # they can set later, so it no longer holds the door shut.
+        return not self.username
 
     @property
     def needs_questionnaire(self):

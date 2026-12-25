@@ -22,6 +22,7 @@
 </head>
 <body>
 <div class="piko-sky" aria-hidden="true"></div>
+<canvas class="piko-handover" id="piko-handover" aria-hidden="true" hidden></canvas>
 <canvas id="sky"></canvas><canvas id="view" aria-label="Skyhold Isles, three-dimensional village. Drag to rotate and scroll to zoom."></canvas>
 <div id="marks"></div><div id="hud">
 <button class="player" data-do="profile" aria-label="Player profile"><span class="avatar"><img src="{{ url_for('static', filename='logo.webp') }}" alt=""></span><strong id="level"></strong><span class="info"><b id="name">{{ user.username or user.name or 'Captain' }}</b><span class="rank"><i data-icon="cup" data-size="26"></i><span id="trophies"></span></span></span></button>

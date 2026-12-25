@@ -13,7 +13,7 @@ setup with the plan the new account starts on.
 import os
 
 from flask import (Blueprint, current_app, jsonify, redirect, render_template,
-                   request, url_for)
+                   request, session, url_for)
 
 from ..models import _utcnow, db
 from ..session import current_user, is_safe_next, login_required
@@ -84,6 +84,14 @@ def page():
     user = current_user()
     nxt = request.args.get("next")
 
+    # Signing up starts here now. The same flow runs with no account, and at
+    # the end it posts what it collected to the guest endpoint and sends the
+    # person to the signup form with it waiting in their session.
+    if request.args.get("signup") == "1" and user is None:
+        return render_template("onboarding_studio.html", user=None, preview=False,
+                               guest=True, next_url=url_for("accounts.signup"),
+                               asset_version=asset_version())
+
     # The demo, for anyone: the landing page's "Try it out" opens this. Same
     # screens, no account, and nothing is recorded - the page carries no
     # completion URL, so the flow never posts.
@@ -99,6 +107,22 @@ def page():
     return render_template("onboarding_studio.html", user=user, preview=False,
                            next_url=destination(user, nxt),
                            asset_version=asset_version())
+
+
+@studio_bp.route("/api/onboarding/studio/guest", methods=["POST"])
+def guest_complete():
+    """Hold what a signed-out run of the flow collected until signup.
+
+    The flow posts only what it has: how many days they have and when in the
+    day they can work. It goes in the session, and accounts.signup hands it to
+    the account it creates.
+    """
+    payload = request.get_json(silent=True)
+    try:
+        session["guest_plan"] = clean_answers(payload)
+    except ValueError as exc:
+        return jsonify(error=str(exc)), 400
+    return jsonify(ok=True, redirect=url_for("accounts.signup"))
 
 
 @studio_bp.route("/api/onboarding/studio/complete", methods=["POST"])

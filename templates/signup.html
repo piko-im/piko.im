@@ -58,6 +58,12 @@
            value="{{ form.get('email', '') }}" required>
     {% if errors.email %}<p class="field-error">{{ errors.email }}</p>{% endif %}
 
+    <label for="username">Username</label>
+    <input class="curve bold" id="username" name="username" type="text" autocomplete="username"
+           minlength="3" maxlength="20" pattern="[a-z0-9_]{3,20}"
+           value="{{ form.get('username', '') }}" required>
+    {% if errors.username %}<p class="field-error">{{ errors.username }}</p>{% endif %}
+
     <label for="password">Password</label>
     <input class="curve bold" id="password" name="password" type="password"
            autocomplete="new-password" minlength="8" required>
