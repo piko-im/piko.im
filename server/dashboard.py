@@ -267,7 +267,7 @@ def index():
     return render_template("dashboard.html", **_dashboard_data(user))
 
 
-@dashboard_bp.route("/<any(clouds,grass,bgm,icon,critters,sfx,dialogueaudio,onboarding,landing):folder>/<path:name>")
+@dashboard_bp.route("/<any(clouds,grass,bgm,icon,critters,sfx,dialogueaudio,onboarding,landing,path,border):folder>/<path:name>")
 def fallout_asset(folder, name):
     """The cloned page asks for its art at the site root, the way their app serves it."""
     return send_from_directory(os.path.join(current_app.static_folder, "fallout", folder), name)
