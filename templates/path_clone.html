@@ -70,7 +70,9 @@ window.__PIKO_PAGE__ = __deep({
     sign_in_path: {{ url_for('auth.login_page')|tojson }},
     sign_out_path: {{ url_for('auth.logout')|tojson }},
     auth: { user: { id: {{ user.id }}, is_trial: false } },
-    flash: { notice: [], alert: [], success: [], error: [] },
+    {# Nothing was flashed. Empty arrays read as a message to their bar and
+       draw an empty one; nothing is null. #}
+    flash: { notice: null, alert: null, success: null, error: null },
     identity_gate: null,
     errors: {}
   }
