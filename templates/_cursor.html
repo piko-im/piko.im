@@ -1,0 +1,29 @@
+{# One cursor for the whole site, in one place.
+   Standalone, this page draws it. Inside a dashboard panel the dashboard draws
+   it, above the panel, and this page only reports where the pointer is, so
+   there is never a second pointer on screen. cursor.js decides which of the two
+   it is at runtime, so a panel page that arrives without the embed flag still
+   cannot draw a second one. #}
+{% if not embed_mode() %}
+<img id="custom-cursor"
+     src="https://cdn.hackclub.com/01a0b45b-38fa-7ae4-b0a0-f903879286aa/Untitled%20design%20(70).png"
+     data-cursor-normal="https://cdn.hackclub.com/01a0b45b-38fa-7ae4-b0a0-f903879286aa/Untitled%20design%20(70).png"
+     data-cursor-interactive="https://cdn.hackclub.com/01a0b45a-113d-7610-b7a2-98083b47f684/Untitled%20design%20(69).png"
+     alt="" aria-hidden="true">
+{% endif %}
+<style>
+  #custom-cursor {
+    position: fixed; top: 0; left: 0; z-index: 2147483647;
+    width: 64px; height: 64px;
+    pointer-events: none; user-select: none;
+    transform: translate3d(-100px, -100px, 0);
+    display: none;
+  }
+  /* Where the cursor is drawn, the system one steps aside. Touch widths keep the
+     native pointer and never get the custom one. */
+  @media (hover: hover) and (pointer: fine) {
+    html, body, html body * { cursor: none !important; }
+    #custom-cursor { display: block; }
+  }
+</style>
+<script defer src="{{ url_for('static', filename='cursor.js') }}"></script>

@@ -33,31 +33,9 @@
        served after it changes. #}
     <link rel="stylesheet" href="{{ url_for('static', filename='studio/onboarding.css') }}?v={{ asset_version }}">
     <script type="module" src="{{ url_for('static', filename='studio/onboarding.js') }}?v={{ asset_version }}"></script>
-    <script defer src="{{ url_for('static', filename='cursor.js') }}"></script>
 </head>
 <body>
-    {# His cursor, the same one the landing and the app use. It is its own
-       element and takes no pointer events, so it cannot sit in front of a
-       sticker drag or a button. #}
-    <img id="custom-cursor"
-         src="https://cdn.hackclub.com/01a0b45b-38fa-7ae4-b0a0-f903879286aa/Untitled%20design%20(70).png"
-         alt="" aria-hidden="true">
-    <style>
-      #custom-cursor {
-        position: fixed; top: 0; left: 0; z-index: 2147483647;
-        width: 64px; height: 64px;
-        pointer-events: none; user-select: none;
-        transform: translate3d(-100px, -100px, 0);
-        display: none;
-      }
-      /* Where his cursor is drawn, the system one steps aside, exactly as it
-         does on the landing (app.css). Touch widths keep the native pointer and
-         never get the custom one. */
-      @media (hover: hover) and (pointer: fine) {
-        html, body, html body * { cursor: none !important; }
-        #custom-cursor { display: block; }
-      }
-    </style>
+    {% include "_cursor.html" %}
     <div id="root"></div>
     <noscript>
         <p>This part needs JavaScript. Turn it on and reload.</p>
