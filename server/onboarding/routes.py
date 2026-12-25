@@ -12,6 +12,8 @@ def page():
     user = current_user()
     if user.needs_onboarding:                     # username/interest comes first
         return redirect(url_for("accounts.onboarding", next=request.path))
+    if not user.needs_questionnaire:              # already answered, or came
+        return redirect(url_for("dashboard.index"))   # in through the flow
     return render_template("questionnaire.html", user=user)
 
 @onboarding_bp.route("/api/onboarding/state")

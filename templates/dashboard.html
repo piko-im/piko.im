@@ -37,6 +37,7 @@
 
 <script>
   window.PIKO = {
+    id: {{ user.id | tojson }},
     name: {{ (user.username or user.name or 'Captain') | tojson }},
     handle: {{ (user.username or 'you') | tojson }},
     email: {{ (user.email or '') | tojson }},

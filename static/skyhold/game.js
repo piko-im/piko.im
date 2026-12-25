@@ -411,7 +411,7 @@ function clouds(){
 }
 clouds();window.addEventListener('resize',clouds)
 let S={name:(window.SKYHOLD_NAME||'Captain'),gold:2450,mana:1280,gem:75,trophies:120,xp:0,wins:0,collect:0,up:0,built:0,army:[1,1,1],chest:0,sound:true,done:[],town:['castle','mine','well','mill','camp'].map((type,i)=>({type,lv:1,last:Date.now()-80000}))}
-const key='piko:skyhold:v1'
+const key='piko:skyhold:'+((window.PIKO&&window.PIKO.id)||'v1')
 try{Object.assign(S,JSON.parse(localStorage.getItem(key)))}catch{}
 function save(){try{localStorage.setItem(key,JSON.stringify(S))}catch{}}
 const types={
