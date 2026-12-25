@@ -55,60 +55,19 @@
     start();
   }
 
-  /* ---------------------------------------------------------- account sheet */
-
-  var sheet = document.getElementById("piko-sheet");
-  var trigger = document.querySelector("[data-piko-menu]");
-
-  function themeLabel() {
-    var dark = document.documentElement.getAttribute("data-theme") === "dark";
-    return dark ? "Light mode" : "Dark mode";
-  }
-
-  function syncThemeLabel() {
-    var button = sheet && sheet.querySelector("[data-piko-theme]");
-    if (button) button.textContent = themeLabel();
-  }
-
-  function closeSheet() {
-    if (!sheet || sheet.hidden) return;
-    sheet.hidden = true;
-    if (trigger) trigger.setAttribute("aria-expanded", "false");
-  }
-
-  function toggleSheet() {
-    if (!sheet) return;
-    var open = sheet.hidden;
-    sheet.hidden = !open;
-    if (trigger) trigger.setAttribute("aria-expanded", open ? "true" : "false");
-    syncThemeLabel();
-  }
-
+  /* The theme switch lives in the Settings dialog, next to the account rows.
+     The dialog is rebuilt on every open, so its label is set there; this only
+     has to flip the theme and remember the choice. */
   document.addEventListener("click", function (event) {
-    var target = event.target;
+    var toggle = event.target.closest("[data-piko-theme]");
+    if (!toggle) return;
 
-    if (target.closest("[data-piko-menu]")) {
-      toggleSheet();
-      return;
-    }
-
-    if (target.closest("[data-piko-theme]")) {
-      var root = document.documentElement;
-      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      root.setAttribute("data-theme", next);
-      try {
-        localStorage.setItem("piko-theme", next);
-      } catch (error) { /* private mode */ }
-      syncThemeLabel();
-      return;
-    }
-
-    if (sheet && !sheet.hidden && !target.closest("#piko-sheet")) closeSheet();
+    var root = document.documentElement;
+    var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try {
+      localStorage.setItem("piko-theme", next);
+    } catch (error) { /* private mode */ }
+    toggle.textContent = next === "dark" ? "Light mode" : "Dark mode";
   });
-
-  document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape") closeSheet();
-  });
-
-  syncThemeLabel();
 })();

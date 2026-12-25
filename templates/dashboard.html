@@ -25,7 +25,7 @@
 <canvas id="sky"></canvas><canvas id="view" aria-label="Skyhold Isles, three-dimensional village. Drag to rotate and scroll to zoom."></canvas>
 <div id="marks"></div><div id="hud">
 <button class="player" data-do="profile" aria-label="Player profile"><span class="avatar"><img src="{{ url_for('static', filename='logo.webp') }}" alt=""></span><strong id="level"></strong><span class="info"><b id="name">{{ user.username or user.name or 'Captain' }}</b><span class="rank"><i data-icon="cup" data-size="26"></i><span id="trophies"></span></span></span></button>
-<div class="top"><button type="button" class="piko-word" aria-label="piko account" aria-expanded="false" data-piko-menu><img src="{{ url_for('static', filename='logo-mark.png') }}" alt="piko"></button><button type="button" class="piko-mark" aria-label="piko account" aria-expanded="false" data-piko-menu><img src="{{ url_for('static', filename='logo.webp') }}" alt=""></button><div id="wallet"></div><button class="square blue" aria-label="Settings" data-do="settings" data-icon="gear"></button></div>
+<div class="top"><img class="piko-word" src="{{ url_for('static', filename='logo-mark.png') }}" alt="piko"><div id="wallet"></div><button class="square blue" aria-label="Settings" data-do="settings" data-icon="gear"></button></div>
 <div class="side"><button class="square blue" data-do="quests" aria-label="Quests"><i data-icon="quests" data-size="45"></i><em id="qdot"></em><small>Quests</small></button>
 <button class="square blue" data-do="gifts" aria-label="Treasure"><i data-icon="chest" data-size="45"></i><em id="gdot"></em><small>Treasure</small></button></div>
 <button class="big orange" id="attack" data-do="battle"><i data-icon="battle" data-size="62"></i>Battle</button>
@@ -33,17 +33,16 @@
 <div class="camera"><button aria-label="Rotate left" data-do="left" data-icon="rotate"></button><button aria-label="Zoom out" data-do="minus" data-icon="minus"></button><button aria-label="Center village" data-do="home" data-icon="home"></button><button aria-label="Zoom in" data-do="plus" data-icon="plus"></button><button aria-label="Rotate right" data-do="right" data-icon="rotate"></button><button class="full" aria-label="Enter fullscreen" data-do="full" data-icon="expand"></button></div>
 <div id="combat" hidden></div><div id="toast" role="status"></div>
 <dialog id="panel"></dialog>
-<div class="piko-sheet" id="piko-sheet" hidden>
-  <a href="{{ url_for('profile.settings') }}">Account settings</a>
-  <button type="button" data-piko-theme>Dark mode</button>
-  <form method="post" action="{{ url_for('auth.logout') }}">
-    {{ csrf_field() }}
-    <button type="submit">Sign out</button>
-  </form>
-</div>
+
 <script>
   window.PIKO = {
-    name: {{ (user.username or user.name or 'Captain') | tojson }}
+    name: {{ (user.username or user.name or 'Captain') | tojson }},
+    handle: {{ (user.username or 'you') | tojson }},
+    email: {{ (user.email or '') | tojson }},
+    profile: {{ url_for('profile.me') | tojson }},
+    settings: {{ url_for('profile.settings') | tojson }},
+    logout: {{ url_for('auth.logout') | tojson }},
+    csrf: {{ csrf_token() | tojson }}
   };
 </script>
 <script src="{{ url_for('static', filename='skyhold/game.js') }}"></script>

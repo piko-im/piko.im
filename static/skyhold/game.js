@@ -482,6 +482,17 @@ function building(i){
 }
 $('#view').addEventListener('pick',e=>{let i=e.detail;if(!raid&&!place&&i>=0)building(i)})
 panel.addEventListener('click',e=>{if(e.target===panel&&(!panel.getBoundingClientRect().toJSON||e.clientX<panel.getBoundingClientRect().left||e.clientX>panel.getBoundingClientRect().right||e.clientY<panel.getBoundingClientRect().top||e.clientY>panel.getBoundingClientRect().bottom))panel.close()})
+function accountPanel(){
+ const P=window.PIKO||{}
+ const dark=document.documentElement.getAttribute('data-theme')==='dark'
+ return '<h3>Your account</h3><div class="piko-account">'
+  +'<p class="piko-who"><b>@'+(P.handle||'you')+'</b><span>'+(P.email||'')+'</span></p>'
+  +'<a class="cta blue" href="'+P.profile+'">Your profile</a>'
+  +'<a class="cta lime" href="'+P.settings+'">Account settings</a>'
+  +'<button class="cta" type="button" data-piko-theme>'+(dark?'Light mode':'Dark mode')+'</button>'
+  +'<form method="post" action="'+P.logout+'"><input type="hidden" name="_csrf" value="'+P.csrf+'"><button class="cta violet" type="submit">Log out</button></form>'
+  +'</div>'
+}
 let moving=-1
 const capacity=()=>7+count('camp')
 function act(action){
@@ -502,7 +513,7 @@ function act(action){
  modal('Captain profile',row('helm','Level '+level(),(S.xp%100)+' / 100 XP'+bar(S.xp%100))+row('cup',num(S.trophies)+' trophies',S.wins+' raids won')+'<p>Captain name</p><input maxlength="14" id="captain" aria-label="Captain name">'+btn('rename','Save name'));$('#captain').value=S.name;break
  case 'rename':S.name=$('#captain').value.trim()||S.name;panel.close();hud();save();break
  case 'settings':
- modal('Settings',row('gear','Sound effects','Game actions and rewards',btn('sound',S.sound?'On':'Off',S.sound?'lime':'blue'))+'<h3>How to play</h3><p>Tap resource bubbles to collect. Tap any building to upgrade it or move it. Your windmill also stores gold. Train a squad in Army, then choose Battle to raid a rival island.</p><p>Drag to orbit. Pinch or scroll to zoom. Shift-drag to pan. Use the home button to reset your view.</p><p>Skyhold Isles saves progress in this browser.</p>'+(canFull?btn('full',fsEl()?'Exit fullscreen':'Play fullscreen','orange'):'')+btn('homeClose','Reset camera','blue'));break
+ modal('Settings',accountPanel()+row('gear','Sound effects','Game actions and rewards',btn('sound',S.sound?'On':'Off',S.sound?'lime':'blue'))+'<h3>How to play</h3><p>Tap resource bubbles to collect. Tap any building to upgrade it or move it. Your windmill also stores gold. Train a squad in Army, then choose Battle to raid a rival island.</p><p>Drag to orbit. Pinch or scroll to zoom. Shift-drag to pan. Use the home button to reset your view.</p><p>Skyhold Isles saves progress in this browser.</p>'+(canFull?btn('full',fsEl()?'Exit fullscreen':'Play fullscreen','orange'):'')+btn('homeClose','Reset camera','blue'));break
  case 'sound':S.sound=!S.sound;save();act('settings');break
  case 'homeClose':W.home();panel.close();break
  case 'gifts':modal('Sky treasure',row('chest','Supply chest','Opens every 5 minutes')+'<p class="pair">'+money('gold',450)+money('mana',250)+money('gem',10)+'</p>'+btn('claim',Date.now()<S.chest?'Ready in '+Math.ceil((S.chest-Date.now())/1000)+'s':'Open chest','orange',Date.now()<S.chest));break

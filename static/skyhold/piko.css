@@ -1,8 +1,8 @@
 /* piko's layer over the Skyhold Isles block.
  *
  * game.css above is the block's own stylesheet, kept as it shipped. Everything
- * here is the branding pass: piko's palette, piko's typeface, the account menu,
- * and the dark mode that the rest of the app already has.
+ * here is the branding pass: piko's palette, piko's typeface, the account
+ * panel inside Settings, and the dark mode the rest of the app already has.
  */
 
 :root {
@@ -115,38 +115,13 @@ body {
 /* --------------------------------------------------------------- top right */
 
 .piko-word {
-  background: none;
-  border: 0;
-  padding: 0;
+  display: block;
   height: 44px;
+  width: auto;
   filter: drop-shadow(0 2px #2a1a1033);
 }
 
-.piko-word img {
-  height: 100%;
-  width: auto;
-  display: block;
-}
-
-.piko-word:enabled:hover { filter: drop-shadow(0 2px #2a1a1033) brightness(1.06); }
-
-/* Phones have no room for the wordmark, so the mark opens the same sheet. */
-.piko-mark {
-  display: none;
-  width: 34px;
-  height: 34px;
-  padding: 4px;
-  align-items: center;
-  justify-content: center;
-  border: 2.5px solid var(--p-ink);
-  border-radius: 10px;
-  background: var(--p-surface-2);
-  box-shadow: 0 2px #2a1a1026;
-}
-
-.piko-mark img { width: 100%; height: 100%; object-fit: contain; }
-
-:root[data-theme="dark"] .piko-word img { filter: brightness(1.9) saturate(.9); }
+:root[data-theme="dark"] .piko-word { filter: brightness(1.9) saturate(.9); }
 
 .resource {
   background: #fffdf9f2;
@@ -218,45 +193,55 @@ input {
   color: var(--p-ink);
 }
 
-/* ----------------------------------------------------------- account sheet */
+/* ----------------------------------------------------------- account panel */
 
-.piko-sheet {
-  position: fixed;
-  top: calc(var(--pad) + 96px);
-  right: var(--pad);
-  z-index: 6;
-  width: 214px;
-  padding: 9px;
+.piko-account {
   display: grid;
   gap: 6px;
-  border: 2.5px solid var(--p-ink);
-  border-radius: 15px;
-  background: var(--p-surface-2);
-  box-shadow: 0 3px #2a1a10, 0 10px 30px #2a1a1033;
+  margin: 0 0 6px;
 }
 
-.piko-sheet a,
-.piko-sheet button {
-  display: block;
-  width: 100%;
-  text-align: left;
+.piko-account .piko-who {
+  display: grid;
+  gap: 1px;
+  margin: 0 0 4px;
   padding: 10px 12px;
-  border-radius: 10px;
-  border: 0;
-  background: none;
+  border-radius: 12px;
+  background: var(--p-surface-3);
+  box-shadow: inset 0 2px #ffffff66;
+}
+
+.piko-account .piko-who b {
+  font-size: 19px;
   color: var(--p-ink);
-  font-size: 15px;
-  font-weight: 900;
+  letter-spacing: -.3px;
+}
+
+.piko-account .piko-who span {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--p-ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.piko-account form { margin: 0; display: block; }
+
+/* The block styles .cta for buttons; the account rows are links too. */
+a.cta,
+.piko-account .cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
   text-decoration: none;
-  text-shadow: none;
-  -webkit-text-stroke: 0;
   cursor: pointer;
 }
 
-.piko-sheet a:hover,
-.piko-sheet button:hover { background: var(--p-surface-3); }
+a.cta { color: #fff; }
 
-.piko-sheet form { margin: 0; }
+/* A .cta with no colour family still needs a surface of its own. */
+.cta { --a: #fffdf6; --b: #f3ece5; --c: #ddcdb9; --d: #b39d86; }
 
 /* -------------------------------------------------------------------- dark */
 
@@ -299,7 +284,8 @@ input {
   box-shadow: inset 0 3px #8a5a2e;
 }
 
-:root[data-theme="dark"] .row {
+:root[data-theme="dark"] .row,
+:root[data-theme="dark"] .piko-account .piko-who {
   background: var(--p-surface-3);
   box-shadow: inset 0 2px #ffffff0d;
 }
@@ -313,22 +299,8 @@ input {
 :root[data-theme="dark"] .bar { background: #3a3029; }
 :root[data-theme="dark"] .bar span { background: linear-gradient(#c98a4f, #9a5526); }
 
-:root[data-theme="dark"] .piko-sheet {
-  border-color: #0d0a08;
-  box-shadow: 0 3px #000000, 0 10px 30px #00000088;
-}
-
-:root[data-theme="dark"] .piko-sheet a:hover,
-:root[data-theme="dark"] .piko-sheet button:hover { background: #2b241d; }
-
 /* ------------------------------------------------------------- small screens */
 
 @media (max-width: 740px) {
   .piko-word { display: none; }
-  .piko-mark { display: inline-flex; }
-  .piko-sheet { top: calc(var(--pad) + 132px); width: 196px; }
-}
-
-@media (max-width: 740px) and (max-height: 530px) {
-  .piko-sheet { top: auto; bottom: 14px; }
 }
