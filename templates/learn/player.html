@@ -10,19 +10,22 @@
   /* No header, no bar: one small floating icon over the top-left corner of the
      lesson. The lesson itself starts at the top of the page. */
   .back {
-    position: fixed; top: 10px; left: 14px; z-index: 5;
+    position: fixed; top: 12px; left: 16px; z-index: 5;
   }
+  /* The bare arrow: no disc, no border, no shadow, the same weight as the
+     icons in the lesson's own bottom bar. */
   .back a {
     display: inline-flex; align-items: center; justify-content: center;
-    width: 34px; height: 34px;
-    border: 0; border-radius: 999px;
-    background: #fcf1e5;
-    color: #3f2b23;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: #4a3229;
     text-decoration: none;
-    box-shadow: 0 1px 4px rgba(97, 69, 58, .35);
+    line-height: 0;
   }
-  .back a:hover { background: #ffebad; }
-  .back svg { width: 20px; height: 20px; stroke-width: 2.6; }
+  .back a:hover { color: #8d6452; }
+  .back svg { width: 22px; height: 22px; stroke-width: 2.4; }
   /* Room for the icon over the lesson's own top-left, so nothing is covered.
      A gap, not a bar: no background, no border, no height of its own. */
   #piko-player { flex: 1 1 auto; width: 100%; border: 0; display: block; margin-top: 58px; }
