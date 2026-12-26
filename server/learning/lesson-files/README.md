@@ -21,7 +21,9 @@ Three rules hold for the whole thing:
   changes nothing; it never creates a second copy of a row it already finds.
 - **A re-import never changes a row's status.** Editing a published lesson
   leaves it published, so a typo fix goes live on save. The dry run says so
-  when that is about to happen.
+  when that is about to happen - and so does the real run, on the row itself.
+  The same goes for a published problem: if its tests or reference change, the
+  row says it is live and that the judge's old verdict is cleared.
 - **Always dry-run first.** It prints the same plan the real run prints, and
   writes nothing at all.
 
@@ -74,6 +76,13 @@ like. A test block splits its input from its output on a `--- expected` line.
 If the problem already exists by slug it is reused and updated, never
 duplicated.
 
+An `editorial` block is optional: the write-up a reader sees after solving.
+Leave it out and the editorial already on the problem - the one an editor
+wrote in the admin form - is left exactly as it is, because a re-import only
+writes the fields the file actually carries. A file that names an existing
+problem with `problem: <slug>` and nothing else can still carry an `editorial`
+block to set just that.
+
     ```problem
     slug: sum-two-numbers
     title: Sum two numbers
@@ -91,12 +100,16 @@ duplicated.
     5
     ```
 
+    ```editorial
+    Read the line, add the two numbers, print the sum.
+    ```
+
 ## What the blocks do to the body
 
-`quiz`, `problem`, `statement`, `solution`, `test` and `hint` are the
-importer's own fences: they are lifted out, and what is left is the lesson
-body. Any other fence - ` ```python `, ` ```bash ` - stays in the body and
-renders as a code block.
+`quiz`, `problem`, `statement`, `solution`, `test`, `hint` and `editorial`
+are the importer's own fences: they are lifted out, and what is left is the
+lesson body. Any other fence - ` ```python `, ` ```bash ` - stays in the body
+and renders as a code block.
 
 ## Publishing
 

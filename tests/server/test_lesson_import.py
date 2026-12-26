@@ -334,3 +334,163 @@ def test_import_problem_actually_runs(ctx, cli, tmp_path):
     ).scalar_one()
     assert problem.statement_md == "Print a + b."
     assert len(problem.tests) == 1 and problem.tests[0].is_sample
+
+
+CODE_WITH_EDITORIAL = CODE + """
+```editorial
+Read both numbers, add them, print the sum.
+```
+"""
+
+
+def test_an_editorial_block_lands_and_is_never_wiped(ctx, cli, tmp_path):
+    """A file that says nothing about the editorial leaves it alone.
+
+    The admin problem form is where an editor writes an editorial, and the
+    column is not the importer's to clear: a re-import that changes one other
+    field must not take it away.
+    """
+    from server.models import Problem, db
+
+    folder = _folder(tmp_path, {"03-code.md": CODE_WITH_EDITORIAL})
+    assert _run(cli, folder).exit_code == 0
+
+    problem = db.session.execute(
+        db.select(Problem).filter_by(slug="import-test-sum")).scalar_one()
+    assert problem.editorial_md == "Read both numbers, add them, print the sum."
+
+    # The editor rewrites it in the form and publishes it.
+    problem.editorial_md = "Written in the admin form."
+    problem.editorial_published = True
+    db.session.commit()
+
+    # One other field of the problem changes, and the file has no editorial.
+    (folder / "03-code.md").write_text(
+        textwrap.dedent(CODE).replace("Print `a + b`.", "Print `a + b` and a newline."),
+        encoding="utf-8")
+    result = _run(cli, folder)
+    assert result.exit_code == 0, result.output
+    assert "1 updated" in result.output
+
+    db.session.expire_all()
+    problem = db.session.execute(
+        db.select(Problem).filter_by(slug="import-test-sum")).scalar_one()
+    assert problem.statement_md == "Print `a + b` and a newline."
+    assert problem.editorial_md == "Written in the admin form."
+    assert problem.editorial_published is True
+
+
+def test_a_reimport_of_a_published_problem_says_it_is_live(ctx, cli, tmp_path):
+    """A published problem's tests change, and the row says so out loud."""
+    from server.models import PUBLISHED, Problem, _utcnow, db
+
+    folder = _folder(tmp_path, {"03-code.md": CODE})
+    assert _run(cli, folder).exit_code == 0
+
+    problem = db.session.execute(
+        db.select(Problem).filter_by(slug="import-test-sum")).scalar_one()
+    problem.status = PUBLISHED
+    problem.published_at = _utcnow()
+    problem.verified_at = _utcnow()
+    db.session.commit()
+
+    (folder / "03-code.md").write_text(
+        textwrap.dedent(CODE).replace("-4 10", "-5 10"), encoding="utf-8")
+    result = _run(cli, folder)
+    assert result.exit_code == 0, result.output
+    assert "live - this goes out as soon as it is saved" in result.output
+    assert "tests" in result.output
+    assert "verdict is cleared" in result.output
+
+    db.session.expire_all()
+    problem = db.session.execute(
+        db.select(Problem).filter_by(slug="import-test-sum")).scalar_one()
+    assert problem.status == PUBLISHED
+    assert problem.verified_at is None
+    assert [test.stdin for test in problem.tests] == ["2 3\n", "-5 10\n"]
+
+
+BAD_PROBLEM = """\
+title: Points at nothing
+slug: code-typo
+kind: code
+position: 9
+track: import-typo-course
+unit: import-typo-unit
+problem: no-such-problem
+
+A lesson whose problem slug is a typo.
+"""
+
+
+def test_a_bad_problem_slug_stops_before_anything_is_written(ctx, cli, tmp_path):
+    """The typo is caught with every file parsed and nothing committed."""
+    from server.models import Lesson, Track, db
+
+    folder = _folder(tmp_path, {"01-reading.md": READING.replace(
+        "import-test-course", "import-typo-course").replace(
+        "import-test-unit", "import-typo-unit").replace(
+        "slug: first-reading", "slug: typo-first-reading"),
+        "02-code.md": BAD_PROBLEM})
+    before = _counts()
+    result = _run(cli, folder)
+    assert result.exit_code != 0
+    assert "no-such-problem" in result.output
+    assert "02-code.md" in result.output
+
+    # Nothing landed: not the course, not the lesson in front of the typo.
+    assert _counts() == before
+    assert db.session.execute(
+        db.select(db.func.count()).select_from(Track)
+        .where(Track.slug == "import-typo-course")).scalar() == 0
+    assert db.session.execute(
+        db.select(db.func.count()).select_from(Lesson)
+        .where(Lesson.slug == "typo-first-reading")).scalar() == 0
+
+
+def test_a_quiz_only_edit_counts_as_an_update(ctx, cli, tmp_path):
+    """Rewriting the questions is a change, even though no field moved."""
+    folder = _folder(tmp_path, {"02-quiz.md": QUIZ})
+    assert _run(cli, folder).exit_code == 0
+
+    (folder / "02-quiz.md").write_text(
+        textwrap.dedent(QUIZ).replace("- search", "- peek"), encoding="utf-8")
+    result = _run(cli, folder)
+    assert result.exit_code == 0, result.output
+    assert "0 created, 1 updated" in result.output
+
+
+def test_import_problem_keeps_an_editorial_the_folder_does_not_carry(
+        ctx, cli, tmp_path):
+    """The other door into apply_problem obeys the same rule."""
+    from server.models import Problem, db
+
+    folder = tmp_path / "keep-editorial"
+    (folder / "samples").mkdir(parents=True)
+    (folder / "meta.json").write_text(json.dumps({
+        "slug": "import-test-keep-editorial", "title": "Keeps its editorial",
+        "difficulty": "easy"}), encoding="utf-8")
+    (folder / "statement.md").write_text("Print a + b.", encoding="utf-8")
+    (folder / "solution.py").write_text("print(sum(map(int, input().split())))",
+                                        encoding="utf-8")
+    (folder / "samples" / "01.in").write_text("2 3\n", encoding="utf-8")
+    (folder / "samples" / "01.out").write_text("5\n", encoding="utf-8")
+    assert cli.invoke(args=("import-problem", str(folder))).exit_code == 0
+
+    problem = db.session.execute(
+        db.select(Problem).filter_by(slug="import-test-keep-editorial")
+    ).scalar_one()
+    problem.editorial_md = "Written in the admin form."
+    db.session.commit()
+
+    (folder / "statement.md").write_text("Print a + b, one line.",
+                                         encoding="utf-8")
+    result = cli.invoke(args=("import-problem", str(folder), "--replace"))
+    assert result.exit_code == 0, result.output
+
+    db.session.expire_all()
+    problem = db.session.execute(
+        db.select(Problem).filter_by(slug="import-test-keep-editorial")
+    ).scalar_one()
+    assert problem.statement_md == "Print a + b, one line."
+    assert problem.editorial_md == "Written in the admin form."

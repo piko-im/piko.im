@@ -32,7 +32,8 @@ HEADER_LINE = re.compile(r"^([a-z][a-z0-9_]*)\s*:\s*(.*)$")
 FENCE = re.compile(r"^```(.*)$")
 # A fence whose first word is one of these belongs to the importer, not to the
 # lesson. Any other fence (```python, ```bash) is prose and stays in the body.
-RESERVED = ("quiz", "problem", "statement", "solution", "test", "hint")
+RESERVED = ("quiz", "problem", "statement", "solution", "test", "hint",
+            "editorial")
 
 MAX_PROMPT = 2000
 MAX_CHOICE = 500
@@ -48,6 +49,7 @@ class Doc:
         self.questions = []
         self.problem = None          # data dict, same shape read_folder returns
         self.problem_slug = ""
+        self.editorial = None        # the file's ```editorial block, if it has one
 
     @property
     def name(self):
@@ -210,8 +212,14 @@ def _test(content, words, name):
             "is_sample": words[1] == "sample"}
 
 
-def _parse_problem(blocks, fields, name):
-    """The problem behind a code lesson, in the shape read_folder returns."""
+def _parse_problem(blocks, fields, name, editorial=None):
+    """The problem behind a code lesson, in the shape read_folder returns.
+
+    ``editorial`` is the file's own editorial, or None when the file does not
+    carry one. None is not the same as "": apply_problem leaves the column
+    alone for None, so a re-import cannot wipe an editorial written in the
+    admin form.
+    """
     meta, statement, solution, tests, hints = {}, None, None, [], []
     for words, content in blocks:
         if words[0] == "problem":
@@ -265,7 +273,7 @@ def _parse_problem(blocks, fields, name):
         "title": (meta.get("title") or fields["title"]).strip(),
         "statement_md": (statement if statement is not None
                          else fields.get("title", "")).strip(),
-        "editorial_md": "",
+        "editorial_md": editorial,
         "difficulty": difficulty,
         "topic": (meta.get("topic") or "").strip() or None,
         "xp_override": int(meta["xp"]) if meta.get("xp") else None,
@@ -320,6 +328,15 @@ def read_file(path):
     doc.fields["track_position"] = _int(fields, "track_position", name)
     doc.fields["unit_position"] = _int(fields, "unit_position", name)
 
+    editorials = [content.strip("\n") for words, content in blocks
+                  if words[0] == "editorial"]
+    if len(editorials) > 1:
+        raise ImportError_("%s: two ```editorial blocks - one is enough" % name)
+    doc.editorial = editorials[0] if editorials else None
+    if doc.editorial is not None and doc.kind != "code":
+        raise ImportError_("%s: an ```editorial block only belongs in a lesson "
+                           "with kind: code" % name)
+
     doc.questions = _parse_questions(blocks, name)
     if doc.kind == "quiz" and not doc.questions:
         raise ImportError_("%s: a quiz lesson needs a ```quiz block with at "
@@ -333,7 +350,8 @@ def read_file(path):
                             for words, _content in blocks)
     if doc.kind == "code":
         if has_problem_block:
-            doc.problem = _parse_problem(blocks, fields, name)
+            doc.problem = _parse_problem(blocks, fields, name,
+                                         editorial=doc.editorial)
             doc.problem_slug = doc.problem["slug"]
         elif fields.get("problem"):
             doc.problem_slug = fields["problem"].strip().lower()
@@ -399,7 +417,9 @@ class Report:
     def row(self, entity, slug, action, detail=""):
         if action == "create":
             self.created += 1
-        elif action == "update":
+        elif action in ("update", "replace"):
+            # A replace rewrites every question of a row that is already there,
+            # so it is an update: a quiz-only edit is not "nothing changed".
             self.updated += 1
         elif action == "no change":
             self.unchanged += 1
@@ -532,6 +552,11 @@ def _problem_diff(problem, data):
                   "reference_source", "reference_language"):
         if getattr(problem, field) != data[field]:
             changed.append(field)
+    # Only when the file carries an editorial: a file that says nothing about
+    # it leaves whatever the admin form wrote alone, so it is not a difference.
+    if data.get("editorial_md") is not None \
+            and problem.editorial_md != data["editorial_md"]:
+        changed.append("editorial_md")
     if ([(t.stdin, t.expected_stdout, t.is_sample) for t in problem.tests]
             != [(t["stdin"], t["expected_stdout"], t["is_sample"])
                 for t in data["tests"]]):
@@ -543,6 +568,7 @@ def _problem_diff(problem, data):
 
 STALE = ("statement_md", "tests", "reference_source", "reference_language",
          "time_limit_sec", "memory_mb")
+LIVE = " (live - this goes out as soon as it is saved)"
 
 
 def _upsert_problem(doc, dry_run, report):
@@ -556,7 +582,21 @@ def _upsert_problem(doc, dry_run, report):
         if problem is None:
             raise ImportError_("%s: there is no problem %r yet - add a "
                                "```problem block to create it" % (doc.name, slug))
-        report.row("problem", slug, "no change", "reused")
+        if doc.editorial is None:
+            report.row("problem", slug, "no change", "reused")
+            return problem
+        # The lesson only points at the problem, but it does carry an editorial
+        # for it. Write that one field, and nothing else.
+        changed = []
+        if problem.editorial_md != doc.editorial:
+            changed.append("editorial_md")
+            if not dry_run:
+                problem.editorial_md = doc.editorial
+                db.session.commit()
+        note = ", ".join(changed)
+        if changed and problem.status == PUBLISHED:
+            note += LIVE
+        report.row("problem", slug, "update" if changed else "no change", note)
         return problem
 
     data = doc.problem
@@ -576,15 +616,19 @@ def _upsert_problem(doc, dry_run, report):
         return problem
 
     changed = _problem_diff(problem, data)
-    report.row("problem", slug, "update" if changed else "no change",
-               ", ".join(changed))
+    stale = any(field in STALE for field in changed)
+    note = ", ".join(changed)
+    if changed and problem.status == PUBLISHED:
+        note += LIVE
+        if stale:
+            note += (" - the judge's verdict is cleared: it has to run again "
+                     "against these")
+    report.row("problem", slug, "update" if changed else "no change", note)
     if changed and not dry_run:
-        problem, _created = apply_problem(data, publish=False, replace=True)
-        if any(field in STALE for field in changed):
-            # The reference, the tests or the statement moved: whatever the
-            # judge said about the old ones no longer holds.
-            problem.verified_at = None
-            db.session.commit()
+        # Clearing the verdict rides in the same transaction as the rewrite of
+        # the tests, so a crash cannot leave changed tests still marked verified.
+        problem, _created = apply_problem(data, publish=False, replace=True,
+                                          clear_verified=stale)
     return problem
 
 
@@ -628,7 +672,7 @@ def _lesson(doc, unit, problem, author_id, dry_run, report):
     _set(lesson, "xp_override", doc.fields["xp"], changed, dry_run)
     note = ", ".join(changed)
     if changed and lesson.status == PUBLISHED:
-        note += " (live - this goes out as soon as it is saved)"
+        note += LIVE
     report.row("lesson", slug, "update" if changed else "no change", note)
     if doc.kind == "quiz":
         _write_questions(doc, lesson, dry_run, report)
@@ -685,6 +729,32 @@ def _files(root):
                   and path.name.lower() != "readme.md")
 
 
+def _problems_exist(docs):
+    """Every problem a code lesson points at has to exist before the first write.
+
+    Every file is already parsed at this point, so a typo in one problem line
+    should stop the run here, naming the file that made it - not halfway
+    through, after the files ahead of it have committed and the report of what
+    landed is lost.
+    """
+    defined = {doc.problem_slug for doc in docs
+               if doc.kind == "code" and doc.problem is not None}
+    wanted = {doc.problem_slug for doc in docs
+              if doc.kind == "code" and doc.problem is None} - defined
+    if not wanted:
+        return
+    stored = set(db.session.execute(
+        db.select(Problem.slug)
+        .where(Problem.slug.in_(wanted))).scalars().all())
+    for doc in docs:
+        if (doc.kind == "code" and doc.problem is None
+                and doc.problem_slug not in stored
+                and doc.problem_slug not in defined):
+            raise ImportError_("%s: there is no problem %r yet - add a "
+                               "```problem block to create it"
+                               % (doc.name, doc.problem_slug))
+
+
 def import_folder(root, dry_run=False, publish=False, author=None):
     """Import every lesson file in ``root``. Returns a Report."""
     root = Path(root)
@@ -704,6 +774,8 @@ def import_folder(root, dry_run=False, publish=False, author=None):
                                % (seen[key].name, doc.name, doc.slug,
                                   key[0], key[1]))
         seen[key] = doc
+
+    _problems_exist(docs)
 
     # A lesson with no position of its own follows the file order inside its
     # unit, so a folder of 01-, 02-, 03- files needs no position lines.

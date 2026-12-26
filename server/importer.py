@@ -17,10 +17,15 @@ class ImportError_(Exception):
     """Something about the folder is wrong. The message names the file."""
 
 def _read(path, required=True):
+    """The file's text, or None when it is optional and not there.
+
+    None is how the callers say "the file does not mention this at all", which
+    is different from an empty file that says it on purpose.
+    """
     if not path.exists():
         if required:
             raise ImportError_("missing %s" % path.name)
-        return ""
+        return None
     return path.read_text(encoding="utf-8")
 
 def _cases(folder, sample):
@@ -101,7 +106,16 @@ def read_folder(path):
         "tests": samples + hidden,
     }
 
-def apply_problem(data, publish=False, replace=False):
+def apply_problem(data, publish=False, replace=False, clear_verified=False):
+    """Write one problem. Returns (problem, created).
+
+    ``editorial_md`` is only written when the data carries one (not None): a
+    folder or a lesson file that says nothing about the editorial must leave
+    the column alone, or a re-import silently wipes what an editor wrote.
+
+    ``clear_verified`` drops the judge's verdict in the same transaction that
+    rewrites the tests, so the two can never disagree.
+    """
     existing = db.session.execute(
         db.select(Problem).filter_by(slug=data["slug"])).scalar_one_or_none()
 
@@ -112,7 +126,9 @@ def apply_problem(data, publish=False, replace=False):
     problem = existing or Problem(slug=data["slug"])
     problem.title = data["title"]
     problem.statement_md = data["statement_md"]
-    problem.editorial_md = data["editorial_md"]
+    editorial = data.get("editorial_md")
+    if editorial is not None:
+        problem.editorial_md = editorial
     problem.difficulty = data["difficulty"]
     problem.topic = data["topic"]
     problem.xp_override = data["xp_override"]
@@ -140,6 +156,9 @@ def apply_problem(data, publish=False, replace=False):
     for i, body in enumerate(data["hints"]):
         db.session.add(ProblemHint(problem_id=problem.id, position=i,
                                    body_md=body, cost_xp=2))
+
+    if clear_verified:
+        problem.verified_at = None
 
     db.session.commit()
     return problem, existing is None
