@@ -84,6 +84,10 @@ window.__PIKO_PAGE__ = __deep({
   }
 }, 'page');
 </script>
+{# The wood gives every node an index and nothing else, so this is the identity
+   it is missing: the order the reader meets the lessons in, and the node they are
+   up to (the number they have finished). Node n is lesson n. #}
+<script type="application/json" id="piko-map-lessons">{{ map_lessons|tojson }}</script>
 <script type="module" src="{{ url_for('static', filename='clone/entry-Dp1qXahs.js') }}"></script>
 {# The Continue here bubble opens the lesson; the star is decoration. #}
 <script defer src="{{ url_for('static', filename='clone/lesson-panel.js') }}"></script>

@@ -18,8 +18,8 @@ module stores is the working code, in ``lesson_work``.
 import json
 import os
 
-from flask import (Blueprint, current_app, jsonify, redirect, render_template,
-                   request, send_from_directory, url_for)
+from flask import (Blueprint, abort, current_app, jsonify, redirect,
+                   render_template, request, send_from_directory, url_for)
 from sqlalchemy.orm import joinedload
 
 from ..csrf import token as csrf_token
@@ -79,6 +79,33 @@ def _track_lessons(track):
     ).all()
 
 
+def _index_of(rows, lesson_id):
+    """Where a lesson sits in the track the reader meets it in."""
+    for index, (lesson, _unit) in enumerate(rows):
+        if lesson.id == lesson_id:
+            return index
+    return None
+
+
+def _next_slug(rows, index):
+    if index is None or index + 1 >= len(rows):
+        return None
+    return rows[index + 1][0].slug
+
+
+def _lesson_payload(rows, lesson, unit, index):
+    """One lesson as the player's own page needs it."""
+    return {
+        "slug": lesson.slug,
+        "title": lesson.title,
+        "kind": lesson.kind,
+        "unit": unit.slug,
+        "unitTitle": unit.title,
+        "index": index,
+        "count": len(rows),
+    }
+
+
 def _current_lesson(enrollment, rows, completed):
     """The lesson the reader is up to: theirs if it still exists, else the first
     one they have not finished, else the first one in the track."""
@@ -105,6 +132,25 @@ def finished_count(user):
     return len(_completed_slugs(user, track))
 
 
+def map_nodes(user):
+    """The wood draws one node per lesson, in the order the reader meets them.
+
+    Node *n* is lesson *n*, and the node the reader is up to is the one after the
+    lessons they have finished, so that index is the number they have finished.
+    The page needs both to open the right lesson from the right node: the map
+    itself gives each node an index and nothing else.
+    """
+    track, _enrollment = _track_for(user)
+    if track is None:
+        return {"slugs": [], "active": 0}
+    rows = _track_lessons(track)
+    completed = set(_completed_slugs(user, track))
+    return {
+        "slugs": [lesson.slug for lesson, _unit in rows],
+        "active": len(completed),
+    }
+
+
 def _work_row(user, lesson_id):
     return db.session.execute(
         db.select(LessonWork)
@@ -129,22 +175,10 @@ def player_state(user):
     lesson_payload = None
     code = ""
     if current is not None:
-        for i, (lesson, unit) in enumerate(rows):
-            if lesson.id == current.id:
-                index = i
-                break
-        if index is not None and index + 1 < len(rows):
-            next_slug = rows[index + 1][0].slug
+        index = _index_of(rows, current.id)
+        next_slug = _next_slug(rows, index)
         unit = [u for lesson, u in rows if lesson.id == current.id][0]
-        lesson_payload = {
-            "slug": current.slug,
-            "title": current.title,
-            "kind": current.kind,
-            "unit": unit.slug,
-            "unitTitle": unit.title,
-            "index": index,
-            "count": len(rows),
-        }
+        lesson_payload = _lesson_payload(rows, current, unit, index)
         work = _work_row(user, current.id)
         code = work.code if work is not None else ""
 
@@ -260,28 +294,25 @@ def register(bp: Blueprint) -> None:
         """A lesson as its own full-screen page, with a way back to the map."""
         user = current_user()
         state = player_state(user)
-        if state.get("track") is None:
+        track, _enrollment = _track_for(user)
+        if state.get("track") is None or track is None:
             return redirect(url_for("learn.index"))
-        # The map hands in the lesson it wants opened; anything else falls back
-        # to the reader's current lesson.
-        wanted = request.args.get("lesson")
-        if wanted and state.get("track"):
-            track, _enrollment = _track_for(user)
-            row = _lesson_row(track, wanted) if track is not None else None
-            if row is not None:
-                lesson, unit = row
-                work = _work_row(user, lesson.id)
-                state["currentLesson"] = lesson.slug
-                state["lesson"] = {
-                    "slug": lesson.slug,
-                    "title": lesson.title,
-                    "kind": lesson.kind,
-                    "unit": unit.slug,
-                    "unitTitle": unit.title,
-                    "index": (state.get("lesson") or {}).get("index"),
-                    "count": (state.get("lesson") or {}).get("count"),
-                }
-                state["code"] = work.code if work is not None else ""
+        # The map hands in the lesson it wants opened, by slug. Only a lesson
+        # that is really in this reader's track opens: a slug from anywhere else
+        # answers 404 rather than opening some other lesson in its place.
+        wanted = (request.args.get("lesson") or "").strip()
+        if wanted:
+            row = _lesson_row(track, wanted)
+            if row is None:
+                abort(404)
+            lesson, unit = row
+            rows = _track_lessons(track)
+            index = _index_of(rows, lesson.id)
+            work = _work_row(user, lesson.id)
+            state["currentLesson"] = lesson.slug
+            state["lesson"] = _lesson_payload(rows, lesson, unit, index)
+            state["next"] = _next_slug(rows, index)
+            state["code"] = work.code if work is not None else ""
         return render_template("learn/player.html", state=state,
                                back_href=url_for("dashboard.index"))
 

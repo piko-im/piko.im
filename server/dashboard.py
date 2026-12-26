@@ -149,6 +149,9 @@ def _dashboard_data(user):
         "world": _world_for(user, current["track_row"] if current else None),
         "activity": _activity(user),
         "lessons_finished": lesson_player.finished_count(user),
+        # The wood's nodes are lessons: node n is lesson n in this order, and
+        # `active` is the node the reader is up to.
+        "map_lessons": lesson_player.map_nodes(user),
         "daily_goal": {
             "target_xp": user.daily_goal_xp or 0,
             "earned_xp": today_xp,
