@@ -11,6 +11,11 @@
 // reached. Every node still ahead of them, and any node past the last lesson,
 // stays inert, and the reader's own node says so rather than opening a guess.
 //
+// The "Continue here!" bubble also takes the reader to their node before it opens
+// anything: while that node is off the screen the map pins the bubble to the
+// bottom of the page, and a tap there scrolls them to it instead of opening a
+// lesson they cannot see.
+//
 // The map's scroll position is written down before leaving, so the way back
 // lands the reader where they were standing rather than at the top of the wood.
 (function () {
@@ -18,6 +23,8 @@
   var SCROLL_KEY = 'piko:map-scroll';
   var BUBBLE = 'Continue here!';
   var NO_LESSON = 'No lesson here yet';
+  // How far past the edge of the screen the node's middle counts as far away.
+  var INSET = 8;
 
   function isMapArt(image) {
     return !!(image && (image.getAttribute('src') || '').indexOf('/path/') !== -1);
@@ -133,6 +140,27 @@
     }
   }
 
+  function farAway(node) {
+    var box = node.getBoundingClientRect();
+    var middle = box.top + box.height / 2;
+    return middle < INSET || middle > window.innerHeight - INSET;
+  }
+
+  function bringToNode(node) {
+    var box = node.getBoundingClientRect();
+    var root = document.documentElement;
+    var reach = Math.max(0, root.scrollHeight - window.innerHeight);
+    var y = box.top + window.scrollY + box.height / 2 - window.innerHeight / 2;
+    // The map defends its own position for a few seconds after a lesson. Tell it
+    // this move is the reader's, so the two do not fight over the scroll.
+    try {
+      window.dispatchEvent(new CustomEvent('piko:map-scroll'));
+    } catch (err) {
+      /* an old browser: the scroll below still lands */
+    }
+    window.scrollTo({ top: Math.min(Math.max(y, 0), reach), behavior: 'smooth' });
+  }
+
   function open(slug) {
     try {
       sessionStorage.setItem(SCROLL_KEY, String(window.scrollY));
@@ -198,6 +226,10 @@
         return;
       }
       if (index > data.active) return; // still locked: not the reader's yet
+      if (onBubble && farAway(holders[node])) {
+        bringToNode(holders[node]);
+        return;
+      }
       open(data.slugs[index]);
     },
     true

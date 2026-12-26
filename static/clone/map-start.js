@@ -168,6 +168,9 @@
     }
 
     window.addEventListener('scroll', onScroll, { passive: true });
+    // The Continue here bubble moves the reader to their node on purpose, so that
+    // scroll is the reader's, not ours: stand down and let it land.
+    window.addEventListener('piko:map-scroll', readerScrolled);
     window.addEventListener('wheel', readerScrolled, { passive: true, once: true });
     window.addEventListener('touchstart', readerScrolled, { passive: true, once: true });
     window.addEventListener('keydown', readerScrolled, { once: true });
