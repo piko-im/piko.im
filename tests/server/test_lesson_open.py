@@ -71,10 +71,18 @@ def map_lessons(response):
 
 
 def player_state(response):
+    """The state the player page hands the frame.
+
+    Read with a real JSON decoder rather than a regex: the state now carries the
+    lesson's own markdown, and a lesson whose text happens to hold ``};`` would
+    cut a non-greedy pattern short.
+    """
     html = response.get_data(as_text=True)
-    match = re.search(r"var state = (\{.*?\});", html, re.S)
-    assert match, "the player page did not hand its state over"
-    return json.loads(match.group(1))
+    marker = html.find("var state = ")
+    assert marker != -1, "the player page did not hand its state over"
+    start = html.index("{", marker)
+    state, _end = json.JSONDecoder().raw_decode(html[start:])
+    return state
 
 
 def test_the_map_is_given_the_track_in_the_order_the_reader_meets_it(client, reader):
@@ -120,3 +128,24 @@ def test_an_empty_lesson_slug_still_opens_the_readers_own_lesson(client, reader)
     page = client.get("/learn/player/?lesson=")
     assert page.status_code == 200
     assert player_state(page)["lesson"]["slug"] == "third-step"
+
+
+def test_the_page_carries_the_lesson_so_the_player_can_paint_it_first(client, reader):
+    # The player would otherwise ask for the index and then the lesson before it
+    # can draw anything. Both answers are already in hand on the server, so the
+    # page hands the lesson over with everything else.
+    page = client.get("/learn/player/?lesson=first-step")
+    assert page.status_code == 200
+    handed = player_state(page)
+    assert handed["lesson"]["slug"] == "first-step"
+    assert handed["lessonMarkdown"].startswith("---")
+    assert "title: \"Lesson first-step\"" in handed["lessonMarkdown"]
+    assert "The body of first-step." in handed["lessonMarkdown"]
+
+
+def test_the_lesson_handed_over_is_the_one_the_reader_is_up_to(client, reader):
+    page = client.get("/learn/player/?lesson=")
+    assert page.status_code == 200
+    handed = player_state(page)
+    assert handed["lesson"]["slug"] == "third-step"
+    assert "The body of third-step." in handed["lessonMarkdown"]

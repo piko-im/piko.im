@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lesson player - piko</title>
+{#- Python is the slowest thing this page can reach for, so the connection to the
+    CDN it comes from is opened while the shell is still being parsed. -#}
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <style>
   html, body { margin: 0; height: 100%; background: #fcf1e5; }
   body { display: flex; flex-direction: column; }
@@ -17,7 +20,22 @@
   }
   .back a:hover { color: #2f1f18; }
   .back svg { display: block; }
-  #piko-player { flex: 1 1 auto; width: 100%; border: 0; display: block; }
+  /* The stage is the player's own surface, so it is painted in the player's own
+     colours from the first frame: a white rectangle under the iframe until its
+     stylesheet arrives is the flash this avoids. */
+  .stage { position: relative; flex: 1 1 auto; min-height: 0; background: #edd1b0; }
+  #piko-player { width: 100%; height: 100%; border: 0; display: block; background: #edd1b0; }
+  /* The player's first frame, drawn here instead of waited for: the same 10px
+     inset, the same two panes, the same border and radius, so the lesson lands
+     on a surface that was already there rather than replacing a blank one. */
+  .stage-skeleton {
+    position: absolute; inset: 0; display: grid; gap: 10px; padding: 10px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    background: #edd1b0;
+  }
+  .stage-skeleton span { border: 2px solid #61453a; border-radius: 10px; display: block; }
+  .stage-skeleton span:first-child { background: #fcf1e5; }
+  .stage-skeleton span:last-child { background: #61453a; }
 </style>
 </head>
 <body>
@@ -27,14 +45,27 @@
 <div class="back">
   <a href="{{ back_href }}" id="back-to-map" title="Back to the map" aria-label="Back to the map"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
 </div>
-<iframe id="piko-player" src="{{ url_for('learn.player_app') }}?embed=1" title="Lesson player"></iframe>
+<div class="stage">
+  <iframe id="piko-player" src="{{ url_for('learn.player_app') }}?embed=1" title="Lesson player"></iframe>
+  <div class="stage-skeleton" id="stage-skeleton" aria-hidden="true"><span></span><span></span></div>
+</div>
 <script>
 (function () {
   var state = {{ state|tojson }};
   var frame = document.getElementById('piko-player');
+  var skeleton = document.getElementById('stage-skeleton');
   var origin = window.location.origin;
   var codeTimer = null;
   var lastCode = state.code || '';
+
+  // The skeleton is the player's own first frame, so it stays until the player
+  // says the lesson is painted. The timer is only a floor for a frame that never
+  // answers, so a broken player cannot hide behind it.
+  function dropSkeleton() {
+    if (skeleton && skeleton.parentNode) skeleton.parentNode.removeChild(skeleton);
+    skeleton = null;
+  }
+  setTimeout(dropSkeleton, 4000);
 
   function saveCode(lesson, code) {
     if (!lesson || code === lastCode) return;
@@ -47,22 +78,17 @@
     }).catch(function () { /* the next keystroke tries again */ });
   }
 
-  function appDocument() {
-    try {
-      var doc = frame.contentDocument;
-      if (!doc || !doc.documentElement) return null;
-      return /\/learn\/player\/app\//.test(doc.location.href) ? doc : null;
-    } catch (err) {
-      return null;
-    }
-  }
-
   window.addEventListener('message', function (event) {
     if (!frame || event.source !== frame.contentWindow) return;
     var data = event.data || {};
 
     if (data.type === 'piko:ready') {
       frame.contentWindow.postMessage({ type: 'piko:init', state: state }, origin);
+      return;
+    }
+
+    if (data.type === 'piko:lesson-shown') {
+      dropSkeleton();
       return;
     }
 

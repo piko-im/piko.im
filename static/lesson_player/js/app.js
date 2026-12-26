@@ -166,6 +166,20 @@ async function init() {
   state.bridge = createBridge({ mode: 'local', store, onEvent: onBridgeEvent });
   if (state.embed) document.body.classList.add('embed');
 
+  if (state.embed) {
+    await startEmbedded();
+    return;
+  }
+
+  const index = await fetchIndex();
+  if (!index) return;
+  renderWood();
+  route();
+}
+
+// The course index is what the wood and the crumb are drawn from. It is one
+// round trip, so nothing that can paint without it waits for it.
+async function fetchIndex() {
   let index;
   try {
     const response = await fetch('content/index.json', { cache: 'no-store' });
@@ -177,7 +191,7 @@ async function init() {
       'The lesson index is missing. Run <code>npm run build</code> and reload: the build writes ' +
         '<code>dist/content/index.json</code> from the markdown files in <code>content/lessons/</code>.'
     );
-    return;
+    return null;
   }
 
   state.course = index.course;
@@ -190,45 +204,108 @@ async function init() {
       'Add a markdown file to <code>content/lessons/</code> and run <code>npm run build</code>. ' +
         'The README explains the front matter.'
     );
-    return;
+    return null;
   }
 
   document.title = state.course.title + ' · Fallout';
+  return index;
+}
 
-  if (state.embed) {
-    // Embedded in a dashboard panel: no wood, no site chrome. Say we are ready
-    // first, then wait for the host to hand in its state.
-    //
-    // The order matters: the host answers piko:ready with piko:init, so waiting
-    // for the state before announcing deadlocks, the wait times out, and the
-    // player opens the first lesson in its own content instead of the one the
-    // reader is up to.
-    postToHost({ type: 'piko:ready', mode: state.bridge.mode });
-    const hostState = await waitForHostState(1800);
-    if (hostState) applyHostState(hostState);
-    const start =
-      (hostState && hostState.currentLesson) ||
-      (state.units[0] && state.units[0].lessons[0]) ||
-      state.lessons[0].slug;
-    openLesson(start);
-    // A host that only answers once it has painted still gets through: take its
-    // state and move to the lesson it names, unless it names the one already
-    // open.
-    if (!hostState) {
-      window.addEventListener('message', function lateHostState(event) {
-        const incoming = readHostState(event);
-        if (!incoming) return;
-        window.removeEventListener('message', lateHostState);
-        applyHostState(incoming);
-        const wanted = incoming.currentLesson;
-        if (wanted && wanted !== start) openLesson(wanted);
-      });
-    }
+// Embedded in piko the host already knows which lesson it opened, and it sends
+// the lesson's own markdown with it. So the lesson paints on the first frame
+// after the handshake, and the index - which only the crumb and the next button
+// need - is fetched behind that paint instead of in front of it.
+async function startEmbedded() {
+  // The order matters: the host answers piko:ready with piko:init, so waiting
+  // for the state before announcing deadlocks, the wait times out, and the
+  // player opens the first lesson in its own content instead of the one the
+  // reader is up to.
+  postToHost({ type: 'piko:ready', mode: state.bridge.mode });
+  const hostState = await waitForHostState(1800);
+  if (hostState) applyHostState(hostState);
+
+  const handed = hostState && hostState.lessonMarkdown;
+  if (handed && hostState.currentLesson) {
+    showHostLesson(hostState.currentLesson, handed);
+    loadIndexAfterPaint();
     return;
   }
 
-  renderWood();
-  route();
+  const index = await fetchIndex();
+  if (!index) return;
+  const start =
+    (hostState && hostState.currentLesson) ||
+    (state.units[0] && state.units[0].lessons[0]) ||
+    state.lessons[0].slug;
+  openLesson(start);
+  // A host that only answers once it has painted still gets through: take its
+  // state and move to the lesson it names, unless it names the one already
+  // open.
+  if (!hostState) {
+    window.addEventListener('message', function lateHostState(event) {
+      const incoming = readHostState(event);
+      if (!incoming) return;
+      window.removeEventListener('message', lateHostState);
+      applyHostState(incoming);
+      const wanted = incoming.currentLesson;
+      if (wanted && wanted !== start) openLesson(wanted);
+    });
+  }
+}
+
+// The lesson the host handed over, drawn without asking the server for it
+// again. Everything it needs is in the markdown piko already rendered.
+function showHostLesson(slug, markdown) {
+  const parsed = parseLessonFile(markdown);
+  const meta = (state.host && state.host.lesson) || {};
+  state.lesson = {
+    ...parsed.data,
+    body: parsed.body,
+    slug,
+    file: slug + '.md',
+    number: typeof meta.index === 'number' ? meta.index + 1 : parsed.data.order,
+    count: typeof meta.count === 'number' ? meta.count : null,
+  };
+  state.current = state.lesson.number ? state.lesson.number - 1 : 0;
+  state.solutionOpen = false;
+
+  showPlayer();
+  history.replaceState(null, '', '#/lesson/' + encodeURIComponent(slug));
+  document.title = state.lesson.title + ' · ' + ((state.course && state.course.title) || 'Fallout');
+
+  renderLesson();
+  renderProgress();
+  warmPython();
+}
+
+async function loadIndexAfterPaint() {
+  await new Promise((resolve) => requestAnimationFrame(() => resolve()));
+  const index = await fetchIndex();
+  if (index) renderChrome();
+}
+
+// The crumb and the next button, once the index has arrived.
+function renderChrome() {
+  const lesson = state.lesson;
+  if (!lesson || !state.lessons.length) return;
+  const position = state.lessons.findIndex((entry) => entry.slug === lesson.slug);
+  if (position >= 0) state.current = position;
+  renderCrumb(lesson);
+  const isLast = state.current >= state.lessons.length - 1;
+  el.nextBtn.disabled = isLast;
+  el.nextBtn.title = isLast ? 'This is the last lesson' : 'Next lesson';
+  renderProgress();
+}
+
+function renderCrumb(lesson) {
+  const unit = state.units.find((entry) => entry.lessons.includes(lesson.slug));
+  const within = unit ? unit.lessons.indexOf(lesson.slug) + 1 : 1;
+  const inUnit = unit ? unit.lessons.length : 1;
+  const title = unit ? unit.title : lesson.unitTitle || 'Lesson';
+  const count = state.lessons.length || lesson.count || null;
+  el.crumb.textContent =
+    title + (inUnit > 1 ? ' · ' + within + ' of ' + inUnit : '') +
+    ' · lesson ' + (lesson.number || 1) + (count ? ' of ' + count : '');
 }
 
 // The dashboard owns progress, so it hands it in rather than the player guessing.
@@ -319,6 +396,13 @@ function showWood() {
 function showPlayer() {
   el.wood.hidden = true;
   el.app.hidden = false;
+  if (state.embed) {
+    // The shell holds its skeleton over this frame until the lesson is on the
+    // screen, not merely on its way: two frames, so the first one is painted.
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => postToHost({ type: 'piko:lesson-shown' }))
+    );
+  }
 }
 
 // ---------------------------------------------------------------- the wood
@@ -466,17 +550,13 @@ async function openLesson(slug, { updateHash = true } = {}) {
 
   renderLesson();
   renderProgress();
+  if (state.embed) warmPython();
 }
 
 function renderLesson() {
   const lesson = state.lesson;
-  const unit = state.units.find((entry) => entry.lessons.includes(lesson.slug));
-  const within = unit ? unit.lessons.indexOf(lesson.slug) + 1 : 1;
-  const total = unit ? unit.lessons.length : 1;
 
-  el.crumb.textContent =
-    (unit ? unit.title : 'Lesson') + (total > 1 ? ' · ' + within + ' of ' + total : '') +
-    ' · lesson ' + lesson.number + ' of ' + state.lessons.length;
+  renderCrumb(lesson);
 
   el.lessonTitle.textContent = lesson.title || 'Untitled lesson';
 
@@ -514,9 +594,28 @@ function renderLesson() {
 
   setStatus('', '');
   if (state.workerReady) {
-    showHint('Press Run to execute your code. Submit checks it against this lesson.');
+    showHint('Python is ready. Press Run to execute your code; Submit checks it against this lesson.');
+  } else if (state.worker) {
+    showHint('Python is starting. It takes a few seconds, and Run waits for it.');
   } else {
-    showHint('Python starts the first time you press Run. It takes a few seconds.');
+    showHint('Python starts in the background in a moment. Run waits for it.');
+  }
+}
+
+// Python is the slow part of this page: about 10 MB from jsDelivr the first
+// time. Start it once the lesson has painted, so it is ready before the reader
+// has finished reading, instead of after they press Run.
+let pythonWarmed = false;
+function warmPython() {
+  if (pythonWarmed || state.worker) return;
+  pythonWarmed = true;
+  const start = () => {
+    if (!state.worker) ensureWorker(true);
+  };
+  if (typeof window.requestIdleCallback === 'function') {
+    window.requestIdleCallback(start, { timeout: 1200 });
+  } else {
+    setTimeout(start, 400);
   }
 }
 
@@ -606,7 +705,7 @@ function insertTab(event) {
 
 // ---------------------------------------------------------------- python
 
-function ensureWorker() {
+function ensureWorker(warming) {
   if (state.worker) return;
   state.worker = new Worker('js/pyworker.js');
   state.worker.onmessage = onWorkerMessage;
@@ -618,7 +717,9 @@ function ensureWorker() {
     setBusy(false);
   };
   setStatus('wait', 'starting python');
-  showHint('Starting Python. The first run downloads about 10 MB.');
+  // Warmed before the reader asked, the lesson's own hint already says Python is
+  // starting; only a press of Run needs the download spelled out.
+  if (!warming) showHint('Starting Python. The first run downloads about 10 MB.');
   state.worker.postMessage({ type: 'boot' });
 }
 
@@ -736,7 +837,7 @@ async function finishLesson(code) {
     }
   }
 
-  const wasDone = state.units.every(unitDone);
+  const wasDone = state.units.length > 0 && state.units.every(unitDone);
   const outcome = await state.bridge.completeLesson({
     trackSlug: lesson.track || (state.course && state.course.track) || null,
     unitSlug: (unit && unit.slug) || null,

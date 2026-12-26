@@ -313,6 +313,14 @@ def register(bp: Blueprint) -> None:
             state["lesson"] = _lesson_payload(rows, lesson, unit, index)
             state["next"] = _next_slug(rows, index)
             state["code"] = work.code if work is not None else ""
+        # The lesson's own markdown rides along with the page. The player would
+        # otherwise ask for the index and then the lesson before it can draw
+        # anything, and both answers are already in hand here.
+        opening = state.get("lesson") or {}
+        if opening.get("slug"):
+            row = _lesson_row(track, opening["slug"])
+            if row is not None:
+                state["lessonMarkdown"] = player_markdown(row[0], row[1])
         return render_template("learn/player.html", state=state,
                                back_href=url_for("dashboard.index"))
 

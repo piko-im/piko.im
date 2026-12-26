@@ -7,6 +7,9 @@
 <link rel="shortcut icon" href="https://user-cdn.hackclub-assets.com/01a09ef4-95a9-7c17-a846-7fdc19de52aa/Untitled%20design%20(52).png" type="image/x-icon">
 {# Fallout's own compiled stylesheet, as served by their site #}
 <link rel="stylesheet" href="{{ url_for('static', filename='fallout/app.css') }}">
+{# The lesson the map opens runs Python from jsDelivr, so the connection to it is
+   opened while the map is still being read rather than when the lesson loads. #}
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <style>
   html { margin: 0; background: #c8e6d8; }
   body { margin: 0; overflow-x: hidden; }
