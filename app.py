@@ -11,6 +11,7 @@ from server.onboarding.routes import onboarding_bp
 from server.onboarding.studio import studio_bp
 from server.problems import problems_bp
 from server.learning.seed import register_cli
+from server.learning.lessonfolder import register_cli as register_lesson_folder_cli
 from server.learning.routes import learn_bp
 from server.userprofile import profile_bp
 from server.dashboard import dashboard_bp
@@ -111,6 +112,7 @@ register_season_cli(app)
 register_rivals_cli(app)
 register_raids_cli(app)
 register_cli(app)
+register_lesson_folder_cli(app)
 register_judge_cli(app)
 register_achievement_cli(app)
 register_arena_cli(app)

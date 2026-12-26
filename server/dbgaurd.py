@@ -3,8 +3,9 @@ import click
 
 DANGEROUS = {
     "seed-catalog", "gen-bulk", "gen-llm", "gen-template",
-    "import-problem", "import-problems", "arena-import", "arena-pools",
-    "arena-bosses", "season-open", "season-roll", "rivals-roll",
+    "import-problem", "import-problems", "import-lessons",
+    "arena-import", "arena-pools", "arena-bosses",
+    "season-open", "season-roll", "rivals-roll",
     "raids-expire", "notify-prune", "notify-streaks", "traffic-prune",
     "oauth-prune", "judge-prune", "judge-drain",
     "backfill-achievements", "index-fingerprints",

@@ -32,6 +32,7 @@ from .admin_gate import (MAX_FAILURES, admin_email_required, admin_required,
                          unlock_session)
 from .webauthn_keys import KeyError_ as WebAuthnError
 from .webauthn_keys import begin_authentication, finish_authentication
+from .authors import publish as publishing
 from .authors.invites import MAX_TTL_DAYS, create_invite, revoke
 from .billing import service as billing_service
 from .billing import stats as billing_stats
@@ -1240,18 +1241,6 @@ def author_remove(user_id):
     flash("Authorship removed. Their published work stays up.", "success")
     return redirect(url_for("admin.authors"))
 
-def _public_url(kind, row):
-    """Where the author should land. The admin queue 403s for them."""
-    if kind == "problem":
-        return url_for("problems.page", slug=row.slug)
-    if kind == "track":
-        return url_for("learn.track", track_slug=row.slug)
-    if kind == "lesson" and row.unit is not None and row.unit.track is not None:
-        return url_for("learn.lesson", track_slug=row.unit.track.slug,
-                       unit_slug=row.unit.slug, lesson_slug=row.slug)
-    return url_for("authors.index")
-
-
 REVIEWABLE = {"track": Track, "unit": Unit, "lesson": Lesson,
               "problem": Problem}
 
@@ -1269,12 +1258,6 @@ def review():
     queue.sort(key=lambda pair: pair[1].submitted_at or _utcnow())
     return render_template("admin/review.html", queue=queue)
 
-def _parent_unpublished(kind, row):
-    from .authors.blockers import waiting_on
-    pending = waiting_on(kind, row)
-    return "Publish %s first." % " and ".join(pending) if pending else None
-
-
 @admin_bp.route("/review/<kind>/<int:row_id>/publish", methods=["POST"])
 @admin_required
 def review_publish(kind, row_id):
@@ -1284,21 +1267,11 @@ def review_publish(kind, row_id):
 
     row = _get_or_404(model, row_id)
 
-    blocked = _parent_unpublished(kind, row)
-    if blocked:
-        flash(blocked, "error")
+    ok, message = publishing.publish(kind, row)
+    if not ok:
+        flash(message, "error")
         return redirect(url_for("admin.review"))
 
-    row.status = PUBLISHED
-    row.published_at = _utcnow()
-    row.review_note = ""
-    db.session.commit()
-    contentcache.drop("learn:")
-    if row.created_by is not None:
-        notify.send(row.created_by, "published",
-                    "%s is live" % row.title,
-                    "An editor published your %s." % kind,
-                    url=_public_url(kind, row), email=True)
     log_action("publish_%s" % kind, row.id, row.slug)
     flash("Published.", "success")
     return redirect(url_for("admin.review"))

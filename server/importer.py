@@ -43,10 +43,15 @@ def read_folder(path):
     if not path.is_dir():
         raise ImportError_("%s is not a folder" % path)
 
+    meta_path = path / "meta.json"
+    if not meta_path.exists():
+        raise ImportError_("missing meta.json - it names the slug and difficulty")
     try:
-        meta = json.loads()
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
     except ValueError as exc:
         raise ImportError_("meta.json is not valid JSON: %s" % exc)
+    if not isinstance(meta, dict):
+        raise ImportError_("meta.json has to be a JSON object")
 
     slug = (meta.get("slug") or path.name).strip().lower()
     if not SLUG.match(slug):
@@ -96,7 +101,7 @@ def read_folder(path):
         "tests": samples + hidden,
     }
 
-def apply(data, publish=False, replace=False):
+def apply_problem(data, publish=False, replace=False):
     existing = db.session.execute(
         db.select(Problem).filter_by(slug=data["slug"])).scalar_one_or_none()
 
@@ -205,7 +210,8 @@ def register_cli(app):
         if dry_run:
             return
 
-        problem, created = apply(data, publish=publish, replace=replace)
+        problem, created = apply_problem(data, publish=publish,
+                                             replace=replace)
         click.echo("%s %s (%s)" % ("created" if created else "updated",
                                    problem.slug, problem.status))
 
@@ -226,7 +232,7 @@ def register_cli(app):
             try:
                 data = read_folder(folder)
                 if not dry_run:
-                    apply(data, publish=publish, replace=replace)
+                    apply_problem(data, publish=publish, replace=replace)
                 
                 done += 1
                 click.echo("  ok    %s" % data["slug"])
