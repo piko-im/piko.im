@@ -12,13 +12,13 @@ from flask import Blueprint, render_template
 
 legal_bp = Blueprint("legal", __name__)
 
-LAST_UPDATED = "16 December 2026"
+LAST_UPDATED = "27 December 2026"
 
 COMPANY = {
     "product": "Piko",
-    "legal_name": "[registered legal entity name]",
-    "address": "[registered address, street, locality, city, state, PIN code]",
-    "email": "[support email on the piko.im domain]",
+    "legal_name": "pikoim",
+    "address": "B-Block, MBR Enclave, Dwarka Sector-23, Delhi, 110077",
+    "email": "pranjal@piko.im",
     "phone": "[support phone number]",
     "hours": "Monday to Friday, 10:00 to 18:00 IST",
     "grievance_name": "[grievance officer name]",
@@ -26,7 +26,7 @@ COMPANY = {
     "grievance_email": "[grievance email]",
     "grievance_phone": "[grievance phone]",
     "city": "[city]",
-    "gst": "[GST position: prices include GST, or GST is added at checkout]",
+    "gst": "Piko is not registered for GST, so GST is not charged on any payment",
 }
 
 # The footer and the policy pages both read this, so a new page is one line.
