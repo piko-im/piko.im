@@ -196,8 +196,14 @@ async function init() {
   document.title = state.course.title + ' · Fallout';
 
   if (state.embed) {
-    // Embedded in a dashboard panel: no wood, no site chrome. Wait briefly for
-    // the host to hand in its state, then open the lesson it points at.
+    // Embedded in a dashboard panel: no wood, no site chrome. Say we are ready
+    // first, then wait for the host to hand in its state.
+    //
+    // The order matters: the host answers piko:ready with piko:init, so waiting
+    // for the state before announcing deadlocks, the wait times out, and the
+    // player opens the first lesson in its own content instead of the one the
+    // reader is up to.
+    postToHost({ type: 'piko:ready', mode: state.bridge.mode });
     const hostState = await waitForHostState(1800);
     if (hostState) applyHostState(hostState);
     const start =
@@ -205,7 +211,19 @@ async function init() {
       (state.units[0] && state.units[0].lessons[0]) ||
       state.lessons[0].slug;
     openLesson(start);
-    postToHost({ type: 'piko:ready', mode: state.bridge.mode });
+    // A host that only answers once it has painted still gets through: take its
+    // state and move to the lesson it names, unless it names the one already
+    // open.
+    if (!hostState) {
+      window.addEventListener('message', function lateHostState(event) {
+        const incoming = readHostState(event);
+        if (!incoming) return;
+        window.removeEventListener('message', lateHostState);
+        applyHostState(incoming);
+        const wanted = incoming.currentLesson;
+        if (wanted && wanted !== start) openLesson(wanted);
+      });
+    }
     return;
   }
 
