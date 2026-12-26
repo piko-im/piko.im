@@ -17,10 +17,15 @@ class ImportError_(Exception):
     """Something about the folder is wrong. The message names the file."""
 
 def _read(path, required=True):
+    """The file's text, or None when it is optional and not there.
+
+    None is how the callers say "the file does not mention this at all", which
+    is different from an empty file that says it on purpose.
+    """
     if not path.exists():
         if required:
             raise ImportError_("missing %s" % path.name)
-        return ""
+        return None
     return path.read_text(encoding="utf-8")
 
 def _cases(folder, sample):
@@ -43,10 +48,15 @@ def read_folder(path):
     if not path.is_dir():
         raise ImportError_("%s is not a folder" % path)
 
+    meta_path = path / "meta.json"
+    if not meta_path.exists():
+        raise ImportError_("missing meta.json - it names the slug and difficulty")
     try:
-        meta = json.loads()
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
     except ValueError as exc:
         raise ImportError_("meta.json is not valid JSON: %s" % exc)
+    if not isinstance(meta, dict):
+        raise ImportError_("meta.json has to be a JSON object")
 
     slug = (meta.get("slug") or path.name).strip().lower()
     if not SLUG.match(slug):
@@ -96,7 +106,16 @@ def read_folder(path):
         "tests": samples + hidden,
     }
 
-def apply(data, publish=False, replace=False):
+def apply_problem(data, publish=False, replace=False, clear_verified=False):
+    """Write one problem. Returns (problem, created).
+
+    ``editorial_md`` is only written when the data carries one (not None): a
+    folder or a lesson file that says nothing about the editorial must leave
+    the column alone, or a re-import silently wipes what an editor wrote.
+
+    ``clear_verified`` drops the judge's verdict in the same transaction that
+    rewrites the tests, so the two can never disagree.
+    """
     existing = db.session.execute(
         db.select(Problem).filter_by(slug=data["slug"])).scalar_one_or_none()
 
@@ -107,7 +126,9 @@ def apply(data, publish=False, replace=False):
     problem = existing or Problem(slug=data["slug"])
     problem.title = data["title"]
     problem.statement_md = data["statement_md"]
-    problem.editorial_md = data["editorial_md"]
+    editorial = data.get("editorial_md")
+    if editorial is not None:
+        problem.editorial_md = editorial
     problem.difficulty = data["difficulty"]
     problem.topic = data["topic"]
     problem.xp_override = data["xp_override"]
@@ -135,6 +156,9 @@ def apply(data, publish=False, replace=False):
     for i, body in enumerate(data["hints"]):
         db.session.add(ProblemHint(problem_id=problem.id, position=i,
                                    body_md=body, cost_xp=2))
+
+    if clear_verified:
+        problem.verified_at = None
 
     db.session.commit()
     return problem, existing is None
@@ -205,7 +229,8 @@ def register_cli(app):
         if dry_run:
             return
 
-        problem, created = apply(data, publish=publish, replace=replace)
+        problem, created = apply_problem(data, publish=publish,
+                                             replace=replace)
         click.echo("%s %s (%s)" % ("created" if created else "updated",
                                    problem.slug, problem.status))
 
@@ -226,7 +251,7 @@ def register_cli(app):
             try:
                 data = read_folder(folder)
                 if not dry_run:
-                    apply(data, publish=publish, replace=replace)
+                    apply_problem(data, publish=publish, replace=replace)
                 
                 done += 1
                 click.echo("  ok    %s" % data["slug"])

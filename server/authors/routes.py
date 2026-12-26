@@ -15,6 +15,7 @@ from ..models import (DRAFT, PUBLISHED, REVIEW, Lesson, LessonChoice,
 from ..session import current_user, login_required
 from ..validators import SLUG_RE, slugify
 from . import blockers
+from . import publish as publishing
 from .invites import accept, find_invite, refusal
 from .verify import run_reference
 
@@ -297,17 +298,10 @@ def submit(kind, row_id):
         abort(404)
     row = _mine_or_404(model, row_id)
 
-    stop = blockers.problems(kind, row)
-    if stop:
-        flash(" ".join(stop), "error")
+    ok, message = publishing.submit(kind, row)
+    flash(message, "success" if ok else "error")
+    if not ok:
         return redirect(_edit_url(kind, row_id))
-
-    if row.status == DRAFT:
-        row.status = REVIEW
-        row.submitted_at = _utcnow()
-        row.review_note = ""            # the old rejection no longer applies
-        db.session.commit()
-        flash("Sent for review.", "success")
     return redirect(url_for("authors.index"))
 
 
