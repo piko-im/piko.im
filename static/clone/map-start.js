@@ -17,6 +17,9 @@
   var GRACE_MS = 15000; // the page's own scroll lands inside this
   var TICK_MS = 100;
   var RESTORE_HOLD_MS = 4000; // how long the reader's own position is defended
+  // The page brings the node the reader is up to into view itself. Only take
+  // the scroll if it has not done so by then.
+  var CENTRE_AFTER_MS = 3000;
 
   var SCROLL_KEY = 'piko:map-scroll'; // written when a stump opens a lesson
 
@@ -112,19 +115,18 @@
 
     // The map scrolls smoothly, so an ordinary scrollTo would glide there over a
     // second. Put it there, and remember that this scroll was ours.
-    var root = document.documentElement;
-    var previous = root.style.scrollBehavior;
-    root.style.scrollBehavior = 'auto';
-    ours = true;
-    window.scrollTo(target.x, target.y);
-    root.style.scrollBehavior = previous;
-    setTimeout(function () { ours = false; }, 150);
+    scrollHard(target.y);
+    // One shot: from here the page owns the scroll.
+    lock();
   }
 
   function onScroll() {
     if (locked || ours || readerMoved) return;
-    // Late enough that this is the reader moving, not the page settling.
-    if (Date.now() > graceUntil) {
+    // The page scrolled itself, so it has brought the node the reader is up to
+    // into view. Stand down and leave that landing alone: re-applying our own
+    // target here is the second move the reader sees a moment after the wood
+    // settles.
+    if (restoreTarget === null) {
       lock();
       return;
     }
@@ -134,6 +136,11 @@
   function tick() {
     if (locked || Date.now() > graceUntil) {
       lock();
+      return;
+    }
+    // While the page still has time to scroll itself, wait for it.
+    if (restoreY === null && restoreTarget === null &&
+        Date.now() - started < CENTRE_AFTER_MS) {
       return;
     }
     holdStar();
