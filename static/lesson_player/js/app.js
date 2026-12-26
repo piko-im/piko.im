@@ -501,7 +501,10 @@ function renderLesson() {
   syncEditor();
 
   el.lessonScroll.scrollTop = 0;
-  el.submitLabel.textContent = store.submitted[lesson.slug] ? 'Resubmit' : 'Submit';
+  // The reader's own record of this lesson, from piko when the page is embedded:
+  // a lesson they have already finished says Resubmit, a fresh one says Submit.
+  const finished = Boolean(store.submitted[lesson.slug] || store.completed[lesson.slug]);
+  el.submitLabel.textContent = finished ? 'Resubmit' : 'Submit';
   el.bookmarkBtn.classList.toggle('on', Boolean(store.bookmarks[lesson.slug]));
   el.bookmarkBtn.setAttribute('aria-pressed', String(Boolean(store.bookmarks[lesson.slug])));
 
