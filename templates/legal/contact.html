@@ -16,8 +16,8 @@
   <dd>{{ company.address }}</dd>
   <dt>Email</dt>
   <dd><a href="mailto:{{ company.email }}">{{ company.email }}</a></dd>
-  <dt>Phone</dt>
-  <dd>{{ company.phone }} ({{ company.hours }})</dd>
+  {% if company.phone %}<dt>Phone</dt>
+  <dd>{{ company.phone }} ({{ company.hours }})</dd>{% endif %}
   <dt>Reply time</dt>
   <dd>We reply within one business day. If you are writing about a payment,
      include the Razorpay payment ID from your confirmation email and the
@@ -37,8 +37,8 @@
   <dd>{{ company.grievance_role }}</dd>
   <dt>Email</dt>
   <dd><a href="mailto:{{ company.grievance_email }}">{{ company.grievance_email }}</a></dd>
-  <dt>Phone</dt>
-  <dd>{{ company.grievance_phone }}</dd>
+  {% if company.grievance_phone %}<dt>Phone</dt>
+  <dd>{{ company.grievance_phone }}</dd>{% endif %}
 </dl>
 
 {{ h("payments", "Payments and refunds") }}
