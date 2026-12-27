@@ -334,6 +334,8 @@
       row.tabIndex = 0;
       row.setAttribute("role", "group");
       var label = el("span", "avatar-row__label", slot.label);
+      label.id = "avatar-part-" + slot.key;
+      row.setAttribute("aria-labelledby", label.id);
       var stepper = el("div", "avatar-stepper");
       var value = el("span", "avatar-value");
       value.setAttribute("aria-live", "polite");
