@@ -6,7 +6,6 @@ Nothing here needs a database: the whole thing is data and drawing.
 import pytest
 
 from server import avatar
-from server.onboarding import steps
 
 CHARS = set("pdlowskrtma")
 
@@ -81,12 +80,3 @@ def test_the_tag_changes_with_the_spec():
     spec = avatar.seeded_spec("aryan")
     assert avatar.tag(spec) == avatar.tag(dict(spec))
     assert avatar.tag(spec) != avatar.tag(avatar.seeded_spec("someone else"))
-
-
-def test_the_avatar_step_is_the_last_question_and_needs_a_spec():
-    last = steps.STEPS[-1]
-    assert last.key == "avatar"
-    assert last.kind == "avatar"
-    with pytest.raises(steps.AnswerError):
-        steps.validate(last, "a nice smile")
-    assert steps.validate(last, {"hair": "curls"})["hair"] == "curls"

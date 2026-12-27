@@ -1,0 +1,220 @@
+/* The avatar step, in the Try it out shell. It loads the flow's own
+   stylesheet first and only adds what the flow has no element for: the
+   stage, the steppers and the small print. Tokens, type and easing all come
+   from static/studio/onboarding.css, so the two cannot drift. */
+
+.step-screen {
+  padding: max(28px, env(safe-area-inset-top)) 22px max(24px, env(safe-area-inset-bottom));
+}
+
+.step-body {
+  width: 100%;
+  max-width: 34em;
+  margin: 0 auto;
+  position: relative;
+}
+
+.step-lead {
+  margin: -.4rem 0 1.7rem;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--cream-2);
+  max-width: 26em;
+}
+
+.step-sticker {
+  position: absolute;
+  width: clamp(64px, 9vw, 104px);
+  height: auto;
+  opacity: .95;
+  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, .45));
+  pointer-events: none;
+}
+
+.step-sticker--husky { left: 6%; top: 12%; transform: rotate(-8deg); }
+.step-sticker--star { right: 9%; bottom: 14%; transform: rotate(9deg); }
+
+.avatar-maker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1.3rem;
+  margin: 0 0 1.2rem;
+}
+
+.avatar-stage {
+  flex: 0 0 auto;
+  width: 168px;
+  height: 168px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--navy-2);
+  box-shadow: 0 26px 60px rgba(0, 0, 0, .5), 0 0 0 1px var(--line-strong);
+}
+
+.avatar-stage.is-changed {
+  animation: avatar-nudge .22s var(--ease);
+}
+
+@keyframes avatar-nudge {
+  from { transform: scale(.985); }
+  to   { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar-stage.is-changed { animation: none; }
+}
+
+.avatar-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.avatar-rows {
+  flex: 1 1 15em;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .05rem;
+}
+
+.avatar-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: .5rem;
+  min-width: 0;
+  padding: .1rem .1rem .1rem .45rem;
+  border-radius: 10px;
+}
+
+.avatar-row:hover { background: #f6efe80b; }
+
+.avatar-row:focus-visible {
+  outline: 2px solid var(--brown-ink);
+  outline-offset: 2px;
+}
+
+.avatar-row__label {
+  flex: 0 0 8.4em;
+  font-family: var(--face);
+  font-size: .74rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--cream-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.avatar-stepper {
+  display: flex;
+  align-items: center;
+  gap: .05rem;
+}
+
+.avatar-step {
+  width: 1.35rem;
+  height: 1.35rem;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--face);
+  font-size: .95rem;
+  line-height: 1;
+  color: var(--cream-2);
+  background: #f6efe80b;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color .2s var(--ease), border-color .2s var(--ease), background .2s var(--ease);
+}
+
+.avatar-step:hover {
+  color: var(--cream);
+  border-color: var(--brown-ink);
+  background: #f6efe814;
+}
+
+.avatar-value {
+  min-width: 4.6rem;
+  max-width: 7rem;
+  text-align: center;
+  font-family: var(--face);
+  font-size: .78rem;
+  color: var(--cream);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.avatar-error {
+  margin: 0;
+  font-family: var(--face);
+  font-size: .9rem;
+  color: #e3996a;
+}
+
+.step-foot {
+  width: 100%;
+  max-width: 34em;
+  margin: 1.8rem auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.step-go {
+  max-width: 20em;
+  text-align: center;
+  justify-content: center;
+  font-family: var(--face);
+}
+
+.step-go:disabled { opacity: .6; cursor: default; }
+
+.step-later {
+  padding: 4px 2px;
+  font-family: var(--face);
+  font-size: .82rem;
+  color: var(--cream-3);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  cursor: pointer;
+  transition: color .2s var(--ease), border-color .2s var(--ease);
+}
+
+.step-later:hover {
+  color: var(--cream-2);
+  border-color: var(--line-strong);
+}
+
+.step-shuffle {
+  align-self: flex-start;
+  margin: -.2rem 0 .2rem;
+  padding: .3rem .8rem;
+  font-family: var(--face);
+  font-size: .78rem;
+  color: var(--cream-3);
+  background: none;
+  border: 1px dashed var(--line-strong);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color .2s var(--ease), border-color .2s var(--ease);
+}
+
+.step-shuffle:hover {
+  color: var(--brown-ink);
+  border-color: var(--brown-ink);
+}
+
+@media (max-width: 620px) {
+  .avatar-stage { margin: 0 auto; }
+  /* On a phone the content fills the screen; the stickers would sit on top
+     of the words, so they stay out of the way. */
+  .step-sticker { display: none; }
+}

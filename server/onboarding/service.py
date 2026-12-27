@@ -1,8 +1,5 @@
 """The questionnaire state machine: answers in, enrollment out."""
 
-from flask import url_for
-
-from .. import avatar as avatar_art
 from ..learning.catalog import TRACKS_BY_SLUG
 from ..models import (Enrollment, Lesson, OnboardingSession, Track, Unit, User,_utcnow,db,
                       set_interests)
@@ -37,16 +34,9 @@ def state(user):
     step = next_step(answers)
 
     if step is not None:
-        payload = step.public(answers)
-        if step.kind == "avatar" and not payload["chosen"]:
-            # A new account opens on a real face, not an empty square, and
-            # the same seed gives the same face until they change it.
-            payload["default"] = avatar_art.seeded_spec(
-                user.username or user.email or ""
-            )
         return {
             "stage": "questions",
-            "step": payload,
+            "step": step.public(answers),
             "answers": answers,
             "progress": {"answered": len(answers),
                          "total": len(steps_for(answers))},
@@ -208,14 +198,6 @@ def complete(user, track_slug=None):
         if merged:
             set_interests(user, merged)
     user.onboarded_at = _utcnow()
-
-    # The avatar is the one answer that outlives the questionnaire: it goes on
-    # the profile, and the URL it stores is what every avatar slot renders.
-    spec = avatar_art.clean_spec(answers.get("avatar"),
-                                 user.username or user.email or "")
-    user.equipped = {**(user.equipped or {}), "avatar": spec}
-    user.avatar_url = url_for("onboarding.avatar_svg", user_id=user.id,
-                              v=avatar_art.tag(spec))
 
     sess.completed_at = _utcnow()
     db.session.commit()

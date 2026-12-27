@@ -4,7 +4,6 @@
 
 {% block head %}
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='avatar/avatar.css') }}">
 {% endblock head %}
 
 {% block content %}
@@ -15,8 +14,7 @@
       data-placement-url="{{ url_for('onboarding.placement_route') }}"
       data-preview-url="{{ url_for('onboarding.preview') }}"
       data-complete-url="{{ url_for('onboarding.complete') }}"
-      data-home-url="{{ url_for('dashboard.index') }}"
-      data-sprites-url="{{ url_for('static', filename='avatar/sprites.json') }}">
+      data-home-url="{{ url_for('dashboard.index') }}">
 
   <div class="quiz-bar"><span class="quiz-bar-fill" id="quiz-progress"></span></div>
 
@@ -35,6 +33,5 @@
 {% endblock content %}
 
 {% block js %}
-  <script src="{{ url_for('static', filename='avatar/avatar.js') }}"></script>
   <script src="{{ url_for('static', filename='js/onboarding.js') }}"></script>
 {% endblock js %}
