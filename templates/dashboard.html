@@ -108,7 +108,7 @@
         <b style="color:#00a2ff">{{ freeze_uses|length if freeze_uses else 0 }}</b>
         <span class="tip">Streak Freezes</span>
       </a>
-      <a class="count" href="{{ url_for('gamify.coins') }}" aria-label="Koi">
+      <a class="count" href="{{ url_for('billing.pricing') }}" aria-label="Koi">
         <img src="{{ url_for('static', filename='fallout/koifish.webp') }}" alt="">
         <b style="color:#ff7d70">{{ coins|default(0) }}</b>
         <span class="tip">Koi Balance</span>

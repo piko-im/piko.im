@@ -3,6 +3,7 @@ from functools import wraps
 from flask import (Blueprint, current_app, flash, jsonify, redirect,
                    render_template, request, url_for)
 from razorpay.errors import BadRequestError, GatewayError, ServerError
+from .. import redeem as redeem_mod
 from ..models import is_verified_student, owned_teams
 from ..session import current_user, login_required
 from . import service
@@ -60,6 +61,18 @@ def pricing():
                                             if configured else ""),
                            my_teams=owned_teams(user) if user else [],
                            student=is_verified_student(user) if user else False)
+
+
+@billing_bp.route("/pricing/redeem", methods=["POST"])
+@login_required
+def redeem_code():
+    user = current_user()
+    if not redeem_mod.attempt_allowed(user):
+        flash("Too many code attempts. Try again in a few minutes.", "error")
+        return redirect(url_for("billing.pricing"))
+    ok, _row, message = redeem_mod.redeem(user, request.form.get("code"))
+    flash(message, "success" if ok else "error")
+    return redirect(url_for("billing.pricing"))
 
 
 @billing_bp.route("/pricing/tell-your-boss/")

@@ -2,7 +2,6 @@ from flask import (Blueprint, abort, flash, jsonify, redirect,
                    render_template, request, url_for)
 
 from . import cosmetics, economy, mastery, speedrun
-from . import redeem as redeem_mod
 from .models import Problem, db
 from .session import current_user, login_required
 import os
@@ -38,15 +37,6 @@ def equip(slot, key):
     ok, message = cosmetics.equip(current_user(), slot, key)
     flash(message, "success" if ok else "error")
     return redirect(url_for("gamify.wardrobe"))
-
-
-@gamify_bp.route("/coins/")
-@login_required
-def coins():
-    user = current_user()
-    return render_template("coins.html", balance=economy.balance(user),
-                           rows=economy.recent(user, limit=40),
-                           labels=economy.LABELS)
 
 
 @gamify_bp.route("/mastery/")
@@ -88,15 +78,3 @@ def times(slug):
 def records():
     return render_template("records.html",
                            rows=speedrun.mine(current_user(), limit=50))
-
-
-@gamify_bp.route("/coins/redeem", methods=["POST"])
-@login_required
-def redeem_code():
-    user = current_user()
-    if not redeem_mod.attempt_allowed(user):
-        flash("Too many code attempts. Try again in a few minutes.", "error")
-        return redirect(url_for("gamify.coins"))
-    ok, _row, message = redeem_mod.redeem(user, request.form.get("code"))
-    flash(message, "success" if ok else "error")
-    return redirect(url_for("gamify.coins"))

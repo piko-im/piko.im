@@ -61,8 +61,8 @@
           <h2 class="card__title" id="level-h">Level {{ progress.level }}</h2>
           <span class="card__meta">
             {{ progress.xp }} total XP
-            <a class="coinchip" href="{{ url_for('gamify.coins') }}"
-               aria-label="{{ coins }} coins - open your coin ledger">
+            <a class="coinchip" href="{{ url_for('billing.pricing') }}"
+               aria-label="{{ coins }} coins - see what Pro adds">
               <span class="coinchip__mark" aria-hidden="true">&#9679;</span>{{ coins }}
             </a>
           </span>
