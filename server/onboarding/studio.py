@@ -129,8 +129,16 @@ def page():
         return redirect(url_for("auth.login_page", next=request.path))
     if not user.needs_studio_onboarding:
         return redirect(destination(user, nxt))
+
+    # The bundle finishes by navigating to PIKO_STUDIO.nextUrl; it posts the
+    # plan to completeUrl and never reads that response. So the handover to
+    # the avatar step is nextUrl: the plan is already saved by the time the
+    # browser follows it, and nothing here can lose it.
+    after = destination(user, nxt)
+    if not has_avatar(user):
+        after = url_for("studio.avatar_page", next=after)
     return render_template("onboarding_studio.html", user=user, preview=False,
-                           next_url=destination(user, nxt),
+                           next_url=after,
                            asset_version=asset_version())
 
 
@@ -218,9 +226,4 @@ def complete():
     user.studio_onboarded_at = _utcnow()
     db.session.commit()
 
-    # The face comes after the plan, in the same shell: the flow hands over
-    # to the avatar step instead of dropping them on the dashboard. The plan
-    # is already saved, so nothing here can lose it.
-    if not has_avatar(user):
-        return jsonify(ok=True, redirect=url_for("studio.avatar_page"))
     return jsonify(ok=True, redirect=destination(user))
