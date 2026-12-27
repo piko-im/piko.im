@@ -15,6 +15,7 @@ from .models import (
 from .webauthn_keys import KeyError_ as WebAuthnError
 from .webauthn_keys import begin_authentication, finish_authentication
 from . import twofa
+from .onboarding.studio import wants_avatar
 from .session import current_user, is_safe_next, login_required
 from .tokens import make_verify_token, read_verify_token
 from .validators import (INTERESTS, clean_interests, validate_interests,
@@ -162,6 +163,8 @@ def password_login():
         target = url_for("onboarding.page")
     elif user.needs_studio_onboarding:
         target = url_for("studio.page", next=nxt)
+    elif wants_avatar(user):
+        target = url_for("studio.avatar_page", next=nxt)
     else:
         target = nxt if is_safe_next(nxt) else url_for("dashboard.index")
 
@@ -217,6 +220,8 @@ def login_key_finish():
         target = url_for("onboarding.page")
     elif user.needs_studio_onboarding:
         target = url_for("studio.page", next=nxt)
+    elif wants_avatar(user):
+        target = url_for("studio.avatar_page", next=nxt)
     else:
         target = nxt if is_safe_next(nxt) else url_for("dashboard.index")
     return jsonify(ok=True, redirect=target)
@@ -260,6 +265,8 @@ def two_factor():
             target = url_for("onboarding.page")
         elif user.needs_studio_onboarding:
             target = url_for("studio.page", next=nxt)
+        elif wants_avatar(user):
+            target = url_for("studio.avatar_page", next=nxt)
         else:
             target = nxt if is_safe_next(nxt) else url_for("dashboard.index")
 
@@ -361,4 +368,6 @@ def onboarding():
         return redirect(url_for("onboarding.page"))
     if user.needs_studio_onboarding:
         return redirect(url_for("studio.page", next=nxt))
+    if wants_avatar(user):
+        return redirect(url_for("studio.avatar_page", next=nxt))
     return redirect(nxt if is_safe_next(nxt) else url_for("dashboard.index"))

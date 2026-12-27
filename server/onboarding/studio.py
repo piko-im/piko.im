@@ -15,6 +15,7 @@ import os
 from flask import (Blueprint, current_app, jsonify, redirect, render_template,
                    request, session, url_for)
 
+from .. import avatar as avatar_art
 from ..models import _utcnow, db
 from ..session import current_user, is_safe_next, login_required
 
@@ -22,6 +23,10 @@ studio_bp = Blueprint("studio", __name__)
 
 # The answers the flow collects. Anything else is dropped rather than stored,
 # so a hand-made request cannot put junk in the column.
+# Set when the avatar step has been shown in this session, so a refresh or a
+# skip cannot bounce anyone back into it.
+AVATAR_PROMPTED = "avatar_prompted"
+
 DAY_CHOICES = ("90", "180", "365", "now", "none")
 WHEN_CHOICES = ("morning", "afternoon", "evening", "late night")
 
@@ -69,6 +74,26 @@ def asset_version():
         return 0
 
 
+def has_avatar(user):
+    return isinstance((user.equipped or {}).get("avatar"), dict)
+
+
+def wants_avatar(user):
+    """Whether signing in should land on the avatar step first.
+
+    After the flow, once per session, and never for someone who already has
+    a face - that is what keeps it from turning into a loop.
+    """
+    return (user is not None
+            and not has_avatar(user)
+            and not user.needs_studio_onboarding
+            and not session.get(AVATAR_PROMPTED))
+
+
+def _with_next(endpoint, nxt):
+    return url_for(endpoint, next=nxt) if nxt else url_for(endpoint)
+
+
 def destination(user, nxt=None):
     """Where the user goes once the flow is behind them."""
     if user.needs_onboarding:
@@ -104,8 +129,16 @@ def page():
         return redirect(url_for("auth.login_page", next=request.path))
     if not user.needs_studio_onboarding:
         return redirect(destination(user, nxt))
+
+    # The bundle finishes by navigating to PIKO_STUDIO.nextUrl; it posts the
+    # plan to completeUrl and never reads that response. So the handover to
+    # the avatar step is nextUrl: the plan is already saved by the time the
+    # browser follows it, and nothing here can lose it.
+    after = destination(user, nxt)
+    if not has_avatar(user):
+        after = url_for("studio.avatar_page", next=after)
     return render_template("onboarding_studio.html", user=user, preview=False,
-                           next_url=destination(user, nxt),
+                           next_url=after,
                            asset_version=asset_version())
 
 
@@ -123,6 +156,55 @@ def guest_complete():
     except ValueError as exc:
         return jsonify(error=str(exc)), 400
     return jsonify(ok=True, redirect=url_for("accounts.signup"))
+
+
+@studio_bp.route("/onboarding/avatar/")
+def avatar_page():
+    """The last step of the flow: the face that follows them around piko."""
+    user = current_user()
+    if user is None:
+        return redirect(url_for("auth.login_page", next=request.path))
+
+    nxt = request.args.get("next")
+    session[AVATAR_PROMPTED] = True
+    spec = (user.equipped or {}).get("avatar")
+    if not isinstance(spec, dict):
+        spec = avatar_art.seeded_spec(user.username or user.email or str(user.id))
+
+    return render_template(
+        "avatar_step.html",
+        user=user,
+        spec=spec,
+        sprites_url=url_for("static", filename="avatar/sprites.json"),
+        save_url=_with_next("studio.avatar_save", nxt),
+        skip_url=_with_next("studio.avatar_skip", nxt),
+        next_url=nxt if is_safe_next(nxt) else url_for("dashboard.index"),
+    )
+
+
+@studio_bp.route("/api/onboarding/avatar", methods=["POST"])
+@login_required
+def avatar_save():
+    user = current_user()
+    payload = request.get_json(silent=True) or {}
+    spec = avatar_art.clean_spec(payload.get("avatar"),
+                                 user.username or user.email or "")
+    user.equipped = {**(user.equipped or {}), "avatar": spec}
+    user.avatar_url = url_for("onboarding.avatar_svg", user_id=user.id,
+                              v=avatar_art.tag(spec))
+    db.session.commit()
+    nxt = request.args.get("next")
+    return jsonify(ok=True,
+                   redirect=nxt if is_safe_next(nxt) else url_for("dashboard.index"))
+
+
+@studio_bp.route("/api/onboarding/avatar/skip", methods=["POST"])
+@login_required
+def avatar_skip():
+    session[AVATAR_PROMPTED] = True
+    nxt = request.args.get("next")
+    return jsonify(ok=True,
+                   redirect=nxt if is_safe_next(nxt) else url_for("dashboard.index"))
 
 
 @studio_bp.route("/api/onboarding/studio/complete", methods=["POST"])
