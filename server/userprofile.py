@@ -327,9 +327,15 @@ def save_profile():
     interests = clean_interests(form.getlist("interest"))
     avatar_url = (form.get("avatar_url") or "").strip()
 
+    # The avatar maker stores an app path, which the URL check would refuse.
+    # Leaving the field exactly as it was is not an edit, so it is not checked.
+    avatar_err = None
+    if avatar_url != (user.avatar_url or ""):
+        avatar_err = validate_avatar_url(avatar_url)
+
     for field, err in (("name", validate_display_name(name)),
                        ("interest", validate_interests(interests)),
-                       ("avatar_url", validate_avatar_url(avatar_url))):
+                       ("avatar_url", avatar_err)):
         if err:
             errors[field] = err
 

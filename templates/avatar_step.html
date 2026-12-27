@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0a0a2e">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="shortcut icon" href="https://user-cdn.hackclub-assets.com/01a09ef4-95a9-7c17-a846-7fdc19de52aa/Untitled%20design%20(52).png" type="image/x-icon">
+    <title>piko</title>
+    {# The flow's own stylesheet: same tokens, same type, same easing. #}
+    <link rel="stylesheet" href="{{ url_for('static', filename='studio/onboarding.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='avatar/step.css') }}">
+</head>
+<body>
+    {% include "_cursor.html" %}
+    <div class="flow">
+        <div class="sticker-layer" aria-hidden="true">
+            <img class="step-sticker step-sticker--husky" src="{{ url_for('static', filename='studio/stickers/husky.png') }}" alt="">
+            <img class="step-sticker step-sticker--star" src="{{ url_for('static', filename='studio/stickers/star.png') }}" alt="">
+        </div>
+
+        <section class="screen step-screen">
+            <div class="step-body">
+                <p class="kicker">One last thing</p>
+                <h1 class="q-ask">What should you look like?</h1>
+                <p class="step-lead">Pick a face. It is what people see next to your name from here on.</p>
+
+                <div id="avatar-root"></div>
+
+                <p class="avatar-error" id="step-error" hidden></p>
+                <button type="button" class="step-shuffle" id="step-shuffle">Surprise me</button>
+
+                <div class="step-foot">
+                    <button type="button" class="option step-go" id="step-go">Looks like me</button>
+                    <button type="button" class="step-later" id="step-later">I will pick one later</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+      window.PIKO_AVATAR = {
+        spritesUrl: {{ sprites_url|tojson }},
+        spec: {{ spec|tojson }},
+        saveUrl: {{ save_url|tojson }},
+        skipUrl: {{ skip_url|tojson }},
+        nextUrl: {{ next_url|tojson }},
+        csrfToken: {{ csrf_token()|tojson }}
+      };
+    </script>
+    <script src="{{ url_for('static', filename='avatar/avatar.js') }}"></script>
+    <script src="{{ url_for('static', filename='avatar/picker.js') }}"></script>
+    <script src="{{ url_for('static', filename='avatar/step.js') }}"></script>
+</body>
+</html>

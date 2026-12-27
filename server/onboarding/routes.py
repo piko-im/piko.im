@@ -1,5 +1,8 @@
-from flask import Blueprint, jsonify, redirect, render_template, request, url_for
+from flask import (Blueprint, abort, current_app, jsonify, redirect,
+                   render_template, request, url_for)
 
+from .. import avatar as avatar_art
+from ..models import User, db
 from ..session import current_user, login_required
 from . import service
 from .steps import AnswerError
@@ -15,6 +18,27 @@ def page():
     if not user.needs_questionnaire:              # already answered, or came
         return redirect(url_for("dashboard.index"))   # in through the flow
     return render_template("questionnaire.html", user=user)
+
+@onboarding_bp.route("/avatar/<int:user_id>.svg")
+def avatar_svg(user_id):
+    """The saved pixel avatar, drawn here so it works in a plain <img>.
+
+    Public on purpose: the leaderboard and public profiles show it too.
+    """
+    user = db.session.get(User, user_id)
+    if user is None:
+        abort(404)
+    spec = (user.equipped or {}).get("avatar")
+    if not isinstance(spec, dict):
+        # No spec yet: the seed still draws a face rather than a broken image.
+        spec = avatar_art.seeded_spec(user.username or user.email or str(user.id))
+    response = current_app.response_class(
+        avatar_art.svg(spec), mimetype="image/svg+xml"
+    )
+    # The URL carries a fingerprint of the spec, so this can be cached hard.
+    response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    return response
+
 
 @onboarding_bp.route("/api/onboarding/state")
 @login_required
