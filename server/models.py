@@ -224,7 +224,9 @@ def upsert_user(profile):
     # Refresh display fields from whichever provider they just used.
     if profile.get("name"):
         user.name = profile["name"]
-    if profile.get("avatar_url"):
+    # A made avatar is a choice, not a gap for the provider to fill: signing
+    # in again must not put their Google picture back over it.
+    if profile.get("avatar_url") and not (user.equipped or {}).get("avatar"):
         user.avatar_url = profile["avatar_url"]
     if profile.get("email_verified") and user.email_verified_at is None:
         user.email_verified_at = _utcnow()

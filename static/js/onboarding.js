@@ -14,6 +14,7 @@
     preview: root.dataset.previewUrl,
     complete: root.dataset.completeUrl,
     home: root.dataset.homeUrl,
+    sprites: root.dataset.spritesUrl,
   };
 
   var body = document.getElementById("quiz-body");
@@ -70,6 +71,7 @@
 
   function renderStep(state) {
     var step = state.step;
+    if (step.kind === "avatar") return renderAvatar(state);
     current = { stage: "questions", step: step };
     selection = step.kind === "multi" ? (step.chosen || []).slice() : (step.chosen || null);
 
@@ -130,6 +132,10 @@
 
   function syncNext() {
     var step = current.step;
+    if (step.kind === "avatar") {
+      nextBtn.disabled = false;
+      return;
+    }
     var count = step.kind === "multi" ? selection.length : (selection ? 1 : 0);
     nextBtn.disabled = count < step.min_choices;
   }
@@ -277,6 +283,134 @@
     current = { stage: "done" };
   }
 
+  /* ---------- the avatar maker ---------- */
+
+  var avatarParts = null;
+
+  function renderAvatar(state) {
+    var step = state.step;
+    var spec = {};
+    var key;
+    for (key in (step["default"] || {})) spec[key] = step["default"][key];
+    for (key in (step.chosen || {})) spec[key] = step.chosen[key];
+    current = { stage: "avatar", step: step, spec: spec };
+
+    title.textContent = step.prompt;
+    body.innerHTML = "";
+
+    var maker = el("div", "avatar-maker");
+    var stage = el("div", "avatar-stage");
+    var canvas = document.createElement("canvas");
+    canvas.className = "avatar-canvas";
+    canvas.width = 320;      // 32 x 10, so every pixel lands on whole blocks
+    canvas.height = 320;
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", "Your avatar");
+    stage.appendChild(canvas);
+    maker.appendChild(stage);
+
+    var rows = el("div", "avatar-rows");
+    maker.appendChild(rows);
+    body.appendChild(maker);
+    body.appendChild(el("p", "quiz-hint",
+      "Change anything you like. Arrow keys work too."));
+
+    var shuffle = el("button", "avatar-shuffle", "Surprise me");
+    shuffle.type = "button";
+    body.appendChild(shuffle);
+
+    var refresh = [];
+
+    function redraw() {
+      if (!avatarParts) return;
+      PikoAvatar.paint(canvas, PikoAvatar.compose(avatarParts, spec));
+      stage.classList.remove("is-changed");
+      void stage.offsetWidth;                 // restart the little pop
+      stage.classList.add("is-changed");
+    }
+
+    function rowFor(slot) {
+      var row = el("div", "avatar-row");
+      row.tabIndex = 0;
+      row.setAttribute("role", "group");
+      var label = el("span", "avatar-row__label", slot.label);
+      var stepper = el("div", "avatar-stepper");
+      var value = el("span", "avatar-value");
+      value.setAttribute("aria-live", "polite");
+      var prev = el("button", "avatar-step", "\u2039");
+      var next = el("button", "avatar-step", "\u203a");
+      [prev, next].forEach(function (button) { button.type = "button"; });
+      prev.setAttribute("aria-label", "Previous " + slot.label.toLowerCase());
+      next.setAttribute("aria-label", "Next " + slot.label.toLowerCase());
+      stepper.appendChild(prev);
+      stepper.appendChild(value);
+      stepper.appendChild(next);
+      row.appendChild(label);
+      row.appendChild(stepper);
+
+      function show() {
+        slot.options.forEach(function (option) {
+          if (option.id === spec[slot.key]) value.textContent = option.label;
+        });
+      }
+
+      function move(by) {
+        var ids = slot.options.map(function (option) { return option.id; });
+        var at = ids.indexOf(spec[slot.key]);
+        at = (at + by + ids.length) % ids.length;
+        spec[slot.key] = ids[at];
+        show();
+        redraw();
+      }
+
+      prev.addEventListener("click", function () { move(-1); });
+      next.addEventListener("click", function () { move(1); });
+      row.addEventListener("keydown", function (event) {
+        if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
+          event.preventDefault();
+          move(-1);
+        } else if (event.key === "ArrowRight" || event.key === "ArrowUp") {
+          event.preventDefault();
+          move(1);
+        }
+      });
+
+      show();
+      refresh.push(show);
+      return row;
+    }
+
+    shuffle.addEventListener("click", function () {
+      if (!avatarParts) return;
+      var fresh = PikoAvatar.randomSpec(avatarParts);
+      for (var part in fresh) spec[part] = fresh[part];
+      refresh.forEach(function (show) { show(); });
+      redraw();
+    });
+
+    setProgress(state.progress.answered, state.progress.total);
+    backBtn.hidden = state.progress.answered === 0;
+    nextBtn.hidden = false;
+    nextBtn.disabled = false;
+    nextBtn.textContent = "Looks like me";
+
+    PikoAvatar.load(urls.sprites)
+      .then(function (parts) {
+        avatarParts = parts;
+        rows.innerHTML = "";
+        parts.slots.forEach(function (slot) { rows.appendChild(rowFor(slot)); });
+        redraw();
+      })
+      .catch(function (err) { showError(err.message); });
+  }
+
+  function submitAvatar() {
+    nextBtn.disabled = true;
+    api(urls.answer, "POST", { key: "avatar", value: current.spec })
+      .then(render)
+      .catch(function (err) { showError(err.message); nextBtn.disabled = false; });
+  }
+
   /* ---------- dispatch ---------- */
 
   function render(state) {
@@ -296,6 +430,7 @@
   nextBtn.addEventListener("click", function () {
     if (!current) return;
     if (current.stage === "questions") return submitAnswer();
+    if (current.stage === "avatar") return submitAvatar();
     if (current.stage === "placement") return submitPlacement();
     if (current.stage === "review") return finish();
     window.location.href = urls.home;

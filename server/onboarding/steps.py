@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from typing import Callable, List, Tuple
 
+from .. import avatar
 from ..judge.languages import LANGUAGES
 from ..learning.catalog import TOPICS
 
@@ -57,6 +58,9 @@ STEPS: List[Step] = [
         ("yes", "Yes, place me"),
         ("no", "No, start me from the beginning"),
     ), applies=lambda answers: answers.get("experience") not in (None, "none")),
+    # The face that follows them into the app. The picker draws it; the
+    # answer is the whole spec, checked here against the same parts list.
+    Step("avatar", "avatar", "What should you look like?"),
 ]
 
 STEPS_BY_KEY = {step.key: step for step in STEPS}
@@ -74,6 +78,11 @@ def is_complete(answers):
     return next_step(answers) is None
 
 def validate(step, raw):
+    if step.kind == "avatar":
+        if not isinstance(raw, dict):
+            raise AnswerError("Pick a face first.")
+        return avatar.clean_spec(raw)
+
     valid = { key for key, _ in step.options}
 
     if step.kind == "multi":
