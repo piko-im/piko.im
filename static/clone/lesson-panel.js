@@ -180,6 +180,45 @@
     if (tip && (tip.textContent || '').indexOf(NO_LESSON) === -1) relabel(tip, NO_LESSON);
   }
 
+  // The node already knows which lesson it opens, so the page for that lesson is
+  // fetched while the pointer is still on the node: the click then has an answer
+  // waiting instead of starting a page load from nothing.
+  var prefetched = {};
+  function prefetchPlayer(slug) {
+    if (!slug || prefetched[slug]) return;
+    prefetched[slug] = true;
+    var link = document.createElement('link');
+    link.rel = 'prefetch';
+    link.as = 'document';
+    link.href = PLAYER + '?lesson=' + encodeURIComponent(slug);
+    document.head.appendChild(link);
+  }
+
+  // The lesson this node opens, or null for a node that opens nothing.
+  function lessonAt(target) {
+    var image = target.closest('img');
+    if (!image || !isMapArt(image)) return null;
+    var data = readLessons();
+    if (!data || !data.slugs.length) return null;
+    var holders = nodeHolders();
+    for (var i = 0; i < holders.length; i++) {
+      if (!holders[i].contains(target)) continue;
+      var index = nodeIndex(holders[i]);
+      if (index === null || index < 0 || index >= data.slugs.length) return null;
+      if (index > data.active) return null; // still locked: nothing to fetch
+      return data.slugs[index];
+    }
+    return null;
+  }
+
+  function prefetchUnder(target) {
+    if (!target || !target.closest) return;
+    prefetchPlayer(lessonAt(target));
+  }
+
+  document.addEventListener('pointerover', function (event) { prefetchUnder(event.target); }, true);
+  document.addEventListener('pointerdown', function (event) { prefetchUnder(event.target); }, true);
+
   document.addEventListener(
     'click',
     function (event) {
