@@ -1,0 +1,172 @@
+title: Where the new session goes
+slug: where-the-new-session-goes
+kind: code
+position: 5
+track: dsa-foundations
+track_title: DSA Foundations
+unit: binary-search
+unit_title: BINARY SEARCH
+unit_position: 13
+unit_level: beginner
+
+Margin keeps a day's sessions in start order, and when a new session is added the plan needs the index it should sit at. That index is the first position whose start time is not less than the new one, which is the lower bound you wrote by hand in the first lesson.
+
+The program reads three lines. The first holds n. The second holds n start times in ascending order, separated by single spaces, and is empty when n is 0. The third holds the new start time. It prints one integer: the index the new session belongs at, between 0 and n.
+
+Worked example. The input
+
+```
+4
+4 7 9 12
+6
+```
+
+prints
+
+```
+1
+```
+
+The mistake to avoid is stopping when you find an equal value. There may be several sessions at that time and the plan wants the first of them, so equality moves the right bound down rather than ending the loop.
+
+```problem
+slug: where-the-new-session-goes
+title: Where the new session goes
+difficulty: easy
+topic: arrays
+time_limit_sec: 2
+memory_mb: 256
+```
+
+```statement
+The input is three lines. The first holds one integer n, between 0 and 1,000. The second holds n integers in ascending order, separated by single spaces, each between 0 and 100,000, and it is empty when n is 0. The third holds one integer x, between 0 and 100,000.
+
+Print one integer: the smallest index i such that every value before i is less than x. That index can be n.
+
+Example:
+
+Input
+
+
+4
+4 7 9 12
+6
+
+
+Output
+
+
+1
+```
+
+```solution python
+import sys
+
+def main():
+    data = sys.stdin.read().split("\n")
+    n = int(data[0].strip())
+    a = [int(v) for v in data[1].split()] if len(data) > 1 else []
+    x = int(data[2].strip()) if len(data) > 2 else 0
+    lo, hi = 0, len(a)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if a[mid] < x:
+            lo = mid + 1
+        else:
+            hi = mid
+    print(lo)
+
+main()
+```
+
+```test sample
+4
+4 7 9 12
+6
+--- expected
+1
+```
+
+```test sample
+5
+1 3 3 5 8
+3
+--- expected
+1
+```
+
+```test sample
+0
+
+5
+--- expected
+0
+```
+
+```test hidden
+3
+5 8 9
+1
+--- expected
+0
+```
+
+```test hidden
+4
+1 2 3 4
+100000
+--- expected
+4
+```
+
+```test hidden
+6
+1 3 3 3 5 8
+3
+--- expected
+1
+```
+
+```test hidden
+1
+7
+7
+--- expected
+0
+```
+
+```test hidden
+5
+0 0 1 1 2
+1
+--- expected
+2
+```
+
+```test hidden
+4
+0 1 2 100000
+100000
+--- expected
+3
+```
+
+```test hidden
+1000
+2 2 3 3 4 4 5 6 7 9 9 10 10 11 11 12 13 15 15 16 17 17 19 19 20 22 22 24 26 29 30 32 32 34 35 36 36 37 39 41 41 42 45 49 50 51 53 53 54 55 55 56 56 58 58 60 60 61 61 64 65 65 65 66 67 69 70 70 71 74 76 77 80 80 81 81 82 85 86 86 87 90 91 92 93 95 95 96 97 98 98 98 99 101 101 101 104 104 105 109 110 111 112 112 113 113 114 115 115 115 115 116 116 117 118 120 122 122 124 127 128 130 130 131 132 134 134 135 137 137 139 142 142 142 142 143 145 147 148 150 150 151 153 157 157 157 157 158 158 161 161 162 162 163 163 163 164 164 165 166 170 171 171 172 173 173 175 175 175 176 177 177 177 178 180 180 187 187 188 188 188 194 194 194 195 195 198 200 201 202 202 204 204 206 207 207 207 208 209 210 210 210 211 213 213 214 214 214 214 216 217 217 218 218 220 223 223 224 224 224 227 229 231 233 233 233 234 234 236 236 238 238 238 240 240 241 244 247 248 249 250 250 257 257 257 257 258 260 263 264 265 268 272 275 275 276 276 277 281 281 281 282 283 283 284 285 285 286 286 287 287 287 289 294 294 295 295 295 295 296 297 298 299 300 301 302 303 304 304 304 305 306 307 308 309 310 311 312 312 312 313 313 314 315 315 315 315 316 316 317 318 320 321 321 325 325 326 327 328 330 330 331 332 333 333 334 334 336 339 341 342 344 344 345 346 347 348 348 349 349 351 352 354 354 354 354 355 355 358 358 358 359 360 360 360 360 361 361 362 363 363 364 367 367 367 368 370 370 372 373 373 375 378 379 380 380 380 380 380 381 382 382 383 385 386 386 387 387 387 388 388 389 390 391 391 394 394 395 398 398 398 398 399 399 400 402 402 402 403 404 404 404 406 406 407 407 408 411 412 413 414 414 415 417 417 418 419 420 420 420 420 420 423 423 425 426 427 427 430 431 433 434 435 435 436 436 437 439 441 443 443 443 445 448 450 450 451 451 451 451 452 452 452 453 453 455 458 458 458 459 461 461 462 467 467 468 468 468 469 470 478 480 481 483 485 485 486 487 488 491 492 492 492 493 493 494 494 495 495 495 495 495 497 499 500 501 501 502 504 504 505 505 505 506 510 512 512 513 513 514 514 523 523 525 526 528 529 529 529 530 531 531 531 533 533 533 535 537 539 539 540 540 541 542 546 546 547 547 549 550 551 551 553 555 556 559 560 561 562 562 565 567 568 570 572 572 572 573 573 573 574 574 575 576 576 580 582 582 583 583 585 586 586 586 589 589 590 594 594 594 595 597 598 598 598 598 599 599 599 599 601 604 605 606 607 608 609 610 611 611 613 616 617 617 620 621 623 624 624 627 628 629 630 630 630 632 632 633 634 635 636 636 637 637 637 639 639 639 640 640 641 642 645 645 648 649 651 652 653 656 659 659 660 660 662 663 663 663 663 665 665 667 667 667 671 672 673 673 674 676 676 680 680 682 682 684 685 686 688 688 690 691 693 693 695 696 696 698 699 699 701 701 706 706 706 707 708 710 710 711 711 711 716 717 718 721 722 724 726 727 729 731 732 732 733 736 736 738 739 740 741 741 742 742 742 744 744 745 745 746 747 747 749 750 750 751 751 751 752 752 755 755 756 757 757 758 758 761 763 769 771 771 771 772 772 772 774 774 775 775 775 776 778 779 779 780 782 785 785 786 787 789 790 790 793 794 796 797 797 798 800 801 801 803 804 805 806 806 807 807 811 811 811 811 812 813 814 817 817 818 819 820 820 821 823 824 826 832 833 835 835 835 836 836 836 837 838 839 840 840 840 840 841 841 842 844 845 846 848 850 850 852 854 855 855 856 857 858 859 860 860 863 866 868 869 869 870 870 870 870 871 872 872 873 874 874 876 876 876 876 877 879 880 880 882 884 884 885 886 887 888 890 890 891 895 895 896 897 897 900 901 902 904 905 905 905 908 908 909 909 909 910 910 911 912 915 917 918 919 919 920 921 921 922 922 923 923 924 925 926 929 930 931 935 936 937 938 938 939 941 941 942 943 943 944 945 946 946 949 950 950 950 953 954 955 955 955 956 956 956 956 959 959 960 960 960 961 961 962 964 964 964 965 965 966 967 968 968 970 971 972 973 974 974 974 975 975 975 976 976 976 977 977 981 981 982 982 983 983 983 983 985 985 986 988 990 990 990 991 991 991 992 993 993 995 995 995 995 997 998
+500
+--- expected
+504
+```
+
+```hint
+The answer is a position, not a yes or no, so the loop runs until the two bounds meet.
+```
+
+```hint
+A value less than x tells you the answer is to the right of it, including that position.
+```
+
+```hint
+A value not less than x tells you the answer is at that position or to the left.
+```
