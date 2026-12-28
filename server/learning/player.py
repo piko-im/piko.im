@@ -23,8 +23,8 @@ from flask import (Blueprint, abort, current_app, jsonify, redirect,
 from sqlalchemy.orm import joinedload
 
 from ..csrf import token as csrf_token
-from ..models import (Enrollment, Lesson, LessonProgress, LessonWork, Track, Unit,
-                      db)
+from ..models import (PUBLISHED, Enrollment, Lesson, LessonProgress, LessonWork,
+                      Track, Unit, db)
 from ..progress import level_progress
 from ..session import current_user, login_required
 
@@ -64,7 +64,8 @@ def _completed_slugs(user, track):
         db.select(Lesson.slug)
         .join(Unit, Unit.id == Lesson.unit_id)
         .join(LessonProgress, LessonProgress.lesson_id == Lesson.id)
-        .where(Unit.track_id == track.id, LessonProgress.user_id == user.id)
+        .where(Unit.track_id == track.id, LessonProgress.user_id == user.id,
+               Lesson.status == PUBLISHED)
     ).scalars()
     return list(rows)
 
@@ -74,7 +75,7 @@ def _track_lessons(track):
     return db.session.execute(
         db.select(Lesson, Unit)
         .join(Unit, Unit.id == Lesson.unit_id)
-        .where(Unit.track_id == track.id)
+        .where(Unit.track_id == track.id, Lesson.status == PUBLISHED)
         .order_by(Unit.position, Lesson.position, Lesson.id)
     ).all()
 
