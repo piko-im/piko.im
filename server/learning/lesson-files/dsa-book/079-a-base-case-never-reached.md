@@ -4,7 +4,7 @@ kind: reading
 position: 7
 track: dsa-book
 track_title: The DSA Book
-unit: recursion
+unit: recursion-chapter
 unit_title: Recursion
 unit_position: 5
 unit_level: beginner
