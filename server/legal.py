@@ -21,11 +21,11 @@ COMPANY = {
     "email": "pranjal@piko.im",
     "phone": "",
     "hours": "Monday to Friday, 10:00 to 18:00 IST",
-    "grievance_name": "[grievance officer name]",
-    "grievance_role": "[designation]",
+    "grievance_name": "Pranjal",
+    "grievance_role": "Grievance Officer",
     "grievance_email": "pranjal@piko.im",
     "grievance_phone": "",
-    "city": "[city]",
+    "city": "Delhi",
     "gst": "Piko is not registered for GST, so GST is not charged on any payment",
 }
 
